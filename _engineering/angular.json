@@ -1,0 +1,9 @@
+{
+ "version":1,"cli":{"analytics":false},
+ "projects":{"portfolio":{"projectType":"application","root":"","sourceRoot":"src","architect":{
+ "build":{"builder":"@angular/build:application","options":{
+ "outputPath":"dist/portfolio","browser":"src/main.ts","index":"src/index.html","tsConfig":"tsconfig.json","styles":["src/styles.css"],"baseHref":"./","optimization":{"scripts":true,"styles":{"minify":true,"inlineCritical":false},"fonts":false},"outputHashing":"all"
+ }},
+ "serve":{"builder":"@angular/build:dev-server","options":{"buildTarget":"portfolio:build"}}
+ }}}
+}

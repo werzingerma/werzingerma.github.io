@@ -1,0 +1,10 @@
+node_modules/
+.angular/
+dist/
+src/generated.ts
+preview.html
+private/
+.env*
+*.local
+*.log
+/index.html

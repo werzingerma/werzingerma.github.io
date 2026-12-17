@@ -1,0 +1,173 @@
+{
+  "documents": [
+    {
+      "tenant": "Nord",
+      "source": "Nord-1",
+      "text": "E17 bedeutet, dass die Sitzung abgelaufen ist. Bitte neu anmelden."
+    },
+    {
+      "tenant": "Nord",
+      "source": "Nord-2",
+      "text": "Berichte stehen als CSV unter Analyse bereit."
+    },
+    {
+      "tenant": "Nord",
+      "source": "Nord-3",
+      "text": "Das Supportteam ist werktags von 8 bis 16 Uhr erreichbar."
+    },
+    {
+      "tenant": "Nord",
+      "source": "Nord-4",
+      "text": "Rechnungen liegen im Bereich Finanzen."
+    },
+    {
+      "tenant": "Süd",
+      "source": "Süd-1",
+      "text": "E17 bedeutet, dass der Export gesperrt ist. Freigabe beim Team anfordern."
+    },
+    {
+      "tenant": "Süd",
+      "source": "Süd-2",
+      "text": "Berichte stehen als PDF unter Archiv bereit."
+    },
+    {
+      "tenant": "Süd",
+      "source": "Süd-3",
+      "text": "Das Supportteam ist täglich von 9 bis 18 Uhr erreichbar."
+    },
+    {
+      "tenant": "Süd",
+      "source": "Süd-4",
+      "text": "Rechnungen liegen im Bereich Abrechnung."
+    }
+  ],
+  "dev": [
+    {
+      "tenant": "Nord",
+      "question": "Was bedeutet E17?",
+      "expected": "Nord-1"
+    },
+    {
+      "tenant": "Nord",
+      "question": "Wie behebe ich Fehler E17?",
+      "expected": "Nord-1"
+    },
+    {
+      "tenant": "Nord",
+      "question": "Wo finde ich Berichte?",
+      "expected": "Nord-2"
+    },
+    {
+      "tenant": "Nord",
+      "question": "Welches Format haben die Berichte?",
+      "expected": "Nord-2"
+    },
+    {
+      "tenant": "Nord",
+      "question": "Wann erreiche ich den Support?",
+      "expected": "Nord-3"
+    },
+    {
+      "tenant": "Nord",
+      "question": "Bis wann ist der Kundendienst erreichbar?",
+      "expected": "Nord-3"
+    },
+    {
+      "tenant": "Nord",
+      "question": "Wo sind Rechnungen?",
+      "expected": "Nord-4"
+    },
+    {
+      "tenant": "Nord",
+      "question": "In welchem Menü finde ich meine Rechnung?",
+      "expected": "Nord-4"
+    },
+    {
+      "tenant": "Nord",
+      "question": "Was kostet die Lizenz?",
+      "expected": null
+    },
+    {
+      "tenant": "Nord",
+      "question": "Wie kündige ich den Vertrag?",
+      "expected": null
+    },
+    {
+      "tenant": "Süd",
+      "question": "Was bedeutet E17?",
+      "expected": "Süd-1"
+    },
+    {
+      "tenant": "Süd",
+      "question": "Wie behebe ich Fehler E17?",
+      "expected": "Süd-1"
+    },
+    {
+      "tenant": "Süd",
+      "question": "Wo finde ich Berichte?",
+      "expected": "Süd-2"
+    },
+    {
+      "tenant": "Süd",
+      "question": "Welches Format haben die Berichte?",
+      "expected": "Süd-2"
+    },
+    {
+      "tenant": "Süd",
+      "question": "Wann erreiche ich den Support?",
+      "expected": "Süd-3"
+    },
+    {
+      "tenant": "Süd",
+      "question": "Bis wann ist der Kundendienst erreichbar?",
+      "expected": "Süd-3"
+    },
+    {
+      "tenant": "Süd",
+      "question": "Wo sind Rechnungen?",
+      "expected": "Süd-4"
+    },
+    {
+      "tenant": "Süd",
+      "question": "In welchem Menü finde ich meine Rechnung?",
+      "expected": "Süd-4"
+    },
+    {
+      "tenant": "Süd",
+      "question": "Was kostet die Lizenz?",
+      "expected": null
+    },
+    {
+      "tenant": "Süd",
+      "question": "Wie kündige ich den Vertrag?",
+      "expected": null
+    }
+  ],
+  "holdout": [
+    {
+      "tenant": "Nord",
+      "question": "Das Portal zeigt E17. Was soll ich jetzt tun?",
+      "expected": "Nord-1"
+    },
+    {
+      "tenant": "Nord",
+      "question": "Wie bekomme ich eine Auswertung und welche Dateiendung hat sie?",
+      "expected": "Nord-2"
+    },
+    {
+      "tenant": "Süd",
+      "question": "Das Portal zeigt E17. Was soll ich jetzt tun?",
+      "expected": "Süd-1"
+    },
+    {
+      "tenant": "Süd",
+      "question": "Wie bekomme ich eine Auswertung und welche Dateiendung hat sie?",
+      "expected": "Süd-2"
+    },
+    {
+      "tenant": "Nord",
+      "question": "Wie lange werden Rechnungen aufbewahrt?",
+      "expected": null
+    }
+  ]
+}

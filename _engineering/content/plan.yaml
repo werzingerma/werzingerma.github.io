@@ -1,0 +1,73 @@
+- title: Erfolg mit dem Kunden definieren
+  html: >-
+    <p>Frage im Rollenspiel mit einem Kollegen, wie der Support heute sucht und
+    welche Fehler Nacharbeit verursachen. Formuliere eine prüfbare Hypothese,
+    etwa „Die mittlere Suchzeit sinkt von 90 auf 60 Sekunden, ohne zusätzliche
+    Fehlzuordnungen“. Die Zeiten sind Beispielwerte.</p>
+
+    <p>Nutze die 20 Fälle aus „dev“, darunter vier ohne passende Antwort. Trenne
+    die Testfragen und Sollwerte von den indexierten Dokumenten. Reserviere
+    „holdout“ für die Abschlussprüfung.</p>
+  goal: Ich habe Erfolgskriterien, Ausschlusskriterien und Testdaten festgelegt.
+- title: Die Architektur begründen
+  html: >-
+    <p>Zeichne den Weg von der Anfrage bis zur Quelle. Leite den Kunden aus dem
+    autorisierten Kontext ab und beschränke die durchsuchbaren Dokumente vor der
+    Suche. Prüfe mit absichtlich identischen Dokumenttiteln, dass kein Treffer
+    des anderen Kunden erscheint.</p>
+
+    <p>Definiere eine Schnittstelle für Suche, Quellen und „kein Treffer“.
+    Starte PostgreSQL mit pgvector per Docker Compose und implementiere eine
+    Volltextsuche als Vergleich. Beschreibe in einer kurzen
+    Architekturentscheidung, warum du den Suchanbieter austauschbar hältst und
+    wann sich ein eigener Dienst lohnen würde.</p>
+  goal: Vergleichssuche und automatisierte Tests zur Kundentrennung laufen.
+- title: Den KI-Mehrwert messen
+  html: |-
+    <p>Erzeuge mit Spring AI ein Embedding pro kurzer Anleitung. Speichere es mit Kunden- und Quellen-ID in <a href="https://docs.spring.io/spring-ai/reference/api/vectordbs/pgvector.html">pgvector</a>. Schreibe ein Python-Skript, das die Testfragen gegen beide Suchvarianten ausführt. Vergleiche beide Varianten auf denselben Tickets. Erfasse korrekte erste Treffer, falsche Vorschläge, Rückfragen, Antwortzeit und Kosten pro 100 Anfragen. Untersuche besonders Produktcodes und umgangssprachliche Fragen.</p>
+    <p>Prüfe, wie oft die richtige Quelle unter den ersten drei Treffern ist. Kleine Stichproben zeigen Fehlerbilder. Um die tatsächliche Suchzeit zu bewerten, brauchst du zusätzlich einen Pilotversuch mit Supportmitarbeitern.</p>
+  goal: Ich kann zeigen, bei welchen Fragen die KI hilft und wo sie scheitert.
+- title: Antworten mit Quellen erzeugen
+  html: >-
+    <p>Gib dem Modell die Frage und höchstens drei passende Textstellen. Lass es
+    mit Quellen-IDs antworten. Prüfe serverseitig, dass jede ID aus den
+    freigegebenen Treffern stammt. Bei fehlender Evidenz soll der Dienst
+    nachfragen. Zeige in Angular die Antwort neben den Originalstellen.</p>
+
+    <p>Prüfe getrennt, ob die Suche die richtige Stelle findet und ob die
+    Antwort wirklich daraus folgt. Vergleiche deinen Ablauf mit dem <a
+    href="https://docs.spring.io/spring-ai/reference/rag/index.html">Spring AI
+    RAG Advisor</a>.</p>
+  goal: Die Demo zeigt eine belegte Antwort und eine sinnvolle Rückfrage.
+- title: Änderungen sicher ausliefern
+  html: <p>Baue in der CI das Angular-Frontend und das Backend. Teste mit einer
+    frischen Datenbank und simuliertem Modell, dass fremde Quellen und erfundene
+    IDs abgewiesen werden. Versioniere Container, Prompt und Embedding-Modell
+    gemeinsam. Rolle auf einer lokalen Testumgebung aus und wechsle zur
+    vorherigen Version zurück.</p>
+  goal: Ein absichtlich fehlerhafter Build stoppt die Auslieferung.
+- title: Fehler lokalisieren
+  html: <p>Verfolge mit OpenTelemetry einen Aufruf durch Suche und Generierung.
+    Miss Laufzeit je Schritt, Timeouts und den Anteil unbeantworteter Fragen.
+    Logge keine Fragetexte. Verzögere das Modell künstlich und prüfe, ob Angular
+    bei einem Timeout weiterhin die Quellen zeigt.</p>
+  goal: Ich erkenne im Trace, welcher Schritt die Anfrage ausbremst.
+- title: Neue Dokumente einspielen
+  html: <p>Lass n8n eine geänderte Anleitung an einen Spring-Endpunkt übergeben.
+    Importe mit derselben Kunden-ID, Dokument-ID und Version dürfen keine
+    Duplikate erzeugen. Simuliere einen Fehler und richte einen <a
+    href="https://docs.n8n.io/flow-logic/error-handling/">Fehlerworkflow</a>
+    ein. Halte Zugriffskontrolle und Indexierung im Backend.</p>
+  goal: Eine erneute Zustellung ist harmlos und die Suche zeigt die aktuelle Version.
+- title: Den Betrieb verantworten
+  html: >-
+    <p>Werte die fünf reservierten Fälle einmal aus. Simuliere einen Ausfall des
+    Modellanbieters. Schalte über einen Konfigurationsschalter auf Volltextsuche
+    zurück und prüfe die Kundentrennung erneut. Lege fest, wer bei gehäuften
+    Fehlern reagiert und welche Messwerte dafür nötig sind.</p>
+
+    <p>Schreibe eine Seite für den Kunden mit Empfehlung, Kosten, offenen
+    Risiken und Abbruchkriterien. Bitte einen Kollegen um ein kritisches Review.
+    Eine begründete Empfehlung für die bisherige Suche ist ein vollwertiges
+    Ergebnis.</p>
+  goal: Ich kann die Empfehlung und den Rückweg in fünf Minuten vorführen.
