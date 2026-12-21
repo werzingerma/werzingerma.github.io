@@ -36,7 +36,10 @@ test('Lernplan und interne Verweise sind vollständig', () => {
     text('src/illustrations.ts'),
   ]) {
     for (const [, id] of s.matchAll(/href="#([\w-]+)"/g))
-      assert.ok(ids.has(id) || ['radar', 'wissen', 'projekte', 'start', 'suche', 'labor'].includes(id), id)
+      assert.ok(
+        ids.has(id) || ['best-practices', 'wissen', 'projekte', 'start', 'suche', 'labor'].includes(id),
+        id,
+      )
   }
 })
 test('Alle Regler liefern für den ganzen Wertebereich endliche Ergebnisse', () => {
@@ -64,4 +67,26 @@ test('Pages-Bundle enthält alle referenzierten Dateien', () => {
   for (const [, asset] of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g))
     assert.ok(text(dir + asset).length > 0)
   assert.doesNotMatch(text('preview.html'), /<base |<script src=|<link rel="stylesheet"/)
+})
+
+test('Projektliste, Artikelumfang und Originalquellen', () => {
+  assert.deepEqual(
+    docs
+      .filter((d) => d.section === 'Projekt')
+      .map((d) => d.id)
+      .sort(),
+    ['gesten', 'osws', 'pii'],
+  )
+  assert.deepEqual(
+    docs
+      .filter((d) => d.section === 'Labor')
+      .map((d) => d.id)
+      .sort(),
+    ['llm-bench', 'rag-lab'],
+  )
+  for (const d of docs.filter((d) => d.num)) assert.ok(d.body.split(/\s+/).length >= 90, d.title)
+  const practices = docs.filter((d) => d.section === 'Best Practices')
+  assert.equal(practices.length, 6)
+  for (const d of practices) assert.match(d.html, /https:\/\/(www\.anthropic\.com|openai\.com)\//)
+  assert.doesNotMatch(text('src/app.html'), /Tech Radar|werzingerma.github.io\/(notes|projects)\//)
 })

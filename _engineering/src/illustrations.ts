@@ -70,7 +70,7 @@ function strip(i: number) {
       }
     </svg>
     <figcaption>
-      <a href="#n41">Gradientenabstieg ↗</a
+      <a href="#n41">Mehr zur Lernrate ↗</a
       ><label
         >η = {{ (rate() / 100).toFixed(2)
         }}<input
@@ -108,25 +108,47 @@ export class Surface {
   selector: 'mw-cover',
   template: ` <svg viewBox="0 0 360 174" class="cover" aria-hidden="true">
     @switch (id()) {
-      @case ('rag-lab') {
+      @case ('osws') {
         <rect width="360" height="174" fill="#dbe7ff" />
-        <g stroke="#99b7fb" stroke-width=".8" opacity=".7">
+        <g fill="#89aaf7">
           @for (i of lines; track i) {
-            <path [attr.d]="'M' + (i * 36 - 350) + ' 0l348 174m-348 0L' + (i * 36 - 2) + ' 0'" />
+            <path
+              [attr.d]="'M0 ' + i * 8 + 'h360'"
+              stroke="#aac4ff"
+              stroke-width="1"
+              stroke-dasharray="1 7"
+            />
           }
         </g>
-        <g stroke="#1645b8" stroke-width="1.5" stroke-linejoin="round">
-          @for (i of [2, 1, 0]; track i) {
-            <g [attr.transform]="'translate(0 ' + i * 18 + ')'">
-              <path d="M68 79v7l98 48 116-58v-7" fill="#3564e6" />
-              <path d="M68 79l98 48 116-58-98-47Z" [attr.fill]="i === 0 ? '#f7faff' : '#9cbcff'" />
+        <g stroke="#17439e" stroke-width="1.6" stroke-linejoin="round">
+          <g transform="rotate(-10 150 100)">
+            <rect x="79" y="24" width="137" height="170" fill="#82a6fa" />
+            <rect x="73" y="20" width="137" height="170" fill="#f3f8ff" />
+            <path d="M94 41h64M94 51h42" stroke="#285be1" stroke-width="5" />
+            <path
+              d="M94 72h78M94 82h58M94 92h75M94 120h89M94 130h89M94 140h70"
+              stroke="#9bb9f8"
+              stroke-width="4"
+            />
+          </g>
+          <g transform="rotate(9 215 85)">
+            <path d="M153 14h111l24 24v151H153Z" fill="#fff" />
+            <path d="M264 14v24h24" fill="#9dbbff" />
+            <path d="M168 32h73M168 41h49" stroke-width="4" />
+            <rect x="168" y="58" width="104" height="58" fill="#edf4ff" stroke="#9ebafa" />
+            <path
+              d="M168 104L185 86L204 96L219 75L235 87L253 68L272 77"
+              stroke="#2754ce"
+              stroke-width="3"
+              fill="none"
+            />
+            <g fill="#fd793b" stroke="#fff">
+              <circle cx="185" cy="86" r="4" />
+              <circle cx="219" cy="75" r="4" />
+              <circle cx="253" cy="68" r="4" />
             </g>
-          }
-          <path d="M156 48l66 32m-85-23 45 22m-63-13 37 18" stroke-width="4" stroke="#7ea1fd" />
-          <path d="M218 97l43 38" stroke-width="14" stroke-linecap="round" />
-          <path d="M218 97l43 38" stroke-width="10" stroke="#5d88ff" stroke-linecap="round" />
-          <circle cx="191" cy="72" r="36" fill="#b6d3ff" fill-opacity=".72" stroke-width="5" />
-          <text x="169" y="79" font-weight="800" font-size="21" fill="#143ca1" stroke="none">E17</text>
+            <path d="M168 130h104M168 141h104M168 152h79" stroke="#9bb9f8" stroke-width="4" />
+          </g>
         </g>
       }
       @case ('pii') {

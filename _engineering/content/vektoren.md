@@ -1,6 +1,6 @@
 ---
 title: Wie klein dürfen Suchvektoren sein?
-section: Radar
+section: Wissen
 topic: Ausprobieren · Oktober 2026
 summary: EmbeddingGemma 2 bietet einen konkreten Anlass, Speicherbedarf gegen Trefferqualität zu testen.
 ---

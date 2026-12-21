@@ -6,7 +6,7 @@ summary: Wie ein Integrationstest zeigt, ob die Suche Kundendaten sauber trennt.
 ---
 ## Das Problem
 
-Zwei Handbücher enthalten E17. Wenn eine globale Suche zuerst einen Treffer wählt und die Anwendung danach nach Kunde filtert, verschwindet womöglich die richtige Anleitung. Ein fremder Text könnte bereits im Modellkontext gelandet sein.
+Im [Suchversuch](#rag-lab) stehen Nord und Süd für zwei erfundene Firmen. Beide haben eine eigene Anleitung zum Fehlercode E17. Nord-1 ist die Dokumentnummer des ersten Eintrags von Nord. Wenn eine globale Suche zuerst einen Treffer wählt und die Anwendung danach nach Kunde filtert, verschwindet womöglich die richtige Anleitung. Ein fremder Text könnte bereits im Modellkontext gelandet sein.
 
 ## Der Test
 
@@ -22,4 +22,4 @@ assertThat(hits).extracting(Hit::source)
 
 Wiederhole den Test für Süd und ohne Berechtigung. Prüfe mit einem simulierten Modell zusätzlich, welche Textstellen die Anwendung tatsächlich übermittelt. Auch ein Cache muss den Berechtigungskontext berücksichtigen. Teste deshalb unmittelbar nacheinander dieselbe Frage mit beiden Identitäten.
 
-[Datensatz im Projekt öffnen](#rag-lab)
+[Testdaten im Labor öffnen](#rag-lab)

@@ -10,11 +10,16 @@ const docs = readdirSync('content')
     const [, meta, body] = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/) ?? []
     if (!meta || !body) throw Error(f)
     const data = parse(meta)
-    if (!data.title || !data.topic || !data.summary || !['Wissen', 'Radar', 'Projekt'].includes(data.section))
+    if (
+      !data.title ||
+      !data.topic ||
+      !data.summary ||
+      !['Wissen', 'Best Practices', 'Projekt'].includes(data.section)
+    )
       throw Error('Metadaten fehlen in ' + f)
     return { id: f.slice(0, -3), num: 0, kind: 'D', ...data, body, html: marked.parse(body) }
   })
-const projects = {
+const special = {
   49: [
     'gesten',
     'Gesten aus Pixeln',
@@ -29,9 +34,9 @@ const projects = {
   ],
   70: [
     'rag-lab',
-    'Supportsuche mit RAG',
+    'Wie findet RAG die richtige Anleitung?',
     'Suche und Evaluation',
-    'Zwei Kunden melden E17. Einer muss sich neu anmelden, der andere braucht eine Freigabe.',
+    'Wie findet eine Suche die richtige Anleitung, wenn zwei Firmen denselben Fehlercode verwenden?',
   ],
   96: [
     'pii',
@@ -46,9 +51,9 @@ for (const file of readdirSync('content/wissen').sort()) {
   const chapter = header.slice(2).trim()
   chapters.push(chapter)
   for (const s of sections) {
-    const [, n, kind, name, body] = s.trim().match(/^(\d+) ([DIEP]) (.*)\n\n([\s\S]+)$/) ?? []
+    const [, n, kind, name, body] = s.trim().match(/^(\d+) ([DIEPL]) (.*)\n\n([\s\S]+)$/) ?? []
     if (!body) throw Error(file + ': ' + s)
-    const [id, title, topic, summary] = projects[n] ?? ['n' + n, name, chapter, body.split('\n')[0]]
+    const [id, title, topic, summary] = special[n] ?? ['n' + n, name, chapter, body.split('\n')[0]]
     docs.push({
       id,
       num: +n,
@@ -58,7 +63,7 @@ for (const file of readdirSync('content/wissen').sort()) {
       summary,
       body,
       html: marked.parse(body),
-      section: kind === 'P' ? 'Projekt' : 'Wissen',
+      section: kind === 'P' ? 'Projekt' : kind === 'L' ? 'Labor' : 'Wissen',
       chapter,
       name,
     })

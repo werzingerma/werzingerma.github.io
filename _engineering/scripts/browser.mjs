@@ -29,8 +29,21 @@ try {
       .catch(() => {})
     await p.waitForTimeout(70)
   }
+  assert.equal(await p.locator('.hero mw-surface').count(), 0)
+  await p.getByLabel('Im Wiki suchen').fill('Random Forest')
+  await p.locator('.suggestion[href="#n28"]').waitFor()
   await p.getByText('Alle Projekte').click()
+  assert.deepEqual(await p.locator('.project').evaluateAll((els) => els.map((e) => e.hash)), [
+    '#osws',
+    '#gesten',
+    '#pii',
+  ])
   await p.locator('.project').first().click()
+  await p.locator('article a[href$="osws-scientific-report"]').waitFor()
+  await go('radar')
+  await p.getByRole('heading', { name: 'Best Practices' }).waitFor()
+  assert.equal(await p.locator('.practice').count(), 6)
+  await go('rag-lab')
   await p
     .locator('details label input[type=checkbox]')
     .last()
@@ -58,7 +71,9 @@ try {
     'start',
     'projekte',
     'wissen',
-    'radar',
+    'best-practices',
+    'osws',
+    'migration',
     'rag-lab',
     'mandanten',
     'suche',
@@ -68,7 +83,7 @@ try {
     'labor',
   ]) {
     await check(id)
-    if (['start', 'wissen', 'rag-lab', 'labor'].includes(id))
+    if (['start', 'wissen', 'rag-lab', 'labor', 'best-practices'].includes(id))
       await p.screenshot({ path: 'dist/' + id + '.png' })
   }
   const labs = await p.locator('main a[href^="#n"]').evaluateAll((els) => els.map((e) => e.hash.slice(1)))

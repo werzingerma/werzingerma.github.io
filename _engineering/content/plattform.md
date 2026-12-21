@@ -1,6 +1,6 @@
 ---
 title: Wie dieses Portfolio funktioniert
-section: Projekt
+section: Wissen
 topic: Angular und GitHub Pages
 summary: Wo die Texte herkommen und welche Rechnungen im Browser laufen.
 ---
@@ -12,8 +12,8 @@ Wenn ich die [Lernrate](#n41) verschiebe, rechnet der Browser die zwölf Schritt
 
 ## Warum das Doppelkreuz in der Adresse steht
 
-GitHub Pages liefert die Startseite aus. Den Teil hinter dem # liest die Angular-Anwendung. Das funktioniert auch beim Neuladen einer einzelnen Notiz. Die alten Projektberichte und Hochschulnotizen baut Jekyll weiter unter ihren bisherigen Adressen.
+GitHub Pages liefert die Startseite aus. Den Teil hinter dem # liest die Angular-Anwendung. Das funktioniert auch beim Neuladen einer einzelnen Notiz. Alte Lesezeichen führen über kleine Weiterleitungsseiten ins Wiki.
 
-Die Häkchen im Projektplan liegen im Browser. Der [Tech Radar](#radar) fragt Releases erst nach einem Klick bei GitHub ab.
+Die Häkchen im Projektplan liegen im Browser. Auch die Auswertung einer eigenen Messdatei läuft lokal.
 
 [Quellcode auf GitHub](https://github.com/werzingerma/werzingerma.github.io/tree/main/_engineering)

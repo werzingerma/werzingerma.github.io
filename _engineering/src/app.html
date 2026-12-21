@@ -29,8 +29,8 @@
       <div>
         <h1>Hi, ich bin Max<span>.</span></h1>
         <p>
-          Ich entwickle Webanwendungen mit Spring Boot und Angular. Hier sammle ich meine Projekte und das, was ich
-          mir zu Machine Learning und Softwareentwicklung merken will.
+          Ich bin Softwareentwickler. Das hier ist mein persönliches Wiki. Ich schreibe auf, wie Dinge
+          funktionieren, wo es bei mir hakt und wie ich es beim nächsten Mal lösen würde.
         </p>
         <div class="links">
           <a href="https://github.com/werzingerma"
@@ -42,21 +42,55 @@
           ><a href="https://www.linkedin.com/in/maximilian-werzinger-8b7939341"><b class="in">in</b>LinkedIn ↗</a>
         </div>
       </div>
-      <mw-surface />
+      <aside class="wiki">
+        <div class="wiki-head">
+          <h2>Im Wiki nachschlagen</h2>
+          <a href="#wissen">Alle Kapitel →</a>
+        </div>
+        <label class="lookup"
+          ><svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="7" />
+            <path d="M15 15L22 22" />
+          </svg>
+          <input
+            type="search"
+            aria-label="Im Wiki suchen"
+            placeholder="Begriff suchen …"
+            [value]="wikiQuery()"
+            (input)="wikiQuery.set($any($event.target).value)"
+            (keydown.enter)="openFirst()"
+        /></label>
+        @for (item of suggestions(); track item.id) {
+          <a class="suggestion" [href]="'#' + item.id"
+            ><span>{{ item.title }}</span
+            ><span aria-hidden="true">↗</span></a
+          >
+        } @empty {
+          <p>Kein Treffer. Versuch es mit „Regression“.</p>
+        }
+      </aside>
     </section>
   }
   @if (page() === "start" || page() === "projekte") {
     <section class="projects">
       @if (page() === "start") {
         <div class="heading">
-          <h2>Ausgewählte Projekte</h2>
+          <h2>Projekte</h2>
           <a href="#projekte">Alle Projekte →</a>
         </div>
       } @else {
         <h1>Projekte</h1>
       }
       <div class="gallery">
-        @for (d of projects.slice(0, page() === "start" ? 3 : 4); track d.id) {
+        @for (d of projects; track d.id) {
           <a class="project" [href]="'#' + d.id"
             ><mw-cover [id]="d.id" />
             <h3>{{ d.title }}</h3>
@@ -64,12 +98,6 @@
           >
         }
       </div>
-      @if (page() === "projekte") {
-        <div class="links">
-          <a href="#plattform">Quellcode und Aufbau dieser Seite</a
-          ><a href="https://werzingerma.github.io/projects/">Projektarchiv ↗</a>
-        </div>
-      }
     </section>
   }
   @if (page() === "start") {
@@ -143,7 +171,6 @@
         @for (d of extra; track d.id) {
           <a class="row" [href]="'#' + d.id">{{ d.title }}</a>
         }
-        <p><a href="https://werzingerma.github.io/notes/">Zum Archiv mit den Hochschulnotizen ↗</a></p>
       }
     } @else {
       @for (d of results(); track d.id) {
@@ -173,25 +200,21 @@
       >
     }
   }
-  @if (page() === "radar") {
-    <h1>Tech Radar</h1>
+  @if (page() === "best-practices") {
+    <h1>Best Practices</h1>
     <p class="intro">
-      Was ich schon einsetze, was ich ausprobieren will und wo ich noch keinen Grund für einen Wechsel sehe.
+      Meine Notizen zu Artikeln von OpenAI und Anthropic. Was davon passt in meine Projekte? Zu jedem Beitrag gibt
+      es ein Beispiel und den Link zum Original.
     </p>
-    @for (d of radar; track d.id) {
-      <a class="row" [href]="'#' + d.id"
-        ><strong>{{ d.title }}</strong
-        ><span>{{ d.topic }}</span></a
+    @for (d of practices; track d.id) {
+      <a class="row practice" [href]="'#' + d.id"
+        ><div>
+          <strong>{{ d.title }}</strong>
+          <p>{{ d.summary }}</p>
+        </div>
+        <span>{{ d.topic }}</span></a
       >
     }
-    <section class="panel">
-      <h3>Releases der verwendeten Tools</h3>
-      <p>Erst beim Abruf fragt der Browser GitHub nach den aktuellen Versionen.</p>
-      <button (click)="refresh()" [disabled]="busy()">{{ busy() ? "Lädt …" : "Releases abrufen" }}</button>
-      @for (r of releases(); track r.name) {
-        <a class="row" [href]="r.url">{{ r.name }} · {{ r.version }} ↗</a>
-      }
-    </section>
   }
   @if (doc(); as d) {
     <article>
@@ -199,6 +222,16 @@
       <small>{{ d.topic }}{{ d.kind === "E" ? " / Versuchsidee" : "" }}</small>
       <h1>{{ d.title }}</h1>
       <div class="prose" [innerHTML]="d.html"></div>
+      @if (d.num === 40) {
+        <h2>Zwei Gewichte statt einem</h2>
+        <p>
+          Jeder Punkt auf der Fläche steht für zwei Gewichte. Die Höhe ist der Fehler. Die orange Linie verbindet
+          die aufeinanderfolgenden Schritte vom selben Startpunkt aus. Mit dem Regler ändere ich die Lernrate η.
+          Eine hohe Rate kann über die nächste Senke hinausschießen.
+        </p>
+        <mw-surface />
+        <h2>Zurück zum einzelnen Gewicht</h2>
+      }
       @if (d.kind === "I" || d.num === 78) {
         @for (key of [d.num]; track key) {
           <mw-play [num]="key" />
@@ -225,7 +258,7 @@
             zugeschnitten. Für ein Fazit brauche ich neue Fragen.
           </p>
           <label
-            >Testfall<select [value]="selected()" (change)="selected.set(+$any($event.target).value)">
+            >Firma und Frage<select [value]="selected()" (change)="selected.set(+$any($event.target).value)">
               @for (t of tickets; track $index) {
                 <option [value]="$index">{{ t.tenant }} · {{ t.question }}</option>
               }
@@ -244,8 +277,8 @@
           <strong>Erwartet: {{ tickets[selected()].expected || "Keine Quelle" }}</strong>
         </section>
         <p>
-          Hier laufen gespeicherte Suchergebnisse. Der Teil mit Spring AI, pgvector und generierten Antworten steht
-          im Projektplan. Von den 25 Fragen bleiben fünf für den Abschlusstest liegen.
+          Fünf weitere Fragen bleiben für die Abschlussprüfung reserviert. Wie ich die Suche um Vektoren und eine
+          Antwort mit Quellen ergänzen würde, steht im Versuchsplan.
         </p>
         <div class="links">
           <button (click)="download()">Testdaten herunterladen ↓ JSON</button
@@ -289,7 +322,7 @@
         </details>
         <section>
           <div class="heading">
-            <h2>Projektplan</h2>
+            <h2>Versuchsplan</h2>
             <strong>{{ count() }} / 8</strong>
           </div>
           <progress max="8" [value]="count()"></progress>
@@ -331,14 +364,9 @@
               (input)="cutoff.set(+$any($event.target).value)"
           /></label>
         </div>
-        <p>
-          Die Arbeit mit dem IBM DVS Gesture Dataset war meine Vorbereitung auf die Masterarbeit. Am meisten
-          Kopfzerbrechen hat mir das Zeitfenster gemacht. Eine langsame und eine schnelle Handbewegung können
-          dieselbe Geste sein.
-        </p>
+
         <div class="links">
-          <a href="https://github.com/werzingerma/neuroai-snn-gesture-recognition">Code und Training ↗</a
-          ><a href="https://werzingerma.github.io/projects/snn-gesture/">Ursprünglicher Projektbericht ↗</a>
+          <a href="https://github.com/werzingerma/neuroai-snn-gesture-recognition">Code und Training ↗</a>
         </div>
       }
       @if (d.id === "pii") {
@@ -355,8 +383,7 @@
           </p>
         </div>
         <div class="links">
-          <a href="https://github.com/werzingerma/llm-pii-detection">Code und Notebooks ↗</a
-          ><a href="https://werzingerma.github.io/projects/pii-detection/">Ursprünglicher Projektbericht ↗</a>
+          <a href="https://github.com/werzingerma/llm-pii-detection">Code und Notebooks ↗</a>
         </div>
       }
       @if (d.id === "llm-bench") {
@@ -407,7 +434,7 @@
       }
     </article>
   }
-  @if (!doc() && !["start", "wissen", "projekte", "radar", "labor", "suche"].includes(page())) {
+  @if (!doc() && !["start", "wissen", "projekte", "best-practices", "labor", "suche"].includes(page())) {
     <a href="#start">Seite nicht gefunden · Zur Startseite</a>
   }
 </main>

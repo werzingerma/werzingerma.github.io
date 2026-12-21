@@ -1,11 +1,23 @@
 ---
-title: Agenten am Ergebnis messen
-section: Radar
-topic: Anwenden · Dezember 2026
-summary: Wie ich herausfinde, ob ein angeblich erledigter Import wirklich fertig ist.
+title: Den Zustand nach dem Agentenlauf prüfen
+section: Best Practices
+topic: Anthropic · 09.01.2026
+summary: Woran ich erkenne, ob ein angeblich erledigter Import wirklich fertig ist.
 ---
-„Dokument aktualisiert“ ist schnell geschrieben. Was sehe ich, wenn ich die neue Version über die normale Suche aufrufe? Taucht der alte Text auch noch auf?
+Ein Agent soll eine neue Fassung einer Anleitung einspielen. Sein letzter Satz ist „Dokument aktualisiert“. Mir fehlt noch der Nachweis, welche Version ein Nutzer bei der nächsten Suche findet.
 
-Für den siebten Schritt im [Projektplan](#rag-lab) würde ich die Verbindung direkt nach dem Speichern abbrechen. Die Nachricht wird dadurch noch einmal zugestellt. Jetzt sollte es genau eine aktuelle Fassung geben. Die Abfrage dafür läuft außerhalb des Agenten.
+Anthropic unterscheidet beim Testen zwischen der Aufgabe, einzelnen Durchläufen und den Prüfungen für das Ergebnis. Bei einem Import kann ich das meiste davon direkt im Code prüfen.
 
-[Zum Nachlesen bei Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)
+## Mein Testfall
+
+1. Die Datenbank enthält Version drei. Der Auftrag lautet, Version vier einzuspielen.
+2. Direkt nach dem Speichern simuliere ich eine unterbrochene Verbindung. Der Auftrag wird noch einmal zugestellt.
+3. Über eine unabhängige Abfrage prüfe ich Version, Anzahl der Dokumente und Suchergebnis.
+
+Für den nächsten Durchlauf setze ich die Ausgangsdaten zurück. Sonst kann der zweite Agent einfach den fertigen Stand vom ersten vorfinden.
+
+[Zum Importversuch](#n75)
+
+## Originalartikel
+
+[Demystifying evals for AI agents ↗](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)

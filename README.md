@@ -2,7 +2,7 @@
 
 [Portfolio](https://werzingerma.github.io/) · [Wissen](https://werzingerma.github.io/#wissen) · [Labor](https://werzingerma.github.io/#labor)
 
-Die Startseite ist eine statische Angular-Anwendung in `_engineering`. Jekyll baut die älteren Seiten in `projects/` und `notes/` unter ihren bekannten Adressen. Dazu kommen weder ein Backend noch ein API-Key auf GitHub Pages.
+Die Startseite ist eine statische Angular-Anwendung in `_engineering`. Jekyll schließt die alten Archive aus. Die Einträge in `redirects/` führen alte Links ins Wiki. Dazu kommen weder ein Backend noch ein API-Key auf GitHub Pages.
 
 ## Lokal
 
@@ -13,11 +13,11 @@ npm ci
 npm start
 ```
 
-Die lokale Angular-App läuft unter http://localhost:4200. Bei Änderungen am Markdown den Startbefehl neu ausführen. Für einen Test der vollständigen Website einschließlich der Archive im Repository-Stamm mit installiertem Ruby und Bundler `bundle install` und `bundle exec jekyll serve --destination _engineering/dist/site` verwenden. Der alte Ordner `_site` ist noch versioniert, deshalb ein eigenes Ziel wählen.
+Die lokale Angular-App läuft unter http://localhost:4200. Bei Änderungen am Markdown den Startbefehl neu ausführen. Für einen Test der vollständigen Website einschließlich der Weiterleitungen im Repository-Stamm mit installiertem Ruby und Bundler `bundle install` und `bundle exec jekyll serve --destination _engineering/dist/site` verwenden. Der alte Ordner `_site` ist noch versioniert, deshalb ein eigenes Ziel wählen.
 
 ## Notizen und Labs
 
-Die Kapitel liegen unter `_engineering/content/wissen`. Die erste Zeile ist die Kapitelüberschrift. Jede Notiz beginnt mit einer Überschrift der Form `## 41 I Learning Rate, Warm-up und Schedules`. Die Nummer ist Teil der URL und bleibt beim Umsortieren gleich. D steht für Notiz, I für interaktives Beispiel, E für Versuchsidee und P für Projekt. Projekt-IDs und Titel sind in `scripts/content.mjs` hinterlegt. Längere Artikel mit YAML-Kopf und die Radar-Einträge liegen direkt in `content/`.
+Die Kapitel liegen unter `_engineering/content/wissen`. Die erste Zeile ist die Kapitelüberschrift. Jede Notiz beginnt mit einer Überschrift der Form `## 41 I Learning Rate, Warm-up und Schedules`. Die Nummer ist Teil der URL und bleibt beim Umsortieren gleich. D steht für Notiz, I für interaktives Beispiel, E für Versuchsidee und L für einen Laborversuch und P für Projekt. Projekt-IDs und Titel sind in `scripts/content.mjs` hinterlegt. Längere Artikel mit YAML-Kopf und die Best Practices mit ihren Originalquellen liegen direkt in `content/`.
 
 Die Regler und Rechenfunktionen liegen in `src/math.ts`, die Ansicht in `src/playground.ts`. Die Oberfläche zeigt die Aufgaben jeweils an den passenden Notizen. Bei neuen Einträgen die erwartete Anzahl in beiden Tests aktualisieren.
 

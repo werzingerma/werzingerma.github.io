@@ -9,9 +9,16 @@ const byId = new Map(docs.map((d) => [d.id, d]))
 const numbered = docs.filter((d) => d.num)
 const index = new MiniSearch({ fields: ['title', 'topic', 'summary', 'body', 'name'] })
 index.addAll(docs)
-const route = () => location.hash.slice(1) || 'start'
+const route = () => (location.hash === '#radar' ? 'best-practices' : location.hash.slice(1) || 'start')
 const get = (id: string) => byId.get(id)!
 const projectMap: Record<string, string[]> = {
+  osws: ['n91', 'n90', 'n4'],
+  migration: ['n76', 'n77', 'n90'],
+  'agents-md': ['n14', 'n13'],
+  schema: ['n66', 'n54'],
+  kontext: ['n65', 'n73'],
+  tools: ['n71', 'n72'],
+  evals: ['n84', 'n75'],
   gesten: ['n45', 'n46', 'n44'],
   pii: ['n36', 'n79', 'n95'],
   'rag-lab': ['mandanten', 'retrieval', 'tracing', 'n78'],
@@ -24,14 +31,14 @@ class Portfolio {
     ['projekte', 'Projekte'],
     ['wissen', 'Wissen'],
     ['labor', 'Labor'],
-    ['radar', 'Tech Radar'],
+    ['best-practices', 'Best Practices'],
   ]
-  formats: Record<string, string> = { D: 'Notiz', I: 'Interaktiv', E: 'Versuch', P: 'Projekt' }
+  formats: Record<string, string> = { D: 'Notiz', I: 'Interaktiv', E: 'Versuch', P: 'Projekt', L: 'Labor' }
   formatsList = Object.keys(this.formats)
-  projects = ['rag-lab', 'pii', 'gesten', 'llm-bench', 'plattform'].map(get)
+  projects = ['osws', 'gesten', 'pii'].map(get)
   featured = ['n41', 'n34', 'n78', 'n60'].map(get)
   extra = docs.filter((d) => !d.num && d.section === 'Wissen')
-  radar = docs.filter((d) => d.section === 'Radar')
+  practices = ['migration', 'agents-md', 'evals', 'kontext', 'tools', 'schema'].map(get)
   chapters = chapters
   weeks = weeks
   page = signal(route())
@@ -40,7 +47,8 @@ class Portfolio {
     () =>
       this.doc()
         ?.section.toLowerCase()
-        .replace(/^projekt$/, 'projekte') ?? this.page(),
+        .replace(/^projekt$/, 'projekte')
+        .replace('best practices', 'best-practices') ?? this.page(),
   )
   query = signal('')
   chapter = signal('')
@@ -150,8 +158,20 @@ class Portfolio {
       )
     }
   }
-  releases = signal<{ name: string; url: string; version: string }[]>([])
-  busy = signal(false)
+  wikiQuery = signal('')
+  suggestions = computed(() => {
+    const q = this.wikiQuery().trim()
+    return q
+      ? index
+          .search(q, { prefix: true, boost: { title: 4 }, combineWith: 'AND' })
+          .slice(0, 3)
+          .map((r) => get(r.id))
+      : ['n28', 'n41', 'n78'].map(get)
+  })
+  openFirst() {
+    const first = this.suggestions()[0]
+    if (first) location.hash = first.id
+  }
   constructor() {
     this.title()
   }
@@ -202,34 +222,6 @@ class Portfolio {
     a.download = script ? 'llm_bench.py' : 'rag-support.json'
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 30000)
-  }
-  async refresh() {
-    this.busy.set(true)
-    this.releases.set(
-      await Promise.all(
-        ['spring-projects/spring-ai', 'pgvector/pgvector', 'n8n-io/n8n', 'ollama/ollama'].map(
-          async (name) => {
-            const url = 'https://github.com/' + name + '/releases'
-            try {
-              const r = await fetch('https://api.github.com/repos/' + name + '/releases/latest', {
-                signal: AbortSignal.timeout(9000),
-                credentials: 'omit',
-              })
-              if (!r.ok) throw Error()
-              const data = await r.json()
-              return {
-                name,
-                url: url + '/tag/' + encodeURIComponent(data.tag_name),
-                version: data.tag_name + ' · ' + data.published_at.slice(0, 10),
-              }
-            } catch {
-              return { name, url, version: 'Abruf fehlgeschlagen · direkt öffnen' }
-            }
-          },
-        ),
-      ),
-    )
-    this.busy.set(false)
   }
 }
 bootstrapApplication(Portfolio).catch(console.error)

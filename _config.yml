@@ -1,31 +1,14 @@
-title: Mein Portfolio & Wiki
-author: 
-email: 
-description: Mein persönliches Portfolio, meine Projekte und Notizen
-baseurl: "" 
-url: "https://werzingerma.github.io" 
-
+title: Max Werzinger
+description: Persönliches Wiki zu Softwareentwicklung und Machine Learning
+url: https://werzingerma.github.io
 github_username: werzingerma
-#linkedin_username: maximilian-werzinger-8b7939341
-
-# Build-Einstellungen
-theme: null 
-plugins:
-  - jekyll-feed
-  - jekyll-seo-tag
-
-# Navigation im Header
-header_pages:
-  - index.md
-  - projects/index.md
-  - notes/index.md
-
-# Permalink-Struktur
-permalink: /:categories/:title/
-
-# Ausgeschlossene Dateien
+theme: null
 exclude:
-  - .gitignore
+  - projects
+  - notes
+  - scripts
   - Gemfile
   - Gemfile.lock
   - README.md
+  - vendor
+  - node_modules

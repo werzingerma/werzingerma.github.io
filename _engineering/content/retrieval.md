@@ -14,6 +14,6 @@ Bei Retrieval-Augmented Generation sucht die Anwendung zuerst passende Textstell
 
 ## Versuch mit Fehlercodes
 
-Suche „E17“ einmal mit exaktem Textabgleich und einmal mit Vektoren. Probiere danach „Ich komme nach einer Pause nicht mehr rein“. Halte die Kundenauswahl konstant. Dokumentiere, welche Treffer sich ändern. So findest du heraus, wann beide Methoden einander ergänzen.
+Im Labor steht E17 für einen Fehlercode mit je einer eigenen Anleitung pro Firma. Als nächsten Schritt würde ich „E17“ mit exaktem Textabgleich und einmal mit Vektoren suchen. Probiere danach „Ich komme nach einer Pause nicht mehr rein“. Halte die Kundenauswahl konstant. Dokumentiere, welche Treffer sich ändern. So findest du heraus, wann beide Methoden einander ergänzen.
 
-[Zum RAG-Projekt](#rag-lab) · [Spring AI Referenz](https://docs.spring.io/spring-ai/reference/rag/index.html)
+[Zur Suche im Labor](#rag-lab) · [Spring AI Referenz](https://docs.spring.io/spring-ai/reference/rag/index.html)
