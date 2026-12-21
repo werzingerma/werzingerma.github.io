@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { docs, weeks, dataset, chapters, report } from '../src/generated.ts'
+import { docs, weeks, dataset, chapters, report, guides } from '../src/generated.ts'
 import { knobs, calculate } from '../src/math.ts'
 const text = (f) => readFileSync(f, 'utf8')
 test('Testdaten haben eindeutige Quellen und passende Kunden', () => {
@@ -22,15 +22,15 @@ test('Testdaten haben eindeutige Quellen und passende Kunden', () => {
 test('Lernplan und interne Verweise sind vollständig', () => {
   assert.equal(weeks.length, 8)
   assert.ok(weeks.every((w) => w.title && w.goal && w.html))
-  const ids = new Set(docs.map((d) => d.id))
-  assert.equal(ids.size, docs.length)
+  const ids = new Set([...docs, ...guides].map((d) => d.id))
+  assert.equal(ids.size, docs.length + guides.length)
   assert.equal(chapters.length, 9)
   assert.deepEqual(
     docs.filter((d) => d.num).map((d) => d.num),
     Array.from({ length: 100 }, (_, i) => i + 1),
   )
   for (const s of [
-    ...docs.map((d) => d.html),
+    ...docs.map((d) => d.html + d.tail),
     ...weeks.map((w) => w.html),
     text('src/app.html'),
     text('src/illustrations.ts'),
@@ -89,4 +89,16 @@ test('Projektliste, Artikelumfang und Originalquellen', () => {
   assert.equal(practices.length, 6)
   for (const d of practices) assert.match(d.html, /https:\/\/(www\.anthropic\.com|openai\.com)\//)
   assert.doesNotMatch(text('src/app.html'), /Tech Radar|werzingerma.github.io\/(notes|projects)\//)
+})
+
+test('Jedes Wiki-Thema gehört zu genau einem Abschnitt seines Kapitels', () => {
+  assert.equal(guides.length, chapters.length)
+  guides.forEach((g, i) => {
+    const notes = docs.filter((d) => d.chapter === chapters[i] && d.section === 'Wissen')
+    assert.deepEqual(
+      g.groups.flatMap((b) => b.ids).sort((a, b) => a - b),
+      notes.map((d) => d.num),
+    )
+    assert.ok(g.lead && g.title && g.end && g.groups.every((b) => b.heading && b.text))
+  })
 })

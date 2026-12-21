@@ -1,7 +1,7 @@
 import { Component, HostListener, signal, computed } from '@angular/core'
 import { bootstrapApplication } from '@angular/platform-browser'
 import MiniSearch from 'minisearch'
-import { docs, dataset, weeks, chapters, report, cli } from './generated'
+import { docs, dataset, weeks, chapters, report, cli, guides, payloads } from './generated'
 import { Surface, Cover } from './illustrations'
 import { Playground } from './playground'
 
@@ -9,8 +9,21 @@ const byId = new Map(docs.map((d) => [d.id, d]))
 const numbered = docs.filter((d) => d.num)
 const index = new MiniSearch({ fields: ['title', 'topic', 'summary', 'body', 'name'] })
 index.addAll(docs)
-const route = () => (location.hash === '#radar' ? 'best-practices' : location.hash.slice(1) || 'start')
+const route = () =>
+  location.hash === '#radar' ? 'best-practices' : location.hash.slice(1).split('/')[0] || 'start'
 const get = (id: string) => byId.get(id)!
+const readings = guides.map((guide, i) => ({
+  ...guide,
+  topic: chapters[i],
+  section: 'Wissen',
+  summary: guide.lead,
+  groups: guide.groups.map((g) => ({ ...g, items: g.ids.map((n) => get('n' + n)) })),
+}))
+const guideFor = new Map(
+  readings.flatMap((g) =>
+    [g.id, ...g.groups.flatMap((b) => b.items.map((d) => d.id))].map((id) => [id, g] as const),
+  ),
+)
 const projectMap: Record<string, string[]> = {
   osws: ['n91', 'n90', 'n4'],
   migration: ['n76', 'n77', 'n90'],
@@ -26,6 +39,34 @@ const projectMap: Record<string, string[]> = {
 }
 @Component({ selector: 'app-root', templateUrl: './app.html', imports: [Surface, Cover, Playground] })
 class Portfolio {
+  guide = computed(() => guideFor.get(this.page()))
+  reading = computed(() => this.guide() ?? this.doc())
+  minutes = computed(() => {
+    const guide = this.guide()
+    const content = guide
+      ? [guide.lead, ...guide.groups.flatMap((g) => [g.text, ...g.items.map((d) => d.body)]), guide.end].join(
+          ' ',
+        )
+      : (this.doc()?.body ?? '')
+    return Math.max(1, Math.ceil(content.split(/\s+/).length / 190))
+  })
+  toc = signal<{ id: string; title: string }[]>([])
+  active = signal('')
+  expandedIndex = signal(false)
+  caseIndex = signal(-1)
+  exampleMatch = computed(() => {
+    const source = report[1].results[this.caseIndex()]
+    return dataset.documents.find((d) => d.source === source)
+  })
+  payload = computed(() => {
+    const rows = this.caseIndex() < 0 ? payloads : [payloads[this.caseIndex()]]
+    return {
+      all: rows.reduce((s, r) => s + r.all, 0),
+      one: rows.reduce((s, r) => s + r.one, 0),
+      calls: rows.reduce((s, r) => s + r.calls, 0),
+      questions: rows.length,
+    }
+  })
   nav = [
     ['start', 'Start'],
     ['projekte', 'Projekte'],
@@ -38,14 +79,14 @@ class Portfolio {
   projects = ['osws', 'gesten', 'pii'].map(get)
   featured = ['n41', 'n34', 'n78', 'n60'].map(get)
   extra = docs.filter((d) => !d.num && d.section === 'Wissen')
-  practices = ['migration', 'agents-md', 'evals', 'kontext', 'tools', 'schema'].map(get)
+  practices = ['tools', 'migration', 'agents-md', 'evals', 'kontext', 'schema'].map(get)
   chapters = chapters
   weeks = weeks
   page = signal(route())
   doc = computed(() => byId.get(this.page()))
   section = computed(
     () =>
-      this.doc()
+      this.reading()
         ?.section.toLowerCase()
         .replace(/^projekt$/, 'projekte')
         .replace('best practices', 'best-practices') ?? this.page(),
@@ -65,6 +106,7 @@ class Portfolio {
       .filter((c) => !this.chapter() || c === this.chapter())
       .map((c) => ({
         title: c,
+        guide: readings[chapters.indexOf(c)],
         items: numbered.filter(
           (d) =>
             d.chapter === c && (!this.format() || d.kind === this.format()) && this.results().includes(d),
@@ -75,6 +117,20 @@ class Portfolio {
   labNotes = numbered.filter((d) => d.kind === 'I' || d.num === 78)
   linked = computed(() => {
     const d = this.doc()
+    if (this.guide()) {
+      const related = [
+        ['agents-md', 'migration'],
+        ['n26', 'n81'],
+        ['n41', 'pii'],
+        ['gesten', 'n50'],
+        ['kontext', 'n60'],
+        ['llm-bench', 'n86'],
+        ['tools', 'rag-lab'],
+        ['evals', 'migration'],
+        ['pii', 'schema'],
+      ]
+      return related[readings.indexOf(this.guide()!)].map(get)
+    }
     if (!d) return []
     if (projectMap[d.id]) return projectMap[d.id].map(get)
     if (!d.num) return [get('rag-lab')]
@@ -174,15 +230,80 @@ class Portfolio {
   }
   constructor() {
     this.title()
+    this.layout()
+  }
+  wave(id: string, i: number) {
+    const freq = (id.length % 5) * 8
+    return (
+      'M12 ' +
+      (33 + 6 * i) +
+      ' C84 ' +
+      (-55 + freq + 14 * i) +
+      ' 107 ' +
+      (240 - freq - 11 * i) +
+      ' 162 ' +
+      (130 - 3 * i) +
+      ' S250 ' +
+      (freq + 9 * i) +
+      ' 298 ' +
+      (42 + 5 * i)
+    )
+  }
+  private sections: HTMLElement[] = []
+  private frame = 0
+  private layout() {
+    cancelAnimationFrame(this.frame)
+    this.frame = requestAnimationFrame(() => {
+      this.sections = Array.from(document.querySelectorAll<HTMLElement>('.reader article h2:not(.related)'))
+      this.toc.set(
+        this.sections.map((el, i) => {
+          el.id = 'part-' + (i + 1)
+          return { id: el.id, title: el.textContent?.trim() || '' }
+        }),
+      )
+      const slug = location.hash.split('/')[1] || ''
+      const target =
+        this.guide() && this.doc()
+          ? document.getElementById(this.page())
+          : this.sections.find((el) => el.id === slug)
+      document.fonts.ready.then(() =>
+        requestAnimationFrame(() => {
+          if (target?.isConnected) target.scrollIntoView()
+          this.onScroll()
+        }),
+      )
+    })
+  }
+  @HostListener('window:scroll')
+  onScroll() {
+    const atBottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 4
+    const node = atBottom
+      ? this.sections.at(-1)
+      : this.sections.filter((h) => h.getBoundingClientRect().top <= 125).at(-1)
+    this.active.set(node?.id || this.sections[0]?.id || '')
+  }
+  jump(event: Event, id: string) {
+    this.expandedIndex.set(false)
+    if ((event.currentTarget as HTMLAnchorElement).hash === location.hash) {
+      event.preventDefault()
+      if (id === 'top') window.scrollTo(0, 0)
+      else document.getElementById(id)?.scrollIntoView()
+    }
   }
   title() {
     document.title =
-      (this.doc()?.title ?? this.nav.find((n) => n[0] === this.page())?.[1] ?? 'Suche') + ' · Max Werzinger'
+      (this.doc()?.title ??
+        this.guide()?.title ??
+        this.nav.find((n) => n[0] === this.page())?.[1] ??
+        'Suche') + ' · Max Werzinger'
   }
   @HostListener('window:hashchange')
   navigate() {
     const prev = this.page()
+    this.expandedIndex.set(false)
     this.page.set(route())
+    this.layout()
+    if (prev !== this.page()) this.caseIndex.set(-1)
     this.title()
     window.scrollTo(0, 0)
     if (this.page() === 'suche' || (this.page() === 'wissen' && !byId.has(prev))) this.reset()

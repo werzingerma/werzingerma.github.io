@@ -43,6 +43,20 @@ try {
   await go('radar')
   await p.getByRole('heading', { name: 'Best Practices' }).waitFor()
   assert.equal(await p.locator('.practice').count(), 6)
+  await go('tools')
+  await p.locator('.measure').getByText('7500 Bytes').waitFor()
+  await p.locator('.measure select').selectOption('0')
+  await p.locator('.measure').getByText('105 Bytes').waitFor()
+  await p.locator('.snippet').getByText('Nord-1').waitFor()
+  await p.locator('.measure select').selectOption('8')
+  await p
+    .locator('.snippet')
+    .getByText(/Im Handbuch fehlt/)
+    .waitFor()
+  await p.locator('.contents a[href="#tools/part-3"]').click()
+  await p.locator('.contents a[aria-current][href="#tools/part-3"]').waitFor()
+  await p.reload()
+  await p.locator('.contents a[aria-current][href="#tools/part-3"]').waitFor()
   await go('rag-lab')
   await p
     .locator('details label input[type=checkbox]')
@@ -74,6 +88,11 @@ try {
     'best-practices',
     'osws',
     'migration',
+    'tools',
+    'schema',
+    'agents-md',
+    'kontext',
+    'evals',
     'rag-lab',
     'mandanten',
     'suche',
@@ -90,10 +109,15 @@ try {
   assert.equal(labs.length, 30)
   for (const id of labs) {
     await check(id)
-    const slider = p.locator('mw-play input')
+    const lab = p.locator('[data-note="' + id + '"] mw-play')
+    await p.waitForFunction((id) => {
+      const y = document.getElementById(id)?.getBoundingClientRect().top
+      return y >= 40 && y < 150
+    }, id)
+    const slider = lab.locator('input')
     await slider.press('End')
-    assert.doesNotMatch(await p.locator('mw-play').innerText(), /NaN|undefined/)
-    await p.getByRole('button', { name: 'Zurücksetzen' }).click()
+    assert.doesNotMatch(await lab.innerText(), /NaN|undefined/)
+    await lab.getByRole('button', { name: 'Zurücksetzen' }).click()
   }
   await go('llm-bench')
   const file = p.locator('input[type=file]')
@@ -120,7 +144,11 @@ try {
   await p.locator('.chapter a[href="#n28"]').waitFor()
   await p.getByLabel('Format', { exact: true }).selectOption('I')
   await p.locator('.chapter .row').first().click()
-  await p.locator('mw-play').waitFor()
+  await p.locator('[data-note="n28"] mw-play').waitFor()
+  await p.locator('.index-menu').click()
+  await p.locator('.contents a[href="#machine-learning/part-1"]').click()
+  await p.locator('.index-menu[aria-expanded="false"]').waitFor()
+  await p.waitForFunction(() => document.querySelector('#part-1')?.getBoundingClientRect().top < 100)
   assert.deepEqual(errors, [])
   console.log('Navigation, Suche, Messdaten, Download, Fortschritt, 100 Themen, 30 Labs und mobile Breite OK')
 } finally {

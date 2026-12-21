@@ -1,0 +1,135 @@
+- id: software
+  title: Was passiert nach dem Klick auf Speichern?
+  lead: Zwei Leute ergänzen denselben Supportfall. Beide sehen einen grünen Haken. Im Ticket fehlt trotzdem ein Kommentar. An so einem Fehler lässt sich ziemlich viel über Softwareentwicklung lernen.
+  groups:
+    - heading: Vom Formular in die Datenbank
+      text: Für die Fehlersuche folge ich genau einer Änderung. Welchen Stand hatte der Browser vor dem Klick? Was hat er übertragen und welche Zeile hat das Backend geändert? Wenn ich an jeder Grenze eine Beobachtung habe, wird aus „Speichern geht manchmal nicht“ ein reproduzierbarer Test.
+      ids: [5,8,7,3,10]
+    - heading: Wenn die Anwendung langsam wird
+      text: Der Konflikt ist gelöst. Jetzt braucht die Übersicht bei einem großen Kunden mehrere Sekunden. Bevor ich einen Index anlege, will ich wissen, ob die Zeit überhaupt in der Datenbank verloren geht.
+      ids: [6,1,2,9]
+    - heading: Den Fehler dauerhaft beheben
+      text: Ein Patch für den einen Bildschirm reicht mir erst einmal. Sobald auch der Import und ein zweiter Client Tickets ändern, möchte ich die Versionsprüfung an einer gemeinsamen Stelle haben. Dazu gehört eine Beschreibung, an der sich die nächste Änderung prüfen lässt.
+      ids: [11,12,13,4,14,15]
+  end: Für den ursprünglichen Fehler halte ich genau einen Test fest. Zwei Clients laden denselben Stand und schreiben nacheinander. Entweder sind beide Kommentare vorhanden oder der zweite Client erfährt vom Konflikt. Zwei Erfolgsmeldungen und ein verschwundener Kommentar sind der Fall, der nie wieder grün werden darf.
+- id: mathe
+  title: Die Mathematik hinter einer Suchanfrage
+  lead: Wie ähnlich sind zwei Sätze? Und wie sicher bin ich, dass eine bessere Trefferquote wirklich etwas bedeutet? Für die erste Frage brauche ich Geometrie, für die zweite Statistik.
+  groups:
+    - heading: Wörter als Zahlen
+      text: „PDF Export“ und „Export PDF PDF“ reichen für den Einstieg. Ich lege für jedes Wort eine Achse an. Auf der einen zähle ich PDF, auf der anderen Export. Aus den beiden kurzen Texten werden Punkte, die ich zeichnen und vergleichen kann.
+      ids: [16,17]
+    - heading: Von einem Fehler zum nächsten Schritt
+      text: Wenn ich den Einfluss eines Wortes verdopple, verändert sich die Rangfolge. Um die Gewichte zu lernen, brauche ich eine Größe, die mir sagt, wie weit ich danebenliege. Bei einer glatten Fehlerfunktion kann ich sogar bestimmen, in welche Richtung ich das Gewicht ändern sollte.
+      ids: [21]
+    - heading: Was eine gute Zahl verschweigt
+      text: Die neue Suche findet vier von fünf Anleitungen. Für einen ersten Funktionstest ist das interessant. Bevor ich daraus eine Empfehlung mache, prüfe ich die Auswahl der Fragen, die Zahl der Beobachtungen und die Verteilung der Fehler.
+      ids: [18,19,20,22]
+  end: Ich würde für die nächste Version die Treffer beider Verfahren an denselben Fragen nebeneinanderlegen. Wenn nur eine einzige Frage den Ausschlag gibt, lese ich genau diese zuerst. Das führt oft schneller zur Ursache als eine weitere Nachkommastelle.
+- id: machine-learning
+  title: Was lässt sich aus alten Tickets vorhersagen?
+  lead: Beim Eingang eines Tickets möchte ich wissen, wie lange es dauern wird und wer sich darum kümmern sollte. Die Daten sind dieselben. Für die beiden Fragen brauche ich unterschiedliche Modelle und unterschiedliche Maßstäbe.
+  groups:
+    - heading: Was beim Eingang bekannt ist
+      text: Ich stelle mir den Export als Tabelle vor. Eine Zeile pro Ticket, daneben Betreff, Produkt und Zeitpunkt. Ganz rechts steht, wann das Ticket geschlossen wurde. Genau diese letzte Spalte ist für die Auswertung wichtig und wäre als Eingabe fatal.
+      ids: [23,24,25]
+    - heading: Eine Dauer in Minuten
+      text: Ich fange mit einer Geraden an. Dann prüfe ich, ob dieselbe Regel auch bei sehr vielen Anhängen passt. Falls die Bearbeitungszeit ab einer bestimmten Größe sprunghaft steigt, kann ein Baum diesen Sprung direkt abbilden.
+      ids: [26,28,29]
+    - heading: Eine Entscheidung statt einer Zahl
+      text: Für die nächste Frage wechsle ich die Zielgröße. Muss das Ticket eskalieren? Der Score eines Modells und die Entscheidung im Support hängen zusammen. Die Schwelle dazwischen lege ich selbst fest.
+      ids: [27,30,31,36]
+    - heading: Wenn die Kategorien fehlen
+      text: In einem alten Export fehlt die zuständige Abteilung. Ich kann die Tickets trotzdem nach Ähnlichkeit gruppieren und mir auffällige Fälle ansehen. Ob die Gruppen später als Kategorien taugen, ist eine zweite Frage.
+      ids: [32,33]
+    - heading: Wie gut bleibt das Modell morgen?
+      text: Jetzt gibt es genug Kandidaten, um sich selbst auszutricksen. Wenn ich jede Auswahl am gleichen Testsatz treffe, passt irgendwann sogar ein schlechtes Modell zufällig zu genau diesen Beispielen.
+      ids: [34,35,37]
+  end: Mein erster Vergleich würde aus drei Spalten bestehen. Die Zeitvorhersage nach Median, die Vorhersage des Modells und die echte Dauer. Danach sortiere ich nach den größten Verschlechterungen gegenüber dem Median. Dort sehe ich, für wen der zusätzliche Aufwand tatsächlich etwas kaputt macht.
+- id: deep-learning
+  title: Wie ein neuronales Netz aus Fehlern lernt
+  lead: Eine Vorhersage liegt daneben. Welche der vielen Zahlen im Netz muss ich jetzt ändern? Ich rechne einen Schritt von Hand durch und schaue dann, was davon bei Bildern und Bewegungen übrig bleibt.
+  groups:
+    - heading: Vom Eingang zum Fehler
+      text: Für den ersten Durchlauf reichen zwei Eingaben und ein einzelnes Neuron. Sobald der Rechenweg klar ist, ändere ich eine Eingabe. Schon bei diesem kleinen Netz gibt es Bereiche, in denen das Ergebnis gleich bleibt.
+      ids: [38,39]
+    - heading: Den Fehler rückwärts verfolgen
+      text: Eine große Abweichung verrät mir noch nicht, welches Gewicht schuld ist. Ich brauche die Änderung des Fehlers pro Gewicht. An der Fläche unten lässt sich beobachten, was passiert, wenn ich der richtigen Richtung zu weit folge.
+      ids: [40,41,42]
+    - heading: Wenn das Training stockt
+      text: Bevor ich einen ganzen Datensatz benutze, versuche ich ein paar wenige Beispiele auswendig lernen zu lassen. Scheitert schon das, prüfe ich Eingaben, Gradienten und Updates. Erst danach wird die Generalisierung spannend.
+      ids: [43,44]
+    - heading: Bilder, Zeit und Kontext
+      text: Bei einer Handbewegung sind die Nachbarschaft der Pixel und ihre zeitliche Reihenfolge wichtig. Verschiedene Architekturen geben dem Netz unterschiedliche Möglichkeiten, solche Beziehungen auszunutzen.
+      ids: [45,46,47,48]
+  end: Für das Gestenprojekt würde ich zuerst einen kurzen Ausschnitt vorwärts und rückwärts abspielen. Die Drehrichtung ändert sich, die besuchten Positionen bleiben ähnlich. Damit habe ich eine konkrete Frage an die Architektur, bevor ich die nächste Schicht hinzufüge.
+- id: sprachmodelle
+  title: Warum ein Sprachmodell die falsche Anleitung nennt
+  lead: Eine Antwort kann flüssig klingen und zwei Handbücher durcheinanderbringen. Um das zu verstehen, verfolge ich den Weg von den ersten Textstücken bis zur Auswahl des nächsten Tokens.
+  groups:
+    - heading: Text zerlegen und wieder zusammensetzen
+      text: Für die Suche interessiert mich, welche anderen Sätze ähnlich sind. Für die Ausgabe brauche ich eine Folge von Textstücken. Das sind zwei verschiedene Verwendungen von Zahlen für Sprache.
+      ids: [50,51,52]
+    - heading: Gelerntes Wissen und aktuelle Quellen
+      text: Die Frage nach einem Export bleibt gleich, aber ein Update hat den Menüpunkt verschoben. Ich möchte herausfinden, ob die alte Angabe aus dem Modell stammt oder ob ich selbst eine veraltete Anleitung übergeben habe.
+      ids: [53,54,55]
+    - heading: Ein kleineres Modell für eine feste Aufgabe
+      text: Wenn die Anleitung aktuell ist und die Aufgabe trotzdem regelmäßig schiefgeht, schaue ich mir die Fehler als Gruppe an. Für eine überschaubare Liste von Ticketklassen kann sich ein spezialisierteres Modell lohnen.
+      ids: [56,57]
+  end: Für das falsche Menü probiere ich dieselbe Frage mit der alten, der aktuellen und ohne Anleitung. Ändert sich die Antwort mit dem Dokument, habe ich einen Ansatzpunkt in der Suche. Bleibt sie gleich, prüfe ich als Nächstes den tatsächlich übertragenen Prompt.
+- id: lokale-inferenz
+  title: Passt das Sprachmodell auf meinen Rechner?
+  lead: Die Modelldatei ist kleiner als der freie Grafikspeicher. Trotzdem bricht die erste lange Anfrage ab. Wo sind die restlichen Bytes geblieben?
+  groups:
+    - heading: Wo der Text verarbeitet wird
+      text: Für einen Test mit vertraulichen Dokumenten interessiert mich zuerst der Weg der Daten. Dazu gehören die Oberfläche, der Dienst für die Modellaufrufe und die Stellen, an denen ich Messwerte speichere.
+      ids: [58,59]
+    - heading: Den Speicher überschlagen
+      text: Ich trenne die Gewichte, die beim Laden Platz brauchen, vom Zustand der laufenden Anfrage. Beim Lesen eines langen Handbuchs kann der zweite Teil darüber entscheiden, ob die Anfrage noch passt.
+      ids: [61,60]
+    - heading: Ein Modell, zwei verschiedene Wartezeiten
+      text: Ein Modell, das gerade so in den Speicher passt, muss noch lange nicht angenehm zu benutzen sein. Deshalb stoppe ich einmal die Zeit bis zur ersten sichtbaren Ausgabe und einmal bis zur letzten.
+      ids: [62,63]
+  end: Für meinen Vergleich brauche ich Modellversion, Quantisierung, Kontextlänge und eine feste Aufgabe. Die erste Messung mit einem kurzen Satz ist die Kontrolle. Entscheidend ist die längste Anfrage, die ich im Alltag tatsächlich stellen würde.
+- id: agenten
+  title: Vom Handbuch zum Supportassistenten
+  lead: Eine Suche liefert Dokumente. Ein Assistent soll daraus eine Antwort machen und bei Bedarf selbst nachschlagen. An welcher Stelle lohnt sich der nächste Schritt?
+  groups:
+    - heading: Die richtige Textstelle finden
+      text: Im Beispiel fragt eine Person nach „E17“, die andere schreibt „Nach der Pause muss ich mich immer neu anmelden“. Beide meinen dasselbe. Genau mit solchen Paaren prüfe ich, was die Suche versteht.
+      ids: [67,68,69]
+    - heading: Aus Treffern eine Antwort bauen
+      text: Für die erste Fassung lege ich die Quelle neben die Antwort. So sehe ich schnell, ob die falsche Anleitung ausgewählt wurde oder erst die Zusammenfassung einen Fehler eingeführt hat.
+      ids: [65,66]
+    - heading: Wer entscheidet, was als Nächstes passiert?
+      text: Eine zweite Suche kann helfen, wenn der erste Treffer fehlt. Dafür muss ich festlegen, welche Werkzeuge es gibt und wann die Anwendung besser eine Rückfrage stellt. Beim Aktualisieren von Dokumenten kommt noch die Frage der Wiederholbarkeit dazu.
+      ids: [71,72,73,74,75]
+  end: Die erste Version würde ich mit einer festen Suche und einer sichtbaren Quelle ausliefern. Wenn sich in den gescheiterten Fällen immer wieder sinnvolle zweite Suchanfragen finden, habe ich einen konkreten Test für den zusätzlichen Agentenschritt.
+- id: qualitaet
+  title: Wie prüfe ich, ob die neue Suche besser ist?
+  lead: Eine neue Version findet mehr Antworten und braucht länger. Ein einziger fremder Treffer würde mir trotzdem reichen, sie zurückzuhalten. Für diese drei Fragen brauche ich drei Arten von Tests.
+  groups:
+    - heading: Was nie passieren darf
+      text: Eine Antwort darf kein Dokument einer anderen Firma enthalten. Diese Regel kann ich unabhängig vom Wortlaut prüfen. Um herauszufinden, wie viel mein Test wirklich erkennt, baue ich den Fehler absichtlich ein.
+      ids: [76,77,78,79]
+    - heading: Wann eine Antwort als richtig zählt
+      text: Ein gut formulierter Satz kann auf die falsche Quelle verweisen. Umgekehrt kann die Suche den richtigen Artikel finden und das Modell beim Zusammenfassen einen Schritt auslassen. Für meine Auswertung trenne ich diese beiden Fehler.
+      ids: [80,81,82,83,84,85]
+    - heading: Wie lange die Nutzer warten
+      text: Zum Schluss bleiben die Varianten, die fachlich infrage kommen. Jetzt erhöhe ich die Last. Ein einzelner schneller Aufruf am eigenen Rechner sagt wenig darüber aus, was am Montagmorgen bei vielen gleichzeitigen Anfragen passiert.
+      ids: [86,87,88]
+  end: In der Entscheidung steht zuerst, ob alle Rechteprüfungen bestanden wurden. Danach kommen die gelösten Fälle pro Fragetyp und die Wartezeit bei derselben Last. Wenn mir nur ein Durchschnitt pro Modell vorliegt, fehlen mir die Daten für diese Entscheidung.
+- id: betrieb
+  title: Die Suche läuft. Was passiert beim nächsten Update?
+  lead: Ein Modellwechsel ist in der Konfiguration schnell gemacht. Erst beim ersten fehlerhaften Release zeigt sich, ob ich die alte Version noch starten und den Schaden eingrenzen kann.
+  groups:
+    - heading: Den Ausgangszustand festhalten
+      text: Vor dem Wechsel will ich eine zweite Umgebung aufbauen können. Dazu brauche ich neben dem Image auch den passenden Datenstand und die Konfiguration des Suchindex.
+      ids: [89,91,90]
+    - heading: Eine Verschlechterung erkennen
+      text: Die ersten Beschwerden lauten „Es dauert länger“ und „Die Antworten stimmen nicht mehr“. Für das eine Problem brauche ich Zeitmessungen, für das andere Vergleichsfragen. Beides kann sich auch ohne ein neues Modell verändern.
+      ids: [92,93,94]
+    - heading: Welche Grenzen auch im Fehlerfall gelten
+      text: Bei einem Ausfall auf eine einfachere Suche umzuschalten klingt vernünftig. Sie darf aber nur dieselben Dokumente sehen. Auch die Fehlersuche selbst kann neue Probleme erzeugen, wenn dafür plötzlich komplette Anfragen in Logs landen.
+      ids: [95,97,98,99,100]
+  end: Mein letzter Test vor dem Release ist eine Rückschaltung mit zwei verschiedenen Testkonten. Beide stellen dieselbe Frage. Solange ich nicht zeigen kann, welche Dokumente jeweils im Ergebnis landen, ist der Rückweg für mich noch offen.

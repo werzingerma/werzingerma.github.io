@@ -17,7 +17,7 @@ const docs = readdirSync('content')
       !['Wissen', 'Best Practices', 'Projekt'].includes(data.section)
     )
       throw Error('Metadaten fehlen in ' + f)
-    return { id: f.slice(0, -3), num: 0, kind: 'D', ...data, body, html: marked.parse(body) }
+    return { id: f.slice(0, -3), num: 0, kind: 'D', ...data, body }
   })
 const special = {
   49: [
@@ -62,12 +62,20 @@ for (const file of readdirSync('content/wissen').sort()) {
       topic,
       summary,
       body,
-      html: marked.parse(body),
       section: kind === 'P' ? 'Projekt' : kind === 'L' ? 'Labor' : 'Wissen',
       chapter,
       name,
     })
   }
+}
+const guides = parse(text('content/guides.yaml'))
+const payloads = JSON.parse(text('experiments/payloads.json'))
+for (const doc of docs) {
+  const [before, after = ''] = doc.body.split('<!-- payloads -->')
+  // The top two Markdown levels in numbered notes are reserved for the chapter and note.
+  const body = doc.num ? before.replace(/^### /gm, doc.section === 'Wissen' ? '#### ' : '## ') : before
+  doc.html = marked.parse(body)
+  doc.tail = marked.parse(after)
 }
 const weeks = parse(text('content/plan.yaml'))
 const dataset = JSON.parse(text('rag-support.json'))
@@ -75,7 +83,7 @@ const report = JSON.parse(text('experiments/report.json'))
 const cli = text('experiments/llm_bench.py')
 writeFileSync(
   'src/generated.ts',
-  Object.entries({ docs, weeks, dataset, chapters, report, cli })
+  Object.entries({ docs, weeks, dataset, chapters, report, cli, guides, payloads })
     .map(([k, v]) => 'export const ' + k + ' = ' + JSON.stringify(v))
     .join('\n'),
 )

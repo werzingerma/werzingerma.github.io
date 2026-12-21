@@ -5,11 +5,19 @@ from unittest.mock import patch
 
 import llm_bench
 import retrieval
+import tool_payloads
 
 
 class ExperimentTests(unittest.TestCase):
     def setUp(self):
         self.data = json.loads(retrieval.DATA.read_text(encoding="utf-8"))
+
+    def test_tool_payloads(self):
+        rows = tool_payloads.compare(self.data)
+        self.assertEqual(rows, json.loads((retrieval.BASE / "payloads.json").read_text()))
+        self.assertEqual([sum(r[k] for r in rows) for k in ("all", "one", "calls")],
+                         [7500, 1520, 100])
+        self.assertEqual(len(rows), len(self.data["dev"]))
 
     def test_published_results(self):
         expected = json.loads((retrieval.BASE / "report.json").read_text())

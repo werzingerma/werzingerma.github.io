@@ -16,4 +16,12 @@ GitHub Pages liefert die Startseite aus. Den Teil hinter dem # liest die Angular
 
 Die Häkchen im Projektplan liegen im Browser. Auch die Auswertung einer eigenen Messdatei läuft lokal.
 
+## Wie aus einzelnen Notizen ein Kapitel wird
+
+Die Reihenfolge im Kapitel steht in `content/guides.yaml`. Die Nummer einer Notiz ist dabei ihre feste Adresse. So kann ich [Random Forest](#n28) später hinter einen anderen Abschnitt verschieben und die alten Links funktionieren weiterhin. Wer von der Suche kommt, landet beim Absatz. Über das Inhaltsverzeichnis geht es zum Anfang der Erklärung.
+
+Der Test dazu vergleicht die Liste der Nummern aus den Markdown-Dateien mit denen aus dem Kapitel. Eine Nummer, die in zwei Abschnitten auftaucht, fällt genauso auf wie eine vergessene. Die eigenständigen Projekte und Labore bleiben über ihre Namen erreichbar.
+
+Für den [Vergleich der Werkzeugaufrufe](#tools) liegen die Messergebnisse als JSON neben dem Python-Skript. Ein Test berechnet die Werte noch einmal. Wenn ich später einen Satz im Testhandbuch ändere, kann der Treffer derselbe bleiben und trotzdem die Größe der Rückgabe nicht mehr stimmen.
+
 [Quellcode auf GitHub](https://github.com/werzingerma/werzingerma.github.io/tree/main/_engineering)

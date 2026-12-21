@@ -106,6 +106,17 @@
         <h2>Aus meinen Notizen</h2>
         <a href="#wissen">Alle Themen →</a>
       </div>
+      <a class="highlight" href="#tools">
+        <div>
+          <small>Best Practices · Agentenwerkzeuge</small>
+          <h3>Wie viel Handbuch braucht ein Agent?</h3>
+          <p>
+            Für eine Frage nach dem Fehler E17 schicke ich einmal vier Anleitungen und einmal nur eine Fundstelle.
+            Wie viel macht das aus und wann fehlt der entscheidende Satz?
+          </p>
+        </div>
+        <span aria-hidden="true">↗</span>
+      </a>
       @for (d of featured; track d.id) {
         <a class="row" [href]="'#' + d.id"
           ><strong>{{ d.title }}</strong
@@ -125,6 +136,11 @@
   }
   @if (page() === "wissen" || page() === "suche") {
     <h1>{{ page() === "wissen" ? "Wissen" : "Suche" }}</h1>
+    @if (page() === "wissen" && !query() && !format() && !chapter()) {
+      <p class="intro">
+        Neun Kapitel zum Durchlesen. Wer nur eine bestimmte Stelle braucht, kann direkt zum Thema springen.
+      </p>
+    }
     <div class="filters">
       <input
         class="query"
@@ -156,6 +172,7 @@
           <summary>
             {{ g.title }} <small>{{ g.items.length }}</small>
           </summary>
+          <a class="read-all" [href]="'#' + g.guide.id">{{ g.guide.title }} <span>Kapitel lesen →</span></a>
           @for (d of g.items; track d.id) {
             <a class="row" [href]="'#' + d.id"
               ><strong>{{ d.name }}</strong
@@ -216,225 +233,441 @@
       >
     }
   }
-  @if (doc(); as d) {
-    <article>
-      <a class="back" [href]="'#' + section()">← {{ d.section === "Projekt" ? "Projekte" : d.section }}</a>
-      <small>{{ d.topic }}{{ d.kind === "E" ? " / Versuchsidee" : "" }}</small>
-      <h1>{{ d.title }}</h1>
-      <div class="prose" [innerHTML]="d.html"></div>
-      @if (d.num === 40) {
-        <h2>Zwei Gewichte statt einem</h2>
-        <p>
-          Jeder Punkt auf der Fläche steht für zwei Gewichte. Die Höhe ist der Fehler. Die orange Linie verbindet
-          die aufeinanderfolgenden Schritte vom selben Startpunkt aus. Mit dem Regler ändere ich die Lernrate η.
-          Eine hohe Rate kann über die nächste Senke hinausschießen.
-        </p>
-        <mw-surface />
-        <h2>Zurück zum einzelnen Gewicht</h2>
-      }
-      @if (d.kind === "I" || d.num === 78) {
-        @for (key of [d.num]; track key) {
-          <mw-play [num]="key" />
-        }
-        <a href="#labor">Weitere Versuche im Labor</a>
-      }
-      @if (d.id === "rag-lab") {
-        <h2>Was die Wortsuche findet</h2>
-        <p>
-          Das Python-Skript vergleicht gemeinsame Wörter ab vier Zeichen und lässt E17 als Ausnahme durch. Bei
-          Gleichstand gewinnt der erste Eintrag. Im zweiten Lauf ergänze ich ein Wörterbuch. Damit passen zum
-          Beispiel „Rechnung“ und „Rechnungen“ zusammen.
-        </p>
-        <section class="panel">
-          @for (r of report; track r.name) {
-            <div class="heading">
-              <strong>{{ r.name }}</strong
-              ><span>{{ totals[$index] }} / {{ solved }} richtige Quellen</span>
-            </div>
-            <progress [value]="totals[$index]" [max]="solved"></progress>
-          }
-          <p>
-            Die vier Fragen ohne Quelle wurden in beiden Läufen abgelehnt. Das Wörterbuch ist auf diese Beispiele
-            zugeschnitten. Für ein Fazit brauche ich neue Fragen.
-          </p>
-          <label
-            >Firma und Frage<select [value]="selected()" (change)="selected.set(+$any($event.target).value)">
-              @for (t of tickets; track $index) {
-                <option [value]="$index">{{ t.tenant }} · {{ t.question }}</option>
+  @if (reading(); as current) {
+    <div class="reader">
+      <div class="mast" id="top">
+        <div>
+          <a class="back" [href]="'#' + section()"
+            >← {{ current.section === "Projekt" ? "Projekte" : current.section }}</a
+          >
+          <h1>{{ current.title }}</h1>
+          <p>{{ current.summary }}</p>
+          <div class="credit">
+            {{ current.section === "Best Practices" ? "Quelle: " : "" }}{{ current.topic
+            }}<span>{{ minutes() }} Min. Lesezeit</span>
+          </div>
+        </div>
+        @if (current.section === "Projekt") {
+          <mw-cover [id]="current.id" />
+        } @else if (current.section === "Best Practices" || guide()) {
+          <svg class="essay-art" viewBox="0 0 310 198" aria-hidden="true">
+            <defs>
+              <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r=".75" fill="#6a96f3" />
+              </pattern>
+            </defs>
+            <rect x="2" width="305" height="194" fill="url(#dots)" opacity=".55" />
+            @if (current.id === "tools" || current.id === "agenten" || current.id === "schema") {
+              @for (y of [26, 74, 122, 170]; track y) {
+                <path
+                  [attr.d]="'M60 ' + y + 'C135 ' + y + ' 112 98 180 98'"
+                  fill="none"
+                  stroke="#2862df"
+                  stroke-width="1.7"
+                />
+                <g [attr.transform]="'translate(20 ' + (y - 19) + ')'" stroke="#164080" stroke-width="1.4">
+                  <path d="M0 0H43L51 8V37H0Z" [attr.fill]="$index === 1 ? '#adc8ff' : 'white'" />
+                  <path d="M43 0V8H51M7 10H30M7 18H42M7 26H26" />
+                </g>
               }
-            </select></label
-          >
-          <div class="links">
-            @for (r of report; track r.name) {
-              <button [attr.aria-pressed]="variant() === $index" (click)="variant.set($index)">
-                {{ r.name }}
-              </button>
+              <path d="M180 98H268" stroke="#174ed7" stroke-width="2" />
+              <circle cx="167" cy="98" r="31" fill="#ffb38b" stroke="#29253c" stroke-width="2" />
+              <circle cx="164" cy="95" r="11" fill="none" stroke="#29253c" stroke-width="3" />
+              <path d="M172 103l11 11" stroke="#29253c" stroke-width="4" />
+              <g stroke="#17356f" stroke-width="1.7">
+                <path d="M231 56H287L300 69V141H231Z" fill="#dbe7ff" />
+                <path d="M287 56V69H300M242 76H278M242 87H289M242 122H269" />
+                <rect x="242" y="98" width="46" height="12" fill="#2352d1" />
+              </g>
+            } @else if (
+              current.id === "machine-learning" || current.id === "mathe" || current.id === "qualitaet"
+            ) {
+              <path d="M22 14V177H299" fill="none" stroke="#154182" stroke-width="1.7" />
+              <path d="M29 163L283 40" stroke="#2455c7" stroke-width="2.4" />
+              @for (
+                point of [
+                  [43, 142],
+                  [58, 156],
+                  [79, 119],
+                  [108, 138],
+                  [115, 90],
+                  [124, 103],
+                  [153, 110],
+                  [173, 78],
+                  [188, 98],
+                  [205, 65],
+                  [234, 87],
+                  [238, 35],
+                  [261, 40],
+                  [275, 58],
+                ];
+                track $index
+              ) {
+                <path
+                  [attr.d]="'M' + point[0] + ' ' + point[1] + ' V' + (177 - point[0] * 0.485)"
+                  stroke="#7595e5"
+                  stroke-dasharray="3 3"
+                />
+                <circle
+                  [attr.cx]="point[0]"
+                  [attr.cy]="point[1]"
+                  r="5"
+                  fill="#b5cdff"
+                  stroke="#1947b3"
+                  stroke-width="1.6"
+                />
+              }
+              <path d="M218 72V140" stroke="#ed581b" stroke-width="2" stroke-dasharray="4 3" />
+              <circle cx="218" cy="140" r="7" stroke="#943b1a" fill="#ff8956" />
+            } @else if (
+              current.id === "deep-learning" || current.id === "sprachmodelle" || current.id === "lokale-inferenz"
+            ) {
+              @for (y of [47, 99, 151]; track y) {
+                @for (z of [23, 73, 125, 175]; track z) {
+                  <path
+                    [attr.d]="'M30 ' + y + ' L154 ' + z + ' L280 ' + y"
+                    fill="none"
+                    stroke="#5075da"
+                    stroke-width="1.4"
+                  />
+                }
+              }
+              <path d="M30 99L154 23L280 151" stroke="#e96122" stroke-width="3" fill="none" />
+              @for (y of [47, 99, 151]; track y) {
+                <circle
+                  cx="30"
+                  [attr.cy]="y"
+                  r="12"
+                  [attr.fill]="y === 99 ? '#ffb38b' : '#eaf2ff'"
+                  stroke="#183778"
+                  stroke-width="1.8"
+                />
+                <circle
+                  cx="280"
+                  [attr.cy]="y"
+                  r="12"
+                  [attr.fill]="y === 151 ? '#ffb38b' : '#eaf2ff'"
+                  stroke="#183778"
+                  stroke-width="1.8"
+                />
+              }
+              @for (z of [23, 73, 125, 175]; track z) {
+                <circle
+                  cx="154"
+                  [attr.cy]="z"
+                  r="12"
+                  [attr.fill]="z === 23 ? '#ffb38b' : '#aecaff'"
+                  stroke="#183778"
+                  stroke-width="1.8"
+                />
+              }
+            } @else {
+              @for (
+                i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22];
+                track i
+              ) {
+                <path
+                  [attr.d]="wave(current.id, i)"
+                  [attr.stroke]="i === 11 ? '#e96122' : '#2551bf'"
+                  [attr.stroke-width]="i === 11 ? 3 : 1.15"
+                  fill="none"
+                />
+              }
             }
-          </div>
-          <p aria-live="polite">
-            {{ answer()?.source || "Keine Quelle" }} · {{ answer()?.text || "Hier würde ich nachfragen." }}
-          </p>
-          <strong>Erwartet: {{ tickets[selected()].expected || "Keine Quelle" }}</strong>
-        </section>
-        <p>
-          Fünf weitere Fragen bleiben für die Abschlussprüfung reserviert. Wie ich die Suche um Vektoren und eine
-          Antwort mit Quellen ergänzen würde, steht im Versuchsplan.
-        </p>
-        <div class="links">
-          <button (click)="download()">Testdaten herunterladen ↓ JSON</button
-          ><a href="https://github.com/werzingerma/werzingerma.github.io/tree/main/_engineering/experiments"
-            >Python-Code ↗</a
-          >
-        </div>
-        <details>
-          <summary>Was kostet ein falscher Treffer?</summary>
-          <p>
-            Rechenbeispiel pro 100 Anfragen. Die Wortsuche liefert zwei falsche Antworten und 28 Rückfragen. Bei
-            der KI sind es fünf Fehler und elf Rückfragen. Jede Rückfrage kostet 2 €, die KI zusätzlich 4 €.
-          </p>
-          <label
-            >Nacharbeit je Fehler · {{ cost() }} €<input
-              type="range"
-              min="0"
-              max="40"
-              [value]="cost()"
-              (input)="cost.set(+$any($event.target).value)"
-          /></label>
-          <strong
-            >Volltext {{ 56 + 2 * cost() }} € · KI {{ 26 + 5 * cost() }} € ·
-            {{ cost() === 10 ? "Gleichstand" : cost() > 10 ? "Volltext günstiger" : "KI günstiger" }}</strong
-          >
-        </details>
-        <details>
-          <summary>Wann schaden Synonyme?</summary>
-          <p>
-            Für die Anleitung „Passwort ändern“ nehme ich versuchsweise auch „Kennwort“ und „Code“ in den Index
-            auf.
-          </p>
-          <label
-            ><input type="checkbox" [checked]="expanded()" (change)="expanded.set(!expanded())" /> Worterweiterung
-            verwenden</label
-          >
-          <p>
-            Passwort vergessen → Treffer<br />Kennwort zurücksetzen → {{ expanded() ? "Treffer" : "verpasst"
-            }}<br />Code für Rabatt → {{ expanded() ? "Fehlalarm" : "korrekt abgelehnt" }}
-          </p>
-        </details>
-        <section>
-          <div class="heading">
-            <h2>Versuchsplan</h2>
-            <strong>{{ count() }} / 8</strong>
-          </div>
-          <progress max="8" [value]="count()"></progress>
-          <p>
-            {{
-              saved()
-                ? "Häkchen bleiben nur in diesem Browser gespeichert."
-                : "Speichern im Browser nicht möglich."
-            }}
-          </p>
-          @for (w of weeks; track w.title; let i = $index) {
-            <details [open]="i === 0">
-              <summary>0{{ i + 1 }}　{{ w.title }}</summary>
-              <div class="prose" [innerHTML]="w.html"></div>
-              <label><input type="checkbox" [checked]="done()[i]" (change)="toggle(i)" /> {{ w.goal }}</label>
-            </details>
-          }
-        </section>
-      }
-
-      @if (d.id === "gesten") {
-        <div class="panel">
-          <h3>Wann feuert das Neuron?</h3>
-          <p>
-            Ein vereinfachtes Beispiel. Pro Schritt bleiben 90 % der Ladung übrig. Jeder Eingangspuls addiert eins.
-            Bei Erreichen der Schwelle feuert das Neuron und beginnt wieder bei null.
-          </p>
-          <div class="spikes">
-            @for (s of spikes(); track $index) {
-              <div [class.fired]="s.fired" [style.height.%]="s.value * 14" [title]="s.value.toFixed(2)"></div>
-            }
-          </div>
-          <label
-            >Schwelle {{ cutoff() }} · Orange markiert die Spikes<input
-              type="range"
-              min="1"
-              max="6"
-              [value]="cutoff()"
-              (input)="cutoff.set(+$any($event.target).value)"
-          /></label>
-        </div>
-
-        <div class="links">
-          <a href="https://github.com/werzingerma/neuroai-snn-gesture-recognition">Code und Training ↗</a>
-        </div>
-      }
-      @if (d.id === "pii") {
-        <div class="panel">
-          <h3>Ein Name oder eine Jahreszeit?</h3>
-          <p>
-            „{{ mask() ? "[PERSON_1]" : "Frau Sommer" }} hat im Sommer an
-            {{ mask() ? "[EMAIL_1]" : "sommer@example.org" }} geschrieben.“
-          </p>
-          <button (click)="mask.set(!mask())">{{ mask() ? "Original zeigen" : "Maskierung zeigen" }}</button>
-          <p>
-            Das ist die gewünschte Ausgabe für diesen Beispielsatz. In den Notebooks prüfe ich, wo die echte
-            Erkennung danebenliegt.
-          </p>
-        </div>
-        <div class="links">
-          <a href="https://github.com/werzingerma/llm-pii-detection">Code und Notebooks ↗</a>
-        </div>
-      }
-      @if (d.id === "llm-bench") {
-        <h2>Auf dem eigenen Rechner</h2>
-        <p>
-          Ich lege beide Dateien in denselben Ordner. Dafür brauche ich Python ab 3.10, einen laufenden lokalen
-          Ollama-Dienst und zwei bereits geladene Modellvarianten. Die Namen im Befehl ersetze ich durch die aus
-          <code>ollama list</code>.
-        </p>
-        <div class="links">
-          <button (click)="download(true)">llm_bench.py ↓</button
-          ><button (click)="download()">rag-support.json ↓</button>
-        </div>
-        <pre>python llm_bench.py modell-q4 modell-q8 --repeat 3 --out messung.json</pre>
-        <p>
-          Nach einem Aufwärmlauf liefert das Skript für jede Frage die exakte Übereinstimmung der Quellen-ID, die
-          Laufzeit in Millisekunden und die Tokenzahl als JSON. „Quelle Nord-1“ statt „Nord-1“ zählt dabei als
-          Fehler. Damit teste ich auch, wie gut sich die Ausgabe maschinell verarbeiten lässt.
-        </p>
-        <section class="panel">
-          <h3>Eigene Messung auswerten</h3>
-          <p>
-            Die Datei bleibt im Browser. Für p50 und p95 nehme ich den jeweils aufgerundeten Rang. Bei wenigen
-            Fragen kann ein Ausreißer viel ausmachen.
-          </p>
-          <label
-            >messung.json auswählen<input
-              type="file"
-              accept=".json,application/json"
-              (change)="importRuns($any($event.target).files[0])"
-          /></label>
-          <div aria-live="polite">
-            {{ fileWarning() }}
-            @for (m of measurements(); track $index) {
-              <h3>{{ m.model }}</h3>
-              <progress [max]="m.count" [value]="m.success"></progress>
-              <strong>{{ m.success }} von {{ m.count }} richtig</strong>
-              <p>p50 {{ m.median }} ms · p95 {{ m.p95 }} ms</p>
-            }
-          </div>
-        </section>
-      }
-      @if (linked().length) {
-        <h2>Weiterlesen</h2>
-        @for (t of linked(); track t.id) {
-          <a class="row" [href]="'#' + t.id">{{ t.title }}</a>
+          </svg>
         }
-      }
-    </article>
+      </div>
+      <aside class="contents" [class.index-open]="expandedIndex()" aria-label="Inhaltsverzeichnis">
+        <button
+          type="button"
+          class="index-menu"
+          [attr.aria-expanded]="expandedIndex()"
+          (click)="expandedIndex.set(!expandedIndex())"
+        >
+          Inhalt <span>{{ expandedIndex() ? "−" : "+" }}</span>
+        </button>
+        <a class="contents-top" [href]="'#' + current.id" (click)="jump($event, 'top')">Zum Anfang ↑</a>
+        @for (t of toc(); track t.id) {
+          <a
+            [attr.aria-current]="active() === t.id ? 'location' : null"
+            [href]="'#' + current.id + '/' + t.id"
+            (click)="jump($event, t.id)"
+            ><span>{{ $index < 9 ? "0" : "" }}{{ $index + 1 }}</span
+            >{{ t.title }}</a
+          >
+        }
+      </aside>
+      <article>
+        @if (guide(); as book) {
+          @for (group of book.groups; track group.heading) {
+            <h2>{{ group.heading }}</h2>
+            <p>{{ group.text }}</p>
+            @for (item of group.items; track item.id) {
+              <section [attr.data-note]="item.id">
+                <h3 class="subtopic" [id]="item.id">
+                  {{ item.name }}
+                  <a
+                    [href]="'#' + item.id"
+                    [attr.aria-label]="'Direktlink zu ' + item.name"
+                    (click)="jump($event, item.id)"
+                    >#</a
+                  >
+                </h3>
+                <div class="prose topic-body" [innerHTML]="item.html"></div>
+                @if (item.num === 40) {
+                  <figure class="terrain">
+                    <mw-surface />
+                    <figcaption>
+                      Die beiden Achsen stehen für zwei Gewichte. Die Höhe zeigt den Fehler. Mit der Lernrate η
+                      ändert sich der orange Weg ins Tal.
+                    </figcaption>
+                  </figure>
+                }
+                @if (item.kind === "I" || item.num === 78) {
+                  <mw-play [num]="item.num" />
+                }
+              </section>
+            }
+          }
+          <p class="closing">{{ book.end }}</p>
+        } @else if (doc(); as d) {
+          <div class="prose" [innerHTML]="d.html"></div>
+          @if (d.id === "tools") {
+            <figure class="measure">
+              <label
+                >Rückgaben vergleichen
+                <select [value]="caseIndex()" (change)="caseIndex.set(+$any($event.target).value)">
+                  <option value="-1">Alle 20 Fragen</option>
+                  @for (t of tickets; track $index) {
+                    <option [value]="$index">{{ t.tenant }} · {{ t.question }}</option>
+                  }
+                </select></label
+              >
+              <div class="measure-label">
+                <span>Liste und Einzelabrufe</span><strong>{{ payload().all }} Bytes</strong>
+              </div>
+              <div class="stripe"></div>
+              <div class="measure-label">
+                <span>Direkte Suche</span><strong>{{ payload().one }} Bytes</strong>
+              </div>
+              <div class="stripe single" [style.width.%]="(100 * payload().one) / payload().all"></div>
+              @if (caseIndex() >= 0) {
+                <div class="snippet" aria-live="polite">
+                  @if (exampleMatch(); as hit) {
+                    <strong>{{ hit.source }}</strong> {{ hit.text }}
+                  } @else {
+                    <code>{{ '{"match":null}' }}</code> Im Handbuch fehlt eine passende Stelle.
+                  }
+                </div>
+              }
+              <figcaption aria-live="polite">
+                Abb. 1 · {{ payload().calls }} gegenüber {{ payload().questions }} Rückgaben. Gemessen wurde die
+                Größe der JSON-Daten in UTF-8.
+              </figcaption>
+            </figure>
+            <div class="prose" [innerHTML]="d.tail"></div>
+          }
+          @if (d.id === "rag-lab") {
+            <h2>Was die Wortsuche findet</h2>
+            <p>
+              Das Python-Skript vergleicht gemeinsame Wörter ab vier Zeichen und lässt E17 als Ausnahme durch. Bei
+              Gleichstand gewinnt der erste Eintrag. Im zweiten Lauf ergänze ich ein Wörterbuch. Damit passen zum
+              Beispiel „Rechnung“ und „Rechnungen“ zusammen.
+            </p>
+            <section class="panel">
+              @for (r of report; track r.name) {
+                <div class="heading">
+                  <strong>{{ r.name }}</strong
+                  ><span>{{ totals[$index] }} / {{ solved }} richtige Quellen</span>
+                </div>
+                <progress [value]="totals[$index]" [max]="solved"></progress>
+              }
+              <p>
+                Die vier Fragen ohne Quelle wurden in beiden Läufen abgelehnt. Das Wörterbuch ist auf diese
+                Beispiele zugeschnitten. Für ein Fazit brauche ich neue Fragen.
+              </p>
+              <label
+                >Firma und Frage<select [value]="selected()" (change)="selected.set(+$any($event.target).value)">
+                  @for (t of tickets; track $index) {
+                    <option [value]="$index">{{ t.tenant }} · {{ t.question }}</option>
+                  }
+                </select></label
+              >
+              <div class="links">
+                @for (r of report; track r.name) {
+                  <button [attr.aria-pressed]="variant() === $index" (click)="variant.set($index)">
+                    {{ r.name }}
+                  </button>
+                }
+              </div>
+              <p aria-live="polite">
+                {{ answer()?.source || "Keine Quelle" }} · {{ answer()?.text || "Hier würde ich nachfragen." }}
+              </p>
+              <strong>Erwartet: {{ tickets[selected()].expected || "Keine Quelle" }}</strong>
+            </section>
+            <p>
+              Fünf weitere Fragen bleiben für die Abschlussprüfung reserviert. Wie ich die Suche um Vektoren und
+              eine Antwort mit Quellen ergänzen würde, steht im Versuchsplan.
+            </p>
+            <div class="links">
+              <button (click)="download()">Testdaten herunterladen ↓ JSON</button
+              ><a href="https://github.com/werzingerma/werzingerma.github.io/tree/main/_engineering/experiments"
+                >Python-Code ↗</a
+              >
+            </div>
+            <details>
+              <summary>Was kostet ein falscher Treffer?</summary>
+              <p>
+                Rechenbeispiel pro 100 Anfragen. Die Wortsuche liefert zwei falsche Antworten und 28 Rückfragen.
+                Bei der KI sind es fünf Fehler und elf Rückfragen. Jede Rückfrage kostet 2 €, die KI zusätzlich 4
+                €.
+              </p>
+              <label
+                >Nacharbeit je Fehler · {{ cost() }} €<input
+                  type="range"
+                  min="0"
+                  max="40"
+                  [value]="cost()"
+                  (input)="cost.set(+$any($event.target).value)"
+              /></label>
+              <strong
+                >Volltext {{ 56 + 2 * cost() }} € · KI {{ 26 + 5 * cost() }} € ·
+                {{ cost() === 10 ? "Gleichstand" : cost() > 10 ? "Volltext günstiger" : "KI günstiger" }}</strong
+              >
+            </details>
+            <details>
+              <summary>Wann schaden Synonyme?</summary>
+              <p>
+                Für die Anleitung „Passwort ändern“ nehme ich versuchsweise auch „Kennwort“ und „Code“ in den Index
+                auf.
+              </p>
+              <label
+                ><input type="checkbox" [checked]="expanded()" (change)="expanded.set(!expanded())" />
+                Worterweiterung verwenden</label
+              >
+              <p>
+                Passwort vergessen → Treffer<br />Kennwort zurücksetzen → {{ expanded() ? "Treffer" : "verpasst"
+                }}<br />Code für Rabatt → {{ expanded() ? "Fehlalarm" : "korrekt abgelehnt" }}
+              </p>
+            </details>
+            <section>
+              <div class="heading">
+                <h2>Versuchsplan</h2>
+                <strong>{{ count() }} / 8</strong>
+              </div>
+              <progress max="8" [value]="count()"></progress>
+              <p>
+                {{
+                  saved()
+                    ? "Häkchen bleiben nur in diesem Browser gespeichert."
+                    : "Speichern im Browser nicht möglich."
+                }}
+              </p>
+              @for (w of weeks; track w.title; let i = $index) {
+                <details [open]="i === 0">
+                  <summary>0{{ i + 1 }}　{{ w.title }}</summary>
+                  <div class="prose" [innerHTML]="w.html"></div>
+                  <label><input type="checkbox" [checked]="done()[i]" (change)="toggle(i)" /> {{ w.goal }}</label>
+                </details>
+              }
+            </section>
+          }
+
+          @if (d.id === "gesten") {
+            <div class="panel">
+              <h3>Wann feuert das Neuron?</h3>
+              <p>
+                Ein vereinfachtes Beispiel. Pro Schritt bleiben 90 % der Ladung übrig. Jeder Eingangspuls addiert
+                eins. Bei Erreichen der Schwelle feuert das Neuron und beginnt wieder bei null.
+              </p>
+              <div class="spikes">
+                @for (s of spikes(); track $index) {
+                  <div [class.fired]="s.fired" [style.height.%]="s.value * 14" [title]="s.value.toFixed(2)"></div>
+                }
+              </div>
+              <label
+                >Schwelle {{ cutoff() }} · Orange markiert die Spikes<input
+                  type="range"
+                  min="1"
+                  max="6"
+                  [value]="cutoff()"
+                  (input)="cutoff.set(+$any($event.target).value)"
+              /></label>
+            </div>
+
+            <div class="links">
+              <a href="https://github.com/werzingerma/neuroai-snn-gesture-recognition">Code und Training ↗</a>
+            </div>
+          }
+          @if (d.id === "pii") {
+            <div class="panel">
+              <h3>Ein Name oder eine Jahreszeit?</h3>
+              <p>
+                „{{ mask() ? "[PERSON_1]" : "Frau Sommer" }} hat im Sommer an
+                {{ mask() ? "[EMAIL_1]" : "sommer@example.org" }} geschrieben.“
+              </p>
+              <button (click)="mask.set(!mask())">{{ mask() ? "Original zeigen" : "Maskierung zeigen" }}</button>
+              <p>
+                Das ist die gewünschte Ausgabe für diesen Beispielsatz. In den Notebooks prüfe ich, wo die echte
+                Erkennung danebenliegt.
+              </p>
+            </div>
+            <div class="links">
+              <a href="https://github.com/werzingerma/llm-pii-detection">Code und Notebooks ↗</a>
+            </div>
+          }
+          @if (d.id === "llm-bench") {
+            <h2>Auf dem eigenen Rechner</h2>
+            <p>
+              Ich lege beide Dateien in denselben Ordner. Dafür brauche ich Python ab 3.10, einen laufenden lokalen
+              Ollama-Dienst und zwei bereits geladene Modellvarianten. Die Namen im Befehl ersetze ich durch die
+              aus
+              <code>ollama list</code>.
+            </p>
+            <div class="links">
+              <button (click)="download(true)">llm_bench.py ↓</button
+              ><button (click)="download()">rag-support.json ↓</button>
+            </div>
+            <pre>python llm_bench.py modell-q4 modell-q8 --repeat 3 --out messung.json</pre>
+            <p>
+              Nach einem Aufwärmlauf liefert das Skript für jede Frage die exakte Übereinstimmung der Quellen-ID,
+              die Laufzeit in Millisekunden und die Tokenzahl als JSON. „Quelle Nord-1“ statt „Nord-1“ zählt dabei
+              als Fehler. Damit teste ich auch, wie gut sich die Ausgabe maschinell verarbeiten lässt.
+            </p>
+            <section class="panel">
+              <h3>Eigene Messung auswerten</h3>
+              <p>
+                Die Datei bleibt im Browser. Für p50 und p95 nehme ich den jeweils aufgerundeten Rang. Bei wenigen
+                Fragen kann ein Ausreißer viel ausmachen.
+              </p>
+              <label
+                >messung.json auswählen<input
+                  type="file"
+                  accept=".json,application/json"
+                  (change)="importRuns($any($event.target).files[0])"
+              /></label>
+              <div aria-live="polite">
+                {{ fileWarning() }}
+                @for (m of measurements(); track $index) {
+                  <h3>{{ m.model }}</h3>
+                  <progress [max]="m.count" [value]="m.success"></progress>
+                  <strong>{{ m.success }} von {{ m.count }} richtig</strong>
+                  <p>p50 {{ m.median }} ms · p95 {{ m.p95 }} ms</p>
+                }
+              </div>
+            </section>
+          }
+        }
+        @if (linked().length) {
+          <h2 class="related">Weiterlesen</h2>
+          @for (t of linked(); track t.id) {
+            <a class="row" [href]="'#' + t.id">{{ t.title }}</a>
+          }
+        }
+      </article>
+    </div>
   }
-  @if (!doc() && !["start", "wissen", "projekte", "best-practices", "labor", "suche"].includes(page())) {
+  @if (!reading() && !["start", "wissen", "projekte", "best-practices", "labor", "suche"].includes(page())) {
     <a href="#start">Seite nicht gefunden · Zur Startseite</a>
   }
 </main>
