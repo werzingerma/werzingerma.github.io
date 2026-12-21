@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Wortsuche",
+    "results": [
+      "Nord-1",
+      "Nord-1",
+      "Nord-2",
+      "Nord-2",
+      null,
+      "Nord-3",
+      "Nord-4",
+      null,
+      null,
+      null,
+      "S\u00fcd-1",
+      "S\u00fcd-1",
+      "S\u00fcd-2",
+      "S\u00fcd-2",
+      null,
+      "S\u00fcd-3",
+      "S\u00fcd-4",
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "name": "Mit W\u00f6rterbuch",
+    "results": [
+      "Nord-1",
+      "Nord-1",
+      "Nord-2",
+      "Nord-2",
+      "Nord-3",
+      "Nord-3",
+      "Nord-4",
+      "Nord-4",
+      null,
+      null,
+      "S\u00fcd-1",
+      "S\u00fcd-1",
+      "S\u00fcd-2",
+      "S\u00fcd-2",
+      "S\u00fcd-3",
+      "S\u00fcd-3",
+      "S\u00fcd-4",
+      "S\u00fcd-4",
+      null,
+      null
+    ]
+  }
+]

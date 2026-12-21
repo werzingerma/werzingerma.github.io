@@ -1,21 +1,19 @@
 ---
 title: Wie dieses Portfolio funktioniert
 section: Projekt
-topic: Angular · Markdown · GitHub Pages
-summary: Vom Markdown-Dokument zur durchsuchbaren Seite ohne laufenden Anwendungsserver.
+topic: Angular und GitHub Pages
+summary: Wo die Texte herkommen und welche Rechnungen im Browser laufen.
 ---
-## Eine Website mit zwei Aufgaben
+Für eine Notiz will ich nur eine Markdown-Datei öffnen müssen. Beim Build liest ein kleines Node-Skript die Kapitel ein und prüft, ob die Verweise noch stimmen. Angular zeigt den Text an. Mit Strg + K suche ich über MiniSearch direkt im Browser.
 
-Das Portfolio soll Projekte zeigen. Gleichzeitig möchte ich technische Entscheidungen später wiederfinden. Suche einmal über **Strg + K** nach „Timeout“. Die Suche läuft direkt im Browser und berücksichtigt auch den Text der Notizen.
+## Zwei Arten von Versuchen
 
-## Was beim Build passiert
+Wenn ich die [Lernrate](#n41) verschiebe, rechnet der Browser die zwölf Schritte neu aus. Für die [Supportsuche](#rag-lab) läuft dagegen vorher ein Python-Skript. Es speichert pro Frage nur die gefundene Quellen-ID. So kann ich im Browser bis zum einzelnen Fehler zurückgehen.
 
-Ein Node-Skript liest den YAML-Kopf und die Markdown-Inhalte, prüft die Pflichtfelder und erzeugt ein TypeScript-Modul. Angular bündelt die Daten mit der Anwendung. Beim Start erstellt MiniSearch daraus einen Suchindex. Das hat einen Preis. Jede weitere Notiz vergrößert den ersten Download. Wenn der Bestand wächst, kann die Suche einen separaten Index nachladen.
+## Warum das Doppelkreuz in der Adresse steht
 
-## Warum zwei Systeme?
+GitHub Pages liefert die Startseite aus. Den Teil hinter dem # liest die Angular-Anwendung. Das funktioniert auch beim Neuladen einer einzelnen Notiz. Die alten Projektberichte und Hochschulnotizen baut Jekyll weiter unter ihren bisherigen Adressen.
 
-GitHub Pages liefert weiterhin die älteren Projektberichte und Notizen unter ihren bisherigen Adressen aus. Die Angular-Oberfläche nutzt Hash-Links. Dadurch lässt sich ein [Projektplan](#rag-lab) direkt aufrufen, ohne eine serverseitige Weiterleitung einzurichten.
+Die Häkchen im Projektplan liegen im Browser. Der [Tech Radar](#radar) fragt Releases erst nach einem Klick bei GitHub ab.
 
-## Welche Daten bleiben lokal?
-
-Die Häkchen im Projektplan liegen im Browser. Ein anderes Gerät sieht sie nicht. Die Release-Abfrage im [Tech Radar](#radar) kontaktiert GitHub erst nach einem Klick. Private Dokumente gehören nicht in die öffentliche Wissensbasis.
+[Quellcode auf GitHub](https://github.com/werzingerma/werzingerma.github.io/tree/main/_engineering)

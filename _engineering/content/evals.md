@@ -1,13 +1,11 @@
 ---
 title: Agenten am Ergebnis messen
 section: Radar
-topic: Anwenden · 09.01.2026
-summary: Wie du prüfst, ob eine angeblich erledigte Aufgabe wirklich abgeschlossen ist.
+topic: Anwenden · Dezember 2026
+summary: Wie ich herausfinde, ob ein angeblich erledigter Import wirklich fertig ist.
 ---
-Ein Agent meldet „Dokument aktualisiert“. Prüfe anschließend mit einer unabhängigen Abfrage, ob die neue Version auffindbar ist, ob der alte Text verschwunden ist und ob die zweite Zustellung derselben Nachricht ein Duplikat erzeugt.
+„Dokument aktualisiert“ ist schnell geschrieben. Was sehe ich, wenn ich die neue Version über die normale Suche aufrufe? Taucht der alte Text auch noch auf?
 
-## Im eigenen Projekt
+Für den siebten Schritt im [Projektplan](#rag-lab) würde ich die Verbindung direkt nach dem Speichern abbrechen. Die Nachricht wird dadurch noch einmal zugestellt. Jetzt sollte es genau eine aktuelle Fassung geben. Die Abfrage dafür läuft außerhalb des Agenten.
 
-Verwende den Import aus Woche sieben. Simuliere nach dem Speichern einen Verbindungsabbruch und lass n8n die Nachricht erneut senden. Vergleiche Datenbankzustand und Suchergebnis vor und nach der Wiederholung.
-
-[Anthropic Engineering](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)
+[Zum Nachlesen bei Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)

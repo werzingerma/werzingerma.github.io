@@ -1,89 +1,417 @@
-﻿<header><div class="wrap flex items-center justify-between">
-<a href="#start" class="brand flex items-center gap-3"><span>&gt;_</span> Max<span class="dim"> / Engineering</span></a>
-<nav class="flex">@for(n of nav;track n[0]){<a [href]="'#'+n[0]" [class.active]="section()===n[0]">{{n[1]}}</a>}</nav>
-<a href="#suche" class="search flex gap-2 items-center" aria-label="Suche"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><span>Suche</span><kbd>Strg K</kbd></a>
-</div></header>
-<main class="wrap">
-@if(page()==='start'){
-<section class="hero">
-<div><small><i></i> Fullstack Developer</small>
-<h1>Hi, ich bin Max<span>.</span></h1>
-<p>Ich entwickle Webanwendungen für einen IT-Dienstleister, von Spring Boot bis Angular. In meinen eigenen Projekten beschäftige ich mich mit KI, Datenschutz und dem Betrieb von Software.</p>
-<div class="flex flex-wrap items-center gap-3"><a class="btn" href="#projekte">Projekte ansehen <b>→</b></a><a class="btn secondary" href="https://github.com/werzingerma">GitHub ↗</a><a class="btn secondary" href="https://www.linkedin.com/in/maximilian-werzinger-8b7939341">LinkedIn ↗</a></div>
-</div>
-<div class="art" aria-hidden="true">
-<svg viewBox="0 0 480 340" fill="none">
-<defs>
-<pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#c7d4ee"/></pattern>
-<pattern id="lines" width="11" height="11" patternUnits="userSpaceOnUse"><path d="M0 0V11" stroke="#7999ef" stroke-width="2"/></pattern>
-<g id="layer" stroke="#234ebe" stroke-width="1.6" stroke-linejoin="round"><path fill="#acc6ff" d="M101 91v21l139 72v-21z"/><path fill="#5986fd" d="M240 163v21l139-72V91z"/><path fill="url(#lines)" d="M240 163v21l139-72V91z"/><path d="M101 91l139-72 139 72-139 72z" fill="#ecf3ff"/><path stroke-width="4" d="M120 111l4 2m6 3 4 2m6 3 4 2"/></g>
-</defs>
-<rect width="480" height="340" fill="url(#dots)"/>
-<path d="M34 198L240 308l205-110M101 90v169m278-169v169M240 40v279" stroke="#648ef6" stroke-dasharray="4 5"/>
-<path d="M101 241l139 73 139-73-139-72z" fill="#d5e2ff"/>
-<use href="#layer" y="115"/><use href="#layer" y="58"/><use href="#layer"/>
-<path d="M101 91l139-72 139 72-139 72z" fill="#285ced" stroke="#1746ba" stroke-width="2"/>
-<path d="M116 91l124-64 124 64-124 64z" stroke="#89aaff"/>
-<path d="M210 78l-27 14 27 14m60-28 27 14-27 14m-44 10 28-48" stroke="white" stroke-width="7" stroke-linejoin="round"/>
-<g stroke="#2455da" stroke-width="1.6"><path d="M344 72l44-23h45M145 149l-59-31H40m283 117 62 32h52"/><g fill="#fff"><circle cx="433" cy="49" r="5"/><circle cx="40" cy="118" r="5"/><circle cx="437" cy="267" r="5"/></g></g>
-<g fill="#2455da" font-size="12" font-family="monospace"><text x="390" y="38">UI</text><text x="35" y="106">API</text><text x="391" y="255">DATA</text></g>
-</svg></div></section>
-}
-@if(page()==='start'||page()==='projekte'){
-<section><div class="heading"><h2>Ausgewählte Projekte</h2><a href="https://werzingerma.github.io/projects/">Projektarchiv ↗</a></div>
-<div class="cards showcase">
-<a class="card" href="https://werzingerma.github.io/projects/pii-detection/"><small>Python · spaCy</small><h3>Datenschutz vor dem LLM</h3><p>Eine Pipeline erkennt und maskiert persönliche Daten in Texten, bevor sie ein Sprachmodell erreichen.</p><strong>Pipeline ansehen ↗</strong></a>
-<a class="card" href="https://werzingerma.github.io/projects/snn-gesture/"><small>PyTorch · Computer Vision</small><h3>Gesten aus Kameradaten</h3><p>Wie erkennt ein neuronales Netz Handbewegungen, wenn die Kamera nur Änderungen einzelner Pixel meldet?</p><strong>Versuchsaufbau ansehen ↗</strong></a>
-<a class="card" href="#plattform"><small>Angular · TypeScript</small><h3>Dieses Portfolio</h3><p>Eine statische Website mit Volltextsuche, interaktiven Experimenten und einer Wissensbasis aus Markdown.</p><strong>Architektur ansehen →</strong></a>
-</div></section>
-<section><div class="heading"><h2>Im Labor</h2></div>
-<a class="feature" href="#rag-lab"><div><small>Lernprojekt · 8 Wochen</small><h3>Supportsuche mit RAG</h3>
-<p>Ein Fehlercode, zwei Kunden. Wie findet ein KI-Assistent die richtige Anleitung?</p>
-<div class="flex flex-wrap gap-2">@for(t of ['Spring AI','Angular','pgvector','Docker'];track t){<span class="chip">{{t}}</span>}</div></div>
-<div class="flow" aria-hidden="true"><div>E17</div><b>→</b><div class="core">RAG</div><b>→</b><div>§ 01</div></div><b class="arrow">↗</b></a>
-</section>
-}
-@if(page()==='start'||page()==='wissen'||page()==='radar'||page()==='suche'){
-<section><div class="heading"><h2>{{page()==='start'?'Technische Notizen':page()==='suche'?'Suche':page()==='wissen'?'Wissen':'Tech Radar'}}</h2>
-@if(page()==='start'){<a href="#wissen">Alle Notizen →</a>}</div>
-@if(page()==='wissen'){<a class="release" href="https://werzingerma.github.io/notes/">Weitere Notizen zu Docker, Git, PyTorch und mehr ↗</a>}
-@if(page()==='radar'){<p>Stand 17.12.2026 · Einschätzungen und Experimente für die Softwareentwicklung.</p>}
-@if(page()==='suche'){<input class="query" type="search" placeholder="Thema, Technologie oder Stichwort" aria-label="Suchbegriff" [value]="query()" (input)="query.set($any($event.target).value)">}
-<div class="cards">@for(d of (page()==='suche'?results():page()==='start'?notes:articles());track d.id){
-<a class="card" [href]="'#'+d.id"><small>{{d.topic}}</small><h3>{{d.title}}</h3><p>{{d.summary}}</p><strong>Lesen →</strong></a>
-}@empty{<p>Keine Treffer. Versuche „Spring“ oder „Suche“.</p>}</div>
-</section>
-}
-@if(page()==='radar'){
-<section class="panel"><h3>Releases der verwendeten Tools</h3><p>Beim Abruf fragt dein Browser GitHub direkt nach den neuesten stabilen Releases. Die Einschätzungen oben sind redaktionell gepflegt.</p>
-<button class="btn" (click)="refresh()" [disabled]="busy()">{{busy()?'Lädt …':'Releases abrufen ↻'}}</button>
-@for(r of releases();track r.name){<a class="release" [href]="r.url">{{r.name}} · {{r.version}} ↗</a>}</section>
-}
-@if(page()==='start'){
-<section class="bio"><h2>Mein Hintergrund</h2><p>Ich bin ausgebildeter Fachinformatiker für Anwendungsentwicklung und habe einen Bachelor und einen Master abgeschlossen. In meiner Forschung ging es unter anderem um kamerabasierte KI für medizinische Anwendungen. Heute arbeite ich als Fullstack-Entwickler.</p>
-<div class="flex gap-2 flex-wrap">@for(t of ['Java','Spring Boot','Angular','TypeScript','Python','Docker'];track t){<span class="chip">{{t}}</span>}</div></section>
-}
-@if(doc();as d){
-<article><a class="back" [href]="'#'+section()">← {{d.section==='Projekt'?'Projekte':d.section}}</a>
-<small>{{d.topic}}</small><h1>{{d.title}}</h1><div class="prose" [innerHTML]="d.html"></div>
-@if(d.id==='rag-lab'){
-<button class="btn" (click)="download()">Testdaten herunterladen ↓ JSON</button>
-<section><div class="heading"><h2>Projektplan</h2><strong>{{count()}} / 8</strong></div>
-<progress max="8" [value]="count()"></progress><p>{{saved()?'Häkchen bleiben nur in diesem Browser gespeichert.':'Speichern im Browser nicht möglich.'}}</p>
-@for(w of weeks;track w.title;let i=$index){<details [open]="i===0"><summary>0{{i+1}}　{{w.title}}</summary><div class="prose" [innerHTML]="w.html"></div><label><input type="checkbox" [checked]="done()[i]" (change)="toggle(i)"> {{w.goal}}</label></details>}
-</section>}</article>
-}
-@if(page()==='projekte'||page()==='rag-lab'){
-<section class="panel"><small>Experiment 01 · Beispieldaten</small><h3>Was kostet ein falscher Treffer?</h3>
-<p>Pro 100 Anfragen liefert die Volltextsuche 2 falsche Antworten und 28 Rückfragen. Die KI liefert 5 falsche Antworten und 11 Rückfragen. Jede Rückfrage kostet 2 €, die KI zusätzlich 4 € pro 100 Anfragen.</p>
-<label>Nacharbeit je Fehler · {{cost()}} €<input type="range" min="0" max="40" [value]="cost()" (input)="cost.set(+$any($event.target).value)"></label>
-<strong>Volltext {{56+2*cost()}} € · KI {{26+5*cost()}} € · {{cost()===10?'Gleichstand':cost()>10?'Volltext günstiger':'KI günstiger'}}</strong></section>
-<section class="panel"><small>Experiment 02 · Wortsuche</small><h3>Wann schaden Synonyme?</h3>
-<p>Gesucht wird die Anleitung „Passwort ändern“. Die Erweiterung setzt „Kennwort“ und „Code“ mit „Passwort“ gleich.</p>
-<label><input type="checkbox" [checked]="expanded()" (change)="expanded.set(!expanded())"> Worterweiterung verwenden</label>
-<p>Passwort vergessen → Treffer<br>Kennwort zurücksetzen → {{expanded()?'Treffer':'verpasst'}}<br>Code für Rabatt → {{expanded()?'Fehlalarm':'korrekt abgelehnt'}}</p></section>
-}
-@if(!doc()&&!['start','wissen','projekte','radar','suche'].includes(page())){<a class="btn" href="#start">Seite nicht gefunden · Zur Startseite</a>}
-</main>
-<footer class="wrap flex justify-between"><span>Max / Engineering</span><a href="#start">Zur Startseite ↑</a></footer>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#start" aria-label="Max Werzinger, Startseite">
+      <svg width="37" height="32" viewBox="0 0 42 32" fill="none" aria-hidden="true">
+        <path
+          d="M3 26L12 6L18 21L26 6L33 24L39 10"
+          stroke="currentColor"
+          stroke-width="5.6"
+          stroke-linejoin="round"
+        /></svg
+      >Max Werzinger</a
+    >
+    <nav aria-label="Hauptmenü">
+      @for (n of nav; track n[0]) {
+        <a [href]="'#' + n[0]" [attr.aria-current]="section() === n[0] ? 'page' : null">{{ n[1] }}</a>
+      }
+    </nav>
+    <a href="#suche" class="search" aria-label="Suche"
+      ><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="10" cy="10" r="7" />
+        <path d="M15 15L22 22" /></svg
+      ><span>Suche</span><kbd>Strg K</kbd></a
+    >
+  </div>
+</header>
+<main class="wrap" tabindex="-1">
+  @if (page() === "start") {
+    <section class="hero">
+      <div>
+        <h1>Hi, ich bin Max<span>.</span></h1>
+        <p>
+          Ich entwickle Webanwendungen mit Spring Boot und Angular. Hier sammle ich meine Projekte und das, was ich
+          mir zu Machine Learning und Softwareentwicklung merken will.
+        </p>
+        <div class="links">
+          <a href="https://github.com/werzingerma"
+            ><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 .4a12 12 0 0 0-3.8 23.4c.6.1.82-.26.82-.57v-2.1c-3.34.73-4.04-1.42-4.04-1.42-.55-1.38-1.34-1.75-1.34-1.75-1.1-.74.08-.73.08-.73 1.21.09 1.85 1.25 1.85 1.25 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.46-1.33-5.46-5.93 0-1.31.47-2.38 1.24-3.22-.12-.31-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.29-1.23 3.29-1.23.66 1.65.24 2.86.12 3.17.78.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.38.82 1.11.82 2.24v3.32c0 .32.22.69.83.57A12 12 0 0 0 12 .4Z"
+              /></svg
+            >GitHub ↗</a
+          ><a href="https://www.linkedin.com/in/maximilian-werzinger-8b7939341"><b class="in">in</b>LinkedIn ↗</a>
+        </div>
+      </div>
+      <mw-surface />
+    </section>
+  }
+  @if (page() === "start" || page() === "projekte") {
+    <section class="projects">
+      @if (page() === "start") {
+        <div class="heading">
+          <h2>Ausgewählte Projekte</h2>
+          <a href="#projekte">Alle Projekte →</a>
+        </div>
+      } @else {
+        <h1>Projekte</h1>
+      }
+      <div class="gallery">
+        @for (d of projects.slice(0, page() === "start" ? 3 : 4); track d.id) {
+          <a class="project" [href]="'#' + d.id"
+            ><mw-cover [id]="d.id" />
+            <h3>{{ d.title }}</h3>
+            <p>{{ d.summary }}</p></a
+          >
+        }
+      </div>
+      @if (page() === "projekte") {
+        <div class="links">
+          <a href="#plattform">Quellcode und Aufbau dieser Seite</a
+          ><a href="https://werzingerma.github.io/projects/">Projektarchiv ↗</a>
+        </div>
+      }
+    </section>
+  }
+  @if (page() === "start") {
+    <section class="shelf">
+      <div class="heading">
+        <h2>Aus meinen Notizen</h2>
+        <a href="#wissen">Alle Themen →</a>
+      </div>
+      @for (d of featured; track d.id) {
+        <a class="row" [href]="'#' + d.id"
+          ><strong>{{ d.title }}</strong
+          ><span>{{ d.topic.slice(5) }}</span></a
+        >
+      }
+    </section>
+    <section class="bio">
+      <h2>Über mich</h2>
+      <p>
+        Ich habe eine Ausbildung zum Fachinformatiker für Anwendungsentwicklung gemacht und danach studiert. Im
+        Master ging es viel um Kameras und neuronale Netze. Heute arbeite ich als Fullstack-Entwickler bei einem
+        IT-Dienstleister.
+      </p>
+      <a href="#gesten">Wie ich bei den Eventkameras gelandet bin</a>
+    </section>
+  }
+  @if (page() === "wissen" || page() === "suche") {
+    <h1>{{ page() === "wissen" ? "Wissen" : "Suche" }}</h1>
+    <div class="filters">
+      <input
+        class="query"
+        type="search"
+        placeholder="Thema oder Stichwort suchen"
+        aria-label="Suchbegriff"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+      />
+      @if (page() === "wissen") {
+        <select aria-label="Kapitel" [value]="chapter()" (change)="chapter.set($any($event.target).value)">
+          <option value="">Alle Kapitel</option>
+          @for (c of chapters; track c) {
+            <option [value]="c">{{ c }}</option>
+          }
+        </select>
+        <select aria-label="Format" [value]="format()" (change)="format.set($any($event.target).value)">
+          <option value="">Alle Formate</option>
+          @for (k of formatsList; track k) {
+            <option [value]="k">{{ formats[k] }}</option>
+          }
+        </select>
+      }
+      <button class="subtle" (click)="reset()">Zurücksetzen</button>
+    </div>
+    @if (page() === "wissen") {
+      @for (g of groups(); track g.title) {
+        <details class="chapter" [open]="$first || !!query() || !!format() || !!chapter()">
+          <summary>
+            {{ g.title }} <small>{{ g.items.length }}</small>
+          </summary>
+          @for (d of g.items; track d.id) {
+            <a class="row" [href]="'#' + d.id"
+              ><strong>{{ d.name }}</strong
+              ><span>{{ formats[d.kind] }}</span></a
+            >
+          }
+        </details>
+      } @empty {
+        <p>Kein Thema passt zu dieser Auswahl.</p>
+      }
+      @if (!chapter() && !format() && !query()) {
+        <h2>Weitere Notizen</h2>
+        @for (d of extra; track d.id) {
+          <a class="row" [href]="'#' + d.id">{{ d.title }}</a>
+        }
+        <p><a href="https://werzingerma.github.io/notes/">Zum Archiv mit den Hochschulnotizen ↗</a></p>
+      }
+    } @else {
+      @for (d of results(); track d.id) {
+        <a class="row" [href]="'#' + d.id"
+          ><strong>{{ d.title }}</strong
+          ><span>{{ d.topic }}</span></a
+        >
+      } @empty {
+        <p>Keine Treffer. Versuch es mit „E17“ oder „Lernrate“.</p>
+      }
+    }
+  }
+  @if (page() === "labor") {
+    <h1>Labor</h1>
+    <p class="intro">
+      Kleine Versuche direkt im Browser. Bei der Supportsuche kann ich außerdem die Ergebnisse aus meinem
+      Python-Skript durchgehen.
+    </p>
+    <a class="row" href="#rag-lab"
+      ><strong>Was bringt ein Wörterbuch bei 20 Supportfragen?</strong><span>Messreihe</span></a
+    >
+    <a class="row" href="#llm-bench"><strong>Lokale Sprachmodelle vergleichen</strong><span>Python</span></a>
+    @for (d of labNotes; track d.id) {
+      <a class="row" [href]="'#' + d.id"
+        ><strong>{{ d.title }}</strong
+        ><span>{{ d.topic.slice(5) }}</span></a
+      >
+    }
+  }
+  @if (page() === "radar") {
+    <h1>Tech Radar</h1>
+    <p class="intro">
+      Was ich schon einsetze, was ich ausprobieren will und wo ich noch keinen Grund für einen Wechsel sehe.
+    </p>
+    @for (d of radar; track d.id) {
+      <a class="row" [href]="'#' + d.id"
+        ><strong>{{ d.title }}</strong
+        ><span>{{ d.topic }}</span></a
+      >
+    }
+    <section class="panel">
+      <h3>Releases der verwendeten Tools</h3>
+      <p>Erst beim Abruf fragt der Browser GitHub nach den aktuellen Versionen.</p>
+      <button (click)="refresh()" [disabled]="busy()">{{ busy() ? "Lädt …" : "Releases abrufen" }}</button>
+      @for (r of releases(); track r.name) {
+        <a class="row" [href]="r.url">{{ r.name }} · {{ r.version }} ↗</a>
+      }
+    </section>
+  }
+  @if (doc(); as d) {
+    <article>
+      <a class="back" [href]="'#' + section()">← {{ d.section === "Projekt" ? "Projekte" : d.section }}</a>
+      <small>{{ d.topic }}{{ d.kind === "E" ? " / Versuchsidee" : "" }}</small>
+      <h1>{{ d.title }}</h1>
+      <div class="prose" [innerHTML]="d.html"></div>
+      @if (d.kind === "I" || d.num === 78) {
+        @for (key of [d.num]; track key) {
+          <mw-play [num]="key" />
+        }
+        <a href="#labor">Weitere Versuche im Labor</a>
+      }
+      @if (d.id === "rag-lab") {
+        <h2>Was die Wortsuche findet</h2>
+        <p>
+          Das Python-Skript vergleicht gemeinsame Wörter ab vier Zeichen und lässt E17 als Ausnahme durch. Bei
+          Gleichstand gewinnt der erste Eintrag. Im zweiten Lauf ergänze ich ein Wörterbuch. Damit passen zum
+          Beispiel „Rechnung“ und „Rechnungen“ zusammen.
+        </p>
+        <section class="panel">
+          @for (r of report; track r.name) {
+            <div class="heading">
+              <strong>{{ r.name }}</strong
+              ><span>{{ totals[$index] }} / {{ solved }} richtige Quellen</span>
+            </div>
+            <progress [value]="totals[$index]" [max]="solved"></progress>
+          }
+          <p>
+            Die vier Fragen ohne Quelle wurden in beiden Läufen abgelehnt. Das Wörterbuch ist auf diese Beispiele
+            zugeschnitten. Für ein Fazit brauche ich neue Fragen.
+          </p>
+          <label
+            >Testfall<select [value]="selected()" (change)="selected.set(+$any($event.target).value)">
+              @for (t of tickets; track $index) {
+                <option [value]="$index">{{ t.tenant }} · {{ t.question }}</option>
+              }
+            </select></label
+          >
+          <div class="links">
+            @for (r of report; track r.name) {
+              <button [attr.aria-pressed]="variant() === $index" (click)="variant.set($index)">
+                {{ r.name }}
+              </button>
+            }
+          </div>
+          <p aria-live="polite">
+            {{ answer()?.source || "Keine Quelle" }} · {{ answer()?.text || "Hier würde ich nachfragen." }}
+          </p>
+          <strong>Erwartet: {{ tickets[selected()].expected || "Keine Quelle" }}</strong>
+        </section>
+        <p>
+          Hier laufen gespeicherte Suchergebnisse. Der Teil mit Spring AI, pgvector und generierten Antworten steht
+          im Projektplan. Von den 25 Fragen bleiben fünf für den Abschlusstest liegen.
+        </p>
+        <div class="links">
+          <button (click)="download()">Testdaten herunterladen ↓ JSON</button
+          ><a href="https://github.com/werzingerma/werzingerma.github.io/tree/main/_engineering/experiments"
+            >Python-Code ↗</a
+          >
+        </div>
+        <details>
+          <summary>Was kostet ein falscher Treffer?</summary>
+          <p>
+            Rechenbeispiel pro 100 Anfragen. Die Wortsuche liefert zwei falsche Antworten und 28 Rückfragen. Bei
+            der KI sind es fünf Fehler und elf Rückfragen. Jede Rückfrage kostet 2 €, die KI zusätzlich 4 €.
+          </p>
+          <label
+            >Nacharbeit je Fehler · {{ cost() }} €<input
+              type="range"
+              min="0"
+              max="40"
+              [value]="cost()"
+              (input)="cost.set(+$any($event.target).value)"
+          /></label>
+          <strong
+            >Volltext {{ 56 + 2 * cost() }} € · KI {{ 26 + 5 * cost() }} € ·
+            {{ cost() === 10 ? "Gleichstand" : cost() > 10 ? "Volltext günstiger" : "KI günstiger" }}</strong
+          >
+        </details>
+        <details>
+          <summary>Wann schaden Synonyme?</summary>
+          <p>
+            Für die Anleitung „Passwort ändern“ nehme ich versuchsweise auch „Kennwort“ und „Code“ in den Index
+            auf.
+          </p>
+          <label
+            ><input type="checkbox" [checked]="expanded()" (change)="expanded.set(!expanded())" /> Worterweiterung
+            verwenden</label
+          >
+          <p>
+            Passwort vergessen → Treffer<br />Kennwort zurücksetzen → {{ expanded() ? "Treffer" : "verpasst"
+            }}<br />Code für Rabatt → {{ expanded() ? "Fehlalarm" : "korrekt abgelehnt" }}
+          </p>
+        </details>
+        <section>
+          <div class="heading">
+            <h2>Projektplan</h2>
+            <strong>{{ count() }} / 8</strong>
+          </div>
+          <progress max="8" [value]="count()"></progress>
+          <p>
+            {{
+              saved()
+                ? "Häkchen bleiben nur in diesem Browser gespeichert."
+                : "Speichern im Browser nicht möglich."
+            }}
+          </p>
+          @for (w of weeks; track w.title; let i = $index) {
+            <details [open]="i === 0">
+              <summary>0{{ i + 1 }}　{{ w.title }}</summary>
+              <div class="prose" [innerHTML]="w.html"></div>
+              <label><input type="checkbox" [checked]="done()[i]" (change)="toggle(i)" /> {{ w.goal }}</label>
+            </details>
+          }
+        </section>
+      }
 
+      @if (d.id === "gesten") {
+        <div class="panel">
+          <h3>Wann feuert das Neuron?</h3>
+          <p>
+            Ein vereinfachtes Beispiel. Pro Schritt bleiben 90 % der Ladung übrig. Jeder Eingangspuls addiert eins.
+            Bei Erreichen der Schwelle feuert das Neuron und beginnt wieder bei null.
+          </p>
+          <div class="spikes">
+            @for (s of spikes(); track $index) {
+              <div [class.fired]="s.fired" [style.height.%]="s.value * 14" [title]="s.value.toFixed(2)"></div>
+            }
+          </div>
+          <label
+            >Schwelle {{ cutoff() }} · Orange markiert die Spikes<input
+              type="range"
+              min="1"
+              max="6"
+              [value]="cutoff()"
+              (input)="cutoff.set(+$any($event.target).value)"
+          /></label>
+        </div>
+        <p>
+          Die Arbeit mit dem IBM DVS Gesture Dataset war meine Vorbereitung auf die Masterarbeit. Am meisten
+          Kopfzerbrechen hat mir das Zeitfenster gemacht. Eine langsame und eine schnelle Handbewegung können
+          dieselbe Geste sein.
+        </p>
+        <div class="links">
+          <a href="https://github.com/werzingerma/neuroai-snn-gesture-recognition">Code und Training ↗</a
+          ><a href="https://werzingerma.github.io/projects/snn-gesture/">Ursprünglicher Projektbericht ↗</a>
+        </div>
+      }
+      @if (d.id === "pii") {
+        <div class="panel">
+          <h3>Ein Name oder eine Jahreszeit?</h3>
+          <p>
+            „{{ mask() ? "[PERSON_1]" : "Frau Sommer" }} hat im Sommer an
+            {{ mask() ? "[EMAIL_1]" : "sommer@example.org" }} geschrieben.“
+          </p>
+          <button (click)="mask.set(!mask())">{{ mask() ? "Original zeigen" : "Maskierung zeigen" }}</button>
+          <p>
+            Das ist die gewünschte Ausgabe für diesen Beispielsatz. In den Notebooks prüfe ich, wo die echte
+            Erkennung danebenliegt.
+          </p>
+        </div>
+        <div class="links">
+          <a href="https://github.com/werzingerma/llm-pii-detection">Code und Notebooks ↗</a
+          ><a href="https://werzingerma.github.io/projects/pii-detection/">Ursprünglicher Projektbericht ↗</a>
+        </div>
+      }
+      @if (d.id === "llm-bench") {
+        <h2>Auf dem eigenen Rechner</h2>
+        <p>
+          Ich lege beide Dateien in denselben Ordner. Dafür brauche ich Python ab 3.10, einen laufenden lokalen
+          Ollama-Dienst und zwei bereits geladene Modellvarianten. Die Namen im Befehl ersetze ich durch die aus
+          <code>ollama list</code>.
+        </p>
+        <div class="links">
+          <button (click)="download(true)">llm_bench.py ↓</button
+          ><button (click)="download()">rag-support.json ↓</button>
+        </div>
+        <pre>python llm_bench.py modell-q4 modell-q8 --repeat 3 --out messung.json</pre>
+        <p>
+          Nach einem Aufwärmlauf liefert das Skript für jede Frage die exakte Übereinstimmung der Quellen-ID, die
+          Laufzeit in Millisekunden und die Tokenzahl als JSON. „Quelle Nord-1“ statt „Nord-1“ zählt dabei als
+          Fehler. Damit teste ich auch, wie gut sich die Ausgabe maschinell verarbeiten lässt.
+        </p>
+        <section class="panel">
+          <h3>Eigene Messung auswerten</h3>
+          <p>
+            Die Datei bleibt im Browser. Für p50 und p95 nehme ich den jeweils aufgerundeten Rang. Bei wenigen
+            Fragen kann ein Ausreißer viel ausmachen.
+          </p>
+          <label
+            >messung.json auswählen<input
+              type="file"
+              accept=".json,application/json"
+              (change)="importRuns($any($event.target).files[0])"
+          /></label>
+          <div aria-live="polite">
+            {{ fileWarning() }}
+            @for (m of measurements(); track $index) {
+              <h3>{{ m.model }}</h3>
+              <progress [max]="m.count" [value]="m.success"></progress>
+              <strong>{{ m.success }} von {{ m.count }} richtig</strong>
+              <p>p50 {{ m.median }} ms · p95 {{ m.p95 }} ms</p>
+            }
+          </div>
+        </section>
+      }
+      @if (linked().length) {
+        <h2>Weiterlesen</h2>
+        @for (t of linked(); track t.id) {
+          <a class="row" [href]="'#' + t.id">{{ t.title }}</a>
+        }
+      }
+    </article>
+  }
+  @if (!doc() && !["start", "wissen", "projekte", "radar", "labor", "suche"].includes(page())) {
+    <a href="#start">Seite nicht gefunden · Zur Startseite</a>
+  }
+</main>
+<footer class="wrap">
+  <a href="#start">Max Werzinger</a><a href="#plattform">Über diese Seite</a
+  ><a href="https://github.com/werzingerma/werzingerma.github.io">Quellcode ↗</a>
+</footer>

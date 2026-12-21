@@ -1,35 +1,113 @@
-import {chromium} from 'playwright'
-import {pathToFileURL} from 'node:url'
+import { chromium } from 'playwright'
+import { pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser = await chromium.launch({ channel: process.env.CI ? undefined : 'chrome', headless: true })
+const url = process.argv[2] || pathToFileURL('preview.html').href
 try {
- const p=await browser.newPage({viewport:{width:1366,height:940}})
- p.setDefaultTimeout(4000)
- const errors=[]
- p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
- await p.goto(pathToFileURL('preview.html').href)
- await p.waitForSelector('h1')
- await p.evaluate(()=>document.fonts.ready)
- await p.screenshot({path:'dist/home.png'})
- await p.getByText('Projekte ansehen').click()
- await p.locator('.feature').click()
- await p.locator('details input').first().check()
- await p.reload()
- await p.getByText('1 / 8').waitFor()
- const download=p.waitForEvent('download')
- await p.getByText('Testdaten herunterladen').click()
- assert.equal((await download).suggestedFilename(),'rag-support.json')
- await p.keyboard.press('Control+k')
- await p.locator('.query').fill('Timeout')
- await p.locator('.card').first().click()
- await p.locator('article').waitFor()
- await p.setViewportSize({width:375,height:812})
- for (const id of ['start','projekte','wissen','radar','rag-lab','mandanten','suche']){
-   await p.goto(pathToFileURL('preview.html').href+'#'+id)
-   await p.waitForTimeout(140)
-   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),id)
-   if(id==='start')await p.screenshot({path:'dist/mobile.png'})
- }
- assert.deepEqual(errors,[])
- console.log('Navigation, Suche, Download, Fortschritt und mobile Breite OK')
-} finally {await browser.close()}
+  const p = await browser.newPage({ viewport: { width: 1366, height: 940 } })
+  p.setDefaultTimeout(7500)
+  const errors = []
+  p.on('pageerror', (e) => {
+    errors.push(e.message)
+    console.log(e.message)
+  })
+  await p.goto(url)
+  await p.waitForSelector('h1')
+  await p.evaluate(() => document.fonts.ready)
+  await p.screenshot({ path: 'dist/home.png' })
+  const go = async (id) => {
+    await p.goto(url + '#' + id)
+    await p
+      .waitForFunction(
+        () =>
+          document.activeElement?.tagName === 'MAIN' ||
+          location.hash === '#suche' ||
+          location.hash === '#start',
+        undefined,
+        { timeout: 1000 },
+      )
+      .catch(() => {})
+    await p.waitForTimeout(70)
+  }
+  await p.getByText('Alle Projekte').click()
+  await p.locator('.project').first().click()
+  await p
+    .locator('details label input[type=checkbox]')
+    .last()
+    .evaluate((el) => (el.closest('details').open = true))
+  await p.locator('details label input[type=checkbox]').last().check()
+  await p.reload()
+  await p.getByText('1 / 8').waitFor()
+  const download = p.waitForEvent('download')
+  await p.getByText('Testdaten herunterladen').click()
+  assert.equal((await download).suggestedFilename(), 'rag-support.json')
+  await p.locator('article select').selectOption('4')
+  await p.getByText('Keine Quelle · Hier würde ich nachfragen.').waitFor()
+  await p.getByRole('button', { name: 'Mit Wörterbuch' }).click()
+  await p.getByText(/Nord-3 · Das Supportteam/).waitFor()
+  await p.keyboard.press('Control+k')
+  await p.locator('.query').fill('Timeout')
+  await p.locator('.row').first().click()
+  await p.locator('article').waitFor()
+  await p.setViewportSize({ width: 375, height: 812 })
+  const check = async (id) => {
+    await go(id)
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), id)
+  }
+  for (const id of [
+    'start',
+    'projekte',
+    'wissen',
+    'radar',
+    'rag-lab',
+    'mandanten',
+    'suche',
+    'gesten',
+    'pii',
+    'llm-bench',
+    'labor',
+  ]) {
+    await check(id)
+    if (['start', 'wissen', 'rag-lab', 'labor'].includes(id))
+      await p.screenshot({ path: 'dist/' + id + '.png' })
+  }
+  const labs = await p.locator('main a[href^="#n"]').evaluateAll((els) => els.map((e) => e.hash.slice(1)))
+  assert.equal(labs.length, 30)
+  for (const id of labs) {
+    await check(id)
+    const slider = p.locator('mw-play input')
+    await slider.press('End')
+    assert.doesNotMatch(await p.locator('mw-play').innerText(), /NaN|undefined/)
+    await p.getByRole('button', { name: 'Zurücksetzen' }).click()
+  }
+  await go('llm-bench')
+  const file = p.locator('input[type=file]')
+  await file.setInputFiles({ name: 'invalid.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
+  await p.getByText(/Bitte eine JSON-Datei/).waitFor()
+  const example = [
+    {
+      model: 'dummy',
+      runs: [
+        { ok: false, ms: 222 },
+        { ok: true, ms: 17 },
+      ],
+    },
+  ]
+  await file.setInputFiles({
+    name: 'valid.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(example)),
+  })
+  await p.getByText('p50 17 ms · p95 222 ms').waitFor()
+  await go('wissen')
+  assert.equal(await p.locator('.chapter .row').count(), 100)
+  await p.locator('.query').fill('Random Forest')
+  await p.locator('.chapter a[href="#n28"]').waitFor()
+  await p.getByLabel('Format', { exact: true }).selectOption('I')
+  await p.locator('.chapter .row').first().click()
+  await p.locator('mw-play').waitFor()
+  assert.deepEqual(errors, [])
+  console.log('Navigation, Suche, Messdaten, Download, Fortschritt, 100 Themen, 30 Labs und mobile Breite OK')
+} finally {
+  await browser.close()
+}

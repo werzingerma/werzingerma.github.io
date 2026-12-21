@@ -8,3 +8,5 @@ private/
 *.local
 *.log
 /index.html
+
+__pycache__/

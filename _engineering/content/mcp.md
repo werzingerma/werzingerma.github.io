@@ -1,15 +1,15 @@
 ---
-title: Wann braucht die Suche einen MCP-Adapter?
+title: Wann braucht meine Suche einen MCP-Adapter?
 section: Radar
-topic: Beobachten · 11.11.2026
-summary: Das MCP-Team plant einen verlässlicheren Rhythmus für Spezifikationen. Was bedeutet das für eine Spring-API?
+topic: Beobachten · Dezember 2026
+summary: Ein zweiter Client wäre für mich der Anlass, MCP auszuprobieren.
 ---
-Das MCP-Team nennt den 30. März 2027 als Ziel für die nächste Spezifikation. Das ist ein Plan und kann sich ändern.
+Für den Aufruf aus Angular komme ich mit einem HTTP-Endpunkt aus. Interessant wird MCP, wenn ich dieselben Handbücher aus einem Coding-Assistenten durchsuchen will.
 
-## Entscheidung für das Lab
+Ich würde beide Zugänge auf denselben Spring-Service legen. Sonst muss ich die Kundentrennung zweimal nachziehen, sobald sich die Rechte ändern.
 
-Solange nur das Angular-Frontend auf die Suche zugreift, reicht ein HTTP-Endpunkt. Sobald ein zweiter Client wie ein Coding-Assistent dieselbe Suche als Werkzeug aufrufen soll, probiere einen schmalen MCP-Adapter aus. Beide Wege sollten denselben Spring-Service und dieselben Berechtigungsprüfungen verwenden.
+## Der Test dazu
 
-**Testidee** — Spiele die E17-Fragen über beide Wege ein. Stimmen erlaubte Quellen und Verhalten bei fehlender Berechtigung überein?
+Die beiden E17-Fragen über beide Wege schicken. Danach die Berechtigung entziehen und noch einmal fragen. Gerade beim zweiten Durchlauf könnte der Cache die alte Antwort liefern.
 
-[Originalbeitrag des MCP-Teams](https://blog.modelcontextprotocol.io/posts/mcp-release-cycle/)
+[Zur Supportsuche](#rag-lab)

@@ -1,27 +1,67 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync,readdirSync} from 'node:fs'
-import {parse} from 'yaml'
-const text=f=>readFileSync(f,'utf8')
-test('Testdaten haben eindeutige Quellen und passende Kunden',()=>{
- const {documents,dev,holdout}=JSON.parse(text('rag-support.json'))
- assert.deepEqual([documents.length,dev.length,holdout.length],[8,20,5])
- assert.equal(new Set(documents.map(d=>d.source)).size,8)
- for(const q of [...dev,...holdout]) if(q.expected!==null)
-   assert.ok(documents.some(d=>d.tenant===q.tenant&&d.source===q.expected))
- assert.equal(dev.filter(q=>q.expected===null).length,4)
+import { readFileSync } from 'node:fs'
+import { docs, weeks, dataset, chapters, report } from '../src/generated.ts'
+import { knobs, calculate } from '../src/math.ts'
+const text = (f) => readFileSync(f, 'utf8')
+test('Testdaten haben eindeutige Quellen und passende Kunden', () => {
+  const { documents, dev, holdout } = dataset
+  assert.deepEqual([documents.length, dev.length, holdout.length], [8, 20, 5])
+  assert.equal(new Set(documents.map((d) => d.source)).size, 8)
+  for (const q of [...dev, ...holdout])
+    if (q.expected !== null)
+      assert.ok(documents.some((d) => d.tenant === q.tenant && d.source === q.expected))
+  assert.equal(dev.filter((q) => q.expected === null).length, 4)
+  for (const row of report) {
+    assert.equal(row.results.length, dev.length)
+    row.results.forEach((v, i) =>
+      assert.ok(!v || documents.some((d) => d.tenant === dev[i].tenant && d.source === v)),
+    )
+  }
 })
-test('Lernplan und interne Verweise sind vollständig',()=>{
- const weeks=parse(text('content/plan.yaml'))
- assert.equal(weeks.length,8)
- assert.ok(weeks.every(w=>w.title&&w.goal&&w.html))
- const files=readdirSync('content').filter(f=>f.endsWith('.md'))
- for(const f of files)for(const [,id] of text('content/'+f).matchAll(/\]\(#([\w-]+)\)/g))assert.ok(files.includes(id+'.md')||['radar','wissen','projekte','start','suche'].includes(id))
+test('Lernplan und interne Verweise sind vollständig', () => {
+  assert.equal(weeks.length, 8)
+  assert.ok(weeks.every((w) => w.title && w.goal && w.html))
+  const ids = new Set(docs.map((d) => d.id))
+  assert.equal(ids.size, docs.length)
+  assert.equal(chapters.length, 9)
+  assert.deepEqual(
+    docs.filter((d) => d.num).map((d) => d.num),
+    Array.from({ length: 100 }, (_, i) => i + 1),
+  )
+  for (const s of [
+    ...docs.map((d) => d.html),
+    ...weeks.map((w) => w.html),
+    text('src/app.html'),
+    text('src/illustrations.ts'),
+  ]) {
+    for (const [, id] of s.matchAll(/href="#([\w-]+)"/g))
+      assert.ok(ids.has(id) || ['radar', 'wissen', 'projekte', 'start', 'suche', 'labor'].includes(id), id)
+  }
 })
-test('Pages-Bundle enthält alle referenzierten Dateien',()=>{
- const dir='dist/portfolio/browser/'
- const html=text(dir+'index.html')
- assert.match(html,/base href="\.\/"/)
- for(const [,asset] of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g))assert.ok(text(dir+asset).length>0)
- assert.doesNotMatch(text('preview.html'),/<base |<script src=|<link rel="stylesheet"/)
+test('Alle Regler liefern für den ganzen Wertebereich endliche Ergebnisse', () => {
+  for (const d of docs.filter((d) => d.kind === 'I' || d.num === 78)) {
+    const [, min, max, step] = knobs[d.num]
+    for (let i = 0; i <= Math.round((max - min) / step); i++) {
+      const r = calculate(d.num, min + step * i)
+      assert.ok(r.values.length && [...r.values, ...r.other].every(Number.isFinite), d.title)
+      if (!r.line) assert.equal(r.names.length, r.values.length)
+    }
+  }
+})
+test('Lernrate und Grenzfälle', () => {
+  assert.equal(calculate(41, 0.5).values.at(-1), 0)
+  assert.equal(calculate(41, 1).values.at(-1), 2)
+  assert.equal(calculate(86, 5).values[2], 100)
+  assert.equal(calculate(86, 6).values[2], 2000)
+  assert.deepEqual(calculate(78, 1).values, [1, 0])
+  assert.deepEqual(calculate(78, 0).values, [1, 1])
+})
+test('Pages-Bundle enthält alle referenzierten Dateien', () => {
+  const dir = 'dist/portfolio/browser/'
+  const html = text(dir + 'index.html')
+  assert.match(html, /base href="\.\/"/)
+  for (const [, asset] of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g))
+    assert.ok(text(dir + asset).length > 0)
+  assert.doesNotMatch(text('preview.html'), /<base |<script src=|<link rel="stylesheet"/)
 })

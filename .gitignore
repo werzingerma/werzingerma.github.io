@@ -40,3 +40,5 @@ Thumbs.db
 _site
 .jekyll-cache
 vendor/bundle
+
+.sass-cache/

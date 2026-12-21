@@ -1,14 +1,76 @@
 import { readFileSync as read, writeFileSync, readdirSync } from 'node:fs'
 import { parse } from 'yaml'
 import { marked } from 'marked'
-const docs = readdirSync('content').filter(f=>f.endsWith('.md')).sort().map(f=>{
- const raw=read('content/'+f,'utf8').replaceAll('\r','')
- const [,meta,body]=raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)??[]
- if(!meta || !body) throw Error(f)
- const data=parse(meta)
- if(!data.title || !data.topic || !data.summary || !['Wissen','Radar','Projekt'].includes(data.section)) throw Error('Metadaten fehlen in '+f)
- return {id:f.slice(0,-3),...data,body,html:marked.parse(body)}
-})
-const weeks=parse(read('content/plan.yaml','utf8'))
-const dataset=JSON.parse(read('rag-support.json','utf8'))
-writeFileSync('src/generated.ts', Object.entries({docs,weeks,dataset}).map(([k,v])=>'export const '+k+' = '+JSON.stringify(v)).join('\n'))
+const text = (f) => read(f, 'utf8').replaceAll('\r', '').trim()
+const docs = readdirSync('content')
+  .filter((f) => f.endsWith('.md'))
+  .sort()
+  .map((f) => {
+    const raw = text('content/' + f)
+    const [, meta, body] = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/) ?? []
+    if (!meta || !body) throw Error(f)
+    const data = parse(meta)
+    if (!data.title || !data.topic || !data.summary || !['Wissen', 'Radar', 'Projekt'].includes(data.section))
+      throw Error('Metadaten fehlen in ' + f)
+    return { id: f.slice(0, -3), num: 0, kind: 'D', ...data, body, html: marked.parse(body) }
+  })
+const projects = {
+  49: [
+    'gesten',
+    'Gesten aus Pixeln',
+    'PyTorch und Ereigniskameras',
+    'Wie erkennt ein Netz eine Handbewegung, wenn die Kamera nur Änderungen aufzeichnet?',
+  ],
+  64: [
+    'llm-bench',
+    'Lokale LLMs vergleichen',
+    'Python und Ollama',
+    'Ein kleines Kommandozeilenprogramm. Zwanzig Fragen, zwei Modelle und ein fester Satz an Quellen.',
+  ],
+  70: [
+    'rag-lab',
+    'Supportsuche mit RAG',
+    'Suche und Evaluation',
+    'Zwei Kunden melden E17. Einer muss sich neu anmelden, der andere braucht eine Freigabe.',
+  ],
+  96: [
+    'pii',
+    'Datenschutz vor dem LLM',
+    'Python und spaCy',
+    'Wie viel von einem Supportticket bleibt übrig, wenn ich Namen und Adressen maskiere?',
+  ],
+}
+const chapters = []
+for (const file of readdirSync('content/wissen').sort()) {
+  const [header, ...sections] = text('content/wissen/' + file).split('\n## ')
+  const chapter = header.slice(2).trim()
+  chapters.push(chapter)
+  for (const s of sections) {
+    const [, n, kind, name, body] = s.trim().match(/^(\d+) ([DIEP]) (.*)\n\n([\s\S]+)$/) ?? []
+    if (!body) throw Error(file + ': ' + s)
+    const [id, title, topic, summary] = projects[n] ?? ['n' + n, name, chapter, body.split('\n')[0]]
+    docs.push({
+      id,
+      num: +n,
+      kind,
+      title,
+      topic,
+      summary,
+      body,
+      html: marked.parse(body),
+      section: kind === 'P' ? 'Projekt' : 'Wissen',
+      chapter,
+      name,
+    })
+  }
+}
+const weeks = parse(text('content/plan.yaml'))
+const dataset = JSON.parse(text('rag-support.json'))
+const report = JSON.parse(text('experiments/report.json'))
+const cli = text('experiments/llm_bench.py')
+writeFileSync(
+  'src/generated.ts',
+  Object.entries({ docs, weeks, dataset, chapters, report, cli })
+    .map(([k, v]) => 'export const ' + k + ' = ' + JSON.stringify(v))
+    .join('\n'),
+)
