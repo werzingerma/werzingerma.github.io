@@ -1007,6 +1007,31 @@ article .surface {
 .reader th:first-child {
   width: 37%;
 }
+.report-link {
+  margin-top: 30px;
+  border-top: 1px solid var(--line);
+}
+.search-study th:first-child {
+  width: 30%;
+}
+.search-study th:not(:first-child),
+.search-study td:not(:first-child) {
+  text-align: right;
+  padding-right: 0;
+  hyphens: auto;
+}
+.search-study tbody tr:last-child {
+  color: var(--blue);
+  font-weight: 750;
+}
+.search-study table {
+  hyphens: auto;
+}
+@media (max-width: 500px) {
+  .reader.search-study table {font-size: 13px}
+  .search-study th:not(:first-child) {padding-left: 6px}
+  .search-study th:first-child {width: 28%}
+}
 .reader .heading h2 {
   margin: 0;
 }

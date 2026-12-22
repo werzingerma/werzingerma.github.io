@@ -25,6 +25,8 @@ Wenn die Wortsuche schon alle Begriffe im ersten Treffer findet, darf ich mir di
 
 Im [Suchlabor](https://werzingerma.github.io/#suchlabor) kann ich die vier Verfahren nebeneinander ausprobieren. Für die 100 Entwicklungsfragen sind die Modellwerte schon berechnet. Wenn ich eine eigene Frage eingebe, kann ich EmbeddingGemma dazuschalten. Der Regler im Labor ändert nur den Vergleich, die normale Wiki-Suche behält ihre Schwelle.
 
+Im [Projektbericht](https://werzingerma.github.io/#wiki-search) stehen die Ergebnisse des Abschlusstests. Alle 50 Fragen lassen sich einzeln ansehen. Die Ranglisten bleiben fest, auch wenn ich im Suchlabor eine andere Schwelle einstelle.
+
 ## Notizen und Labs
 
 Die Kapitel liegen unter `_engineering/content/wissen`. Die erste Zeile ist die Kapitelüberschrift. Jede Notiz beginnt mit einer Überschrift der Form `## 41 I Learning Rate, Warm-up und Schedules`. Die Nummer ist Teil der URL und bleibt beim Umsortieren gleich. D steht für Notiz, I für interaktives Beispiel, E für Versuchsidee und L für einen Laborversuch und P für Projekt. Projekt-IDs und Titel sind in `scripts/content.mjs` hinterlegt. Längere Artikel mit YAML-Kopf und die Best Practices mit ihren Originalquellen liegen direkt in `content/`.

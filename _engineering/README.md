@@ -25,6 +25,8 @@ Für einen neuen Stand exportiere ich im [Suchprojekt](https://github.com/werzin
 
 ## Suchlabor
 
+Der [Projektbericht](https://werzingerma.github.io/#wiki-search) übernimmt den Text aus `report.md` und die festen Ranglisten aus `results/holdout.json` der installierten Version von `wiki-search`. Er bleibt außerhalb des Korpus, damit die Suche ihre eigenen Testfragen und Antworten nicht im Bericht findet. Die 50 Fragen lassen sich im Artikel einzeln ansehen. Sie sind vom Regler und den 100 Entwicklungsfragen getrennt.
+
 Beim Build erstellt `scripts/search.mjs` die Datei `benchmark.json` aus den Entwicklungsfragen und den besten fünf Dokumenttreffern von E5, MiniLM und EmbeddingGemma. Die Website lädt die Datei erst unter `#suchlabor`. Für die lokale Vorschau bette ich dieselben Daten in `preview.html` ein. Beim Export für Jekyll entferne ich die eingebettete Kopie wieder.
 
 `src/benchmark.ts` berechnet die Listen und Kennzahlen für die gewählte Schwelle. In `npm test` vergleiche ich die Ergebnisse beider voreingestellten Schwellen mit den Referenzlisten im Suchprojekt. Bei eigenen Fragen verwende ich den vorhandenen Worker aus der Wiki-Suche. Für diese Fragen gibt es keine Bewertung.

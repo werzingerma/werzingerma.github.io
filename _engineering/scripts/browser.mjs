@@ -38,6 +38,10 @@ try {
     '#gesten',
     '#pii',
   ])
+  await p.locator('.report-link').click()
+  await p.locator('mw-holdout').waitFor()
+  assert.equal(await p.locator('.search-study .prose h2').count(), 9)
+  await go('projekte')
   await p.locator('.project').first().click()
   await p.locator('article a[href$="osws-scientific-report"]').waitFor()
   await go('radar')
@@ -99,10 +103,24 @@ try {
     'gesten',
     'pii',
     'llm-bench',
+    'wiki-search',
     'suchlabor',
     'labor',
   ]) {
     await check(id)
+    if (id === 'wiki-search') {
+      const report = p.locator('mw-holdout')
+      assert.equal(await report.locator('option').count(), 50)
+      const fallback = report.locator('.result').nth(3)
+      await fallback.locator('a[href="#n79"]').waitFor()
+      await report.getByRole('button', { name: 'Agent', exact: true }).click()
+      await fallback.getByText('Erste passende Antwort auf Platz 3').waitFor()
+      await report.getByRole('button', { name: 'Angular-Version' }).click()
+      await fallback.getByText('Fehlalarm').waitFor()
+      await report.locator('select').selectOption('0')
+      await fallback.locator('a[href="#n27"]').waitFor()
+      assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    }
     if (id === 'suchlabor' && !(await p.getByText(/Der letzte Vergleich gehört/).count())) {
       await p.locator('[data-method="hybrid"] strong').getByText('77 / 87').waitFor()
       assert.equal(await p.locator('.pickers select').last().inputValue(), 'dev-018')

@@ -99,6 +99,9 @@
           >
         }
       </div>
+      @if (page() === "projekte") {
+        <a class="row report-link" href="#wiki-search"><strong>{{study.title}}</strong><span>Projektbericht →</span></a>
+      }
     </section>
   }
   @if (page() === "start") {
@@ -248,6 +251,7 @@
       Kleine Versuche direkt im Browser. Bei der Supportsuche kann ich außerdem die Ergebnisse aus meinem
       Python-Skript durchgehen.
     </p>
+    <a class="row" href="#wiki-search"><strong>{{study.title}}</strong><span>50 Fragen · Projektbericht</span></a>
     <a class="row" href="#suchlabor"><strong>Wie gut sucht mein Wiki?</strong><span>100 Fragen · Benchmark</span></a>
     <a class="row" href="#rag-lab"
       ><strong>Was bringt ein Wörterbuch bei 20 Supportfragen?</strong><span>Messreihe</span></a
@@ -277,7 +281,7 @@
     }
   }
   @if (reading(); as current) {
-    <div class="reader">
+    <div class="reader" [class.search-study]="current.id === 'wiki-search'">
       <div class="mast" id="top">
         <div>
           <a class="back" [href]="'#' + section()"
@@ -290,7 +294,29 @@
             }}<span>{{ minutes() }} Min. Lesezeit</span>
           </div>
         </div>
-        @if (current.section === "Projekt") {
+        @if (current.id === 'wiki-search') {
+          <svg class="essay-art" viewBox="0 0 310 198" aria-hidden="true">
+            <defs>
+              <pattern id="grid" width="8" height="8" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r=".9" fill="#9bb6ee"/>
+              </pattern>
+            </defs>
+            <rect width="310" height="198" fill="url(#grid)" />
+            <g stroke="#174ed7" stroke-width="1.7" fill="#fcfdff">
+              <path d="M118 36 C153 36 157 105 191 105 M118 105 C154 105 157 162 191 162" fill="none" />
+              <path d="M118 162 C154 162 152 36 191 36" stroke="#e96122" stroke-width="3" fill="none" />
+              @for (x of [14,191]; track x) {
+                @for (y of [36,105,162]; track y) {
+                  <g [attr.transform]="'translate('+x+' '+(y-20)+')'">
+                    <rect width="105" height="40" rx="6" [attr.fill]="(x === 14 ? y === 162 : y === 36) ? '#ffe2cd' : '#f2f6ff'" />
+                    <path d="M31 14H92M31 24H72"/>
+                    <circle cx="16" cy="20" r="6" [attr.fill]="(x === 14 ? y === 162 : y === 36) ? '#f76c28' : '#9ebfff'" />
+                  </g>
+                }
+              }
+            </g>
+          </svg>
+        } @else if (current.section === "Projekt") {
           <mw-cover [id]="current.id" />
         } @else if (current.section === "Best Practices" || guide()) {
           <svg class="essay-art" viewBox="0 0 310 198" aria-hidden="true">
@@ -475,6 +501,10 @@
           <p class="closing">{{ book.end }}</p>
         } @else if (doc(); as d) {
           <div class="prose" [innerHTML]="d.html"></div>
+          @if (d.id === 'wiki-search') {
+            <mw-holdout />
+            <div class="prose" [innerHTML]="d.tail"></div>
+          }
           @if (d.id === "tools") {
             <figure class="measure">
               <label
