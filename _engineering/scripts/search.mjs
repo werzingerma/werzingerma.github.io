@@ -2,11 +2,15 @@ import { build } from 'esbuild'
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
+import { categories, loadCases } from 'wiki-search/src/data.js'
+import { loadVectors, models } from 'wiki-search/src/vectors.js'
+import { rankCases } from 'wiki-search/src/semantic-evaluation.js'
 
 const require = createRequire(import.meta.url)
 const model = require('wiki-search/semantic/models.json').gemma
 const index = require('wiki-search/data/vectors/gemma/index.json')
-const { threshold } = require('wiki-search/results/hybrid.json').models.gemma.strict
+const runs = require('wiki-search/results/hybrid.json').models
+const { threshold } = runs.gemma.strict
 const out = 'public/assets/engineering/search/'
 mkdirSync(out, { recursive: true })
 const docs = JSON.parse(
@@ -23,6 +27,20 @@ const corpus = docs.map(({ id, title, topic, summary, body, name }) => ({
 const hash = (data) => createHash('sha256').update(data).digest('hex')
 const current = hash(JSON.stringify(corpus, null, 2) + '\n') === index.sha256['corpus.json']
 if (!current) console.warn('Der Vektorindex passt nicht mehr zum Wiki. Nur Wortsuche aktiv.')
+// Keep the full precision for threshold changes, but ship neither query vectors nor labels from the final test.
+const cases = loadCases('dev')
+const rankings = {}
+for (const name of Object.keys(models)) {
+  const ranked = rankCases(cases, loadVectors(name, cases))
+  rankings[name] = {
+    standard: runs[name].standard.threshold,
+    strict: runs[name].strict.threshold,
+    hits: Object.fromEntries(
+      cases.map(({ id, query }) => [id, ranked.get(query).map(({ id, score }) => ({ id, score }))]),
+    ),
+  }
+}
+writeFileSync(out + 'benchmark.json', JSON.stringify({ categories, cases, rankings }))
 const vectors = readFileSync(require.resolve('wiki-search/data/vectors/gemma/documents.f32'))
 if (model.revision !== index.revision || hash(vectors) !== index.sha256['documents.f32'])
   throw new Error('Unpassender Suchindex')

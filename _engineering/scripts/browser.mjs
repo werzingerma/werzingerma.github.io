@@ -99,9 +99,14 @@ try {
     'gesten',
     'pii',
     'llm-bench',
+    'suchlabor',
     'labor',
   ]) {
     await check(id)
+    if (id === 'suchlabor' && !(await p.getByText(/Der letzte Vergleich gehört/).count())) {
+      await p.locator('[data-method="hybrid"] strong').getByText('77 / 87').waitFor()
+      assert.equal(await p.locator('.pickers select').last().inputValue(), 'dev-018')
+    }
     if (['start', 'wissen', 'rag-lab', 'labor', 'best-practices'].includes(id))
       await p.screenshot({ path: 'dist/' + id + '.png' })
   }

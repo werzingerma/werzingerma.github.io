@@ -4,7 +4,7 @@ import { hybridSearch } from 'wiki-search/src/hybrid.js'
 import { docs } from './generated'
 import { config } from './search-config'
 
-const engine = buildKeywordIndex(docs)
+export const engine = buildKeywordIndex(docs)
 type Hit = { id: string; score: number }
 type Profile = 'home' | 'full'
 type State = 'off' | 'loading' | 'ready' | 'error'
@@ -25,15 +25,23 @@ export class WikiSearch {
   private worker?: Worker
   private sequence = 0
   private answer = signal<Answer | null>(null)
+  labQuery = signal('')
+  labAnswer = computed(() => {
+    const answer = this.answer()
+    return answer?.query === this.labQuery() ? answer : null
+  })
   private timeout?: number
   private current = computed(() => {
     const home = this.page() === 'start'
     const profile: Profile = home ? 'home' : 'full'
-    const query = home
-      ? this.home().trim()
-      : ['suche', 'wissen'].includes(this.page())
-        ? this.full().trim()
-        : ''
+    const query =
+      this.page() === 'suchlabor'
+        ? this.labQuery()
+        : home
+          ? this.home().trim()
+          : ['suche', 'wissen'].includes(this.page())
+            ? this.full().trim()
+            : ''
     return {
       query,
       profile,
@@ -52,6 +60,11 @@ export class WikiSearch {
   message = computed(() => {
     if (this.state() === 'loading') return this.progress()
     if (this.state() === 'error') return 'Das Modell ist nicht verfügbar. Die Wortsuche bleibt aktiv.'
+    if (this.page() === 'suchlabor') {
+      if (this.state() !== 'ready' || !this.labQuery()) return ''
+      if (this.labAnswer()?.long) return 'Die Frage ist für das Modell zu lang.'
+      return this.labAnswer() ? 'Modelltreffer lokal berechnet.' : 'Berechne Modelltreffer …'
+    }
     const ranking = this.ranking()
     if (!ranking) return ''
     if (!ranking.semantic) return 'Nur Wortsuche nötig.'
@@ -71,7 +84,9 @@ export class WikiSearch {
       const ranking = this.ranking()
       const { query } = this.current()
       const id = ++this.sequence
-      if (!ranking?.semantic || this.answer()?.query === query) return
+      // The lab needs the standalone model ranking even when the production fallback would skip it.
+      const compare = this.page() === 'suchlabor' && query && this.state() === 'ready'
+      if ((!compare && !ranking?.semantic) || this.answer()?.query === query) return
       const timer = window.setTimeout(() => {
         this.worker?.postMessage({ query, id })
         this.timeout = window.setTimeout(() => this.stop('error'), 60000)

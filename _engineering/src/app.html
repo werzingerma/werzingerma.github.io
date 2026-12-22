@@ -209,8 +209,12 @@
           <summary>Semantische Suche
             <span>{{ search.state() === 'ready' ? 'Aktiv' : search.state() === 'loading' ? 'Lädt' : 'Optional' }}</span>
           </summary>
-          <p>„Warum ist mein Modell nur auf den Trainingsdaten gut?“ Wenn der Wortsuche Begriffe fehlen,
-            findet EmbeddingGemma auch den Artikel zu Overfitting.</p>
+          @if (page() === 'suchlabor') {
+            <p>Für den direkten Vergleich berechne ich hier auch dann Modelltreffer, wenn die Wortsuche schon alle Begriffe findet.</p>
+          } @else {
+            <p>„Warum ist mein Modell nur auf den Trainingsdaten gut?“ Wenn der Wortsuche Begriffe fehlen,
+              findet EmbeddingGemma auch den Artikel zu Overfitting.</p>
+          }
           <p>Beim ersten Start lädt der Browser rund 330 MB von Hugging Face und 14 MB von dieser Seite.
             Die Fragen bleiben auf deinem Gerät. Das Modell braucht viel Arbeitsspeicher.</p>
           @if (search.state() === 'ready' && !search.complete()) {
@@ -225,7 +229,7 @@
             @if (search.cacheEntries() && search.state() !== 'loading') {
               <button class="subtle" (click)="search.remove()">Modelldaten löschen</button>
             }
-            <a href="https://github.com/werzingerma/wiki-search#phase-04">Zum Suchversuch ↗</a>
+            @if (page() !== 'suchlabor') { <a href="#suchlabor">Suchverfahren vergleichen →</a> }
           </div>
           @if (search.cacheError()) {
             <p role="alert">Löschen fehlgeschlagen. Die Daten lassen sich auch über die Website-Einstellungen des Browsers entfernen.</p>
@@ -235,12 +239,16 @@
       </div>
     }
   </ng-template>
+  @if (page() === "suchlabor") {
+    <mw-search-lab [search]="search"><ng-container *ngTemplateOutlet="searchOptions" /></mw-search-lab>
+  }
   @if (page() === "labor") {
     <h1>Labor</h1>
     <p class="intro">
       Kleine Versuche direkt im Browser. Bei der Supportsuche kann ich außerdem die Ergebnisse aus meinem
       Python-Skript durchgehen.
     </p>
+    <a class="row" href="#suchlabor"><strong>Wie gut sucht mein Wiki?</strong><span>100 Fragen · Benchmark</span></a>
     <a class="row" href="#rag-lab"
       ><strong>Was bringt ein Wörterbuch bei 20 Supportfragen?</strong><span>Messreihe</span></a
     >
@@ -702,7 +710,7 @@
       </article>
     </div>
   }
-  @if (!reading() && !["start", "wissen", "projekte", "best-practices", "labor", "suche"].includes(page())) {
+  @if (!reading() && !["start", "wissen", "projekte", "best-practices", "labor", "suche", "suchlabor"].includes(page())) {
     <a href="#start">Seite nicht gefunden · Zur Startseite</a>
   }
 </main>

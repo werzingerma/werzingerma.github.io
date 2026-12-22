@@ -2,6 +2,7 @@ import { Component, HostListener, signal, computed } from '@angular/core'
 import { bootstrapApplication } from '@angular/platform-browser'
 import { NgTemplateOutlet } from '@angular/common'
 import { WikiSearch } from './wiki-search'
+import { SearchLab } from './search-lab'
 import { docs, dataset, weeks, chapters, report, cli, guides, payloads } from './generated'
 import { Surface, Cover } from './illustrations'
 import { Playground } from './playground'
@@ -36,7 +37,7 @@ const projectMap: Record<string, string[]> = {
   'rag-lab': ['mandanten', 'retrieval', 'tracing', 'n78'],
   'llm-bench': ['n60', 'n63', 'n86'],
 }
-@Component({ selector: 'app-root', templateUrl: './app.html', imports: [Surface, Cover, Playground, NgTemplateOutlet] })
+@Component({ selector: 'app-root', templateUrl: './app.html', imports: [Surface, Cover, Playground, NgTemplateOutlet, SearchLab] })
 class Portfolio {
   guide = computed(() => guideFor.get(this.page()))
   reading = computed(() => this.guide() ?? this.doc())
@@ -88,7 +89,7 @@ class Portfolio {
       this.reading()
         ?.section.toLowerCase()
         .replace(/^projekt$/, 'projekte')
-        .replace('best practices', 'best-practices') ?? this.page(),
+        .replace('best practices', 'best-practices') ?? (this.page() === 'suchlabor' ? 'labor' : this.page()),
   )
   query = signal('')
   wikiQuery = signal('')
@@ -290,7 +291,7 @@ class Portfolio {
       (this.doc()?.title ??
         this.guide()?.title ??
         this.nav.find((n) => n[0] === this.page())?.[1] ??
-        'Suche') + ' · Max Werzinger'
+        (this.page() === 'suchlabor' ? 'Wie gut sucht mein Wiki?' : 'Suche')) + ' · Max Werzinger'
   }
   @HostListener('window:hashchange')
   navigate() {

@@ -23,6 +23,12 @@ Die Wortsuche liest die aktuellen Texte aus `src/generated.ts`. Die Dokumentvekt
 
 Für einen neuen Stand exportiere ich im [Suchprojekt](https://github.com/werzingerma/wiki-search) den aktualisierten Korpus, prüfe die Relevanzurteile und berechne Vektoren, Benchmarks und Schwellen neu. Anschließend aktualisiere ich hier die auf einen Commit festgelegte Abhängigkeit `wiki-search` samt Lockdatei. Der Build übernimmt daraus den Suchcode, die Modellversion und die Dokumentvektoren. Die Modellgewichte und die Vektoren der Testfragen gehören nicht ins öffentliche Bundle.
 
+## Suchlabor
+
+Beim Build erstellt `scripts/search.mjs` die Datei `benchmark.json` aus den Entwicklungsfragen und den besten fünf Dokumenttreffern von E5, MiniLM und EmbeddingGemma. Die Website lädt die Datei erst unter `#suchlabor`. Für die lokale Vorschau bette ich dieselben Daten in `preview.html` ein. Beim Export für Jekyll entferne ich die eingebettete Kopie wieder.
+
+`src/benchmark.ts` berechnet die Listen und Kennzahlen für die gewählte Schwelle. In `npm test` vergleiche ich die Ergebnisse beider voreingestellten Schwellen mit den Referenzlisten im Suchprojekt. Bei eigenen Fragen verwende ich den vorhandenen Worker aus der Wiki-Suche. Für diese Fragen gibt es keine Bewertung.
+
 ## Im Browser prüfen
 
 Nach `npm run build` vergleicht `npm run test:search` die ersten Treffer für alle 100 Entwicklungsfragen in beiden Ansichten. Der Test blockiert den Modellabruf und prüft, dass die Wortsuche weiterläuft. Er ist auch Teil von `npm run pages`.

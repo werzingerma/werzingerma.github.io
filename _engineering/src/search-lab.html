@@ -1,0 +1,283 @@
+<a href="#labor" class="back">← Labor</a>
+<h1>Wie gut sucht mein Wiki?</h1>
+<p class="lead">
+  Mit „Overfitting“ finde ich den Artikel sofort. Was passiert, wenn mir der Begriff fehlt und ich nur
+  beschreiben kann, wie sich mein Modell verhält?
+</p>
+
+@if (!current) {
+  <p>
+    Der letzte Vergleich gehört zu einer älteren Fassung des Wikis. Die
+    <a href="#suche">Wortsuche</a> funktioniert weiterhin.
+  </p>
+} @else {
+  <div class="modes">
+    <button [attr.aria-pressed]="!custom()" (click)="changeMode(false)">100 Testfragen</button>
+    <button [attr.aria-pressed]="custom()" (click)="changeMode(true)">Eigene Frage</button>
+  </div>
+  @if (custom()) {
+    <p>
+      Für eigene Fragen kenne ich die richtige Antwort vorher nicht. Deshalb zeige ich die Treffer ohne
+      Bewertung. Die Messreihe bleibt unverändert.
+    </p>
+    <label class="custom"
+      >Deine Frage
+      <input
+        type="search"
+        placeholder="Warum schwanken meine Messwerte?"
+        maxlength="1000"
+        [value]="search().labQuery()"
+        (input)="search().labQuery.set($any($event.target).value.trim())"
+      />
+    </label>
+    <p>
+      Die beiden Wortsuchen laufen sofort. Für die anderen Treffer kannst du EmbeddingGemma mit der Schwelle
+      {{ decimal(cutoff()) }} aus der Wiki-Suche nutzen.
+    </p>
+    <ng-content />
+    @if (!search().available) {
+      <p>Das lokale Modell braucht einen Browser mit WebAssembly und HTTPS oder localhost.</p>
+    }
+  } @else if (data(); as bench) {
+    <div class="overview">
+      <figure>
+        <label
+          >Messwert
+          <select [value]="metric()" (change)="metric.set($any($event.target).value)">
+            @for (key of metrics; track key) {
+              <option [value]="key" [selected]="metric() === key">{{ labels[key] }}</option>
+            }
+          </select>
+        </label>
+        <figcaption>{{ help[metric()] }}</figcaption>
+        <div class="bars" aria-live="polite">
+          @for (bar of chart(); track bar.method) {
+            <div class="barline" [attr.data-method]="bar.method">
+              <span>{{ titles[bar.method] }}</span>
+              <div class="track" aria-hidden="true"><div [style.width.%]="bar.width"></div></div>
+              <strong>{{ bar.text }}</strong>
+            </div>
+          }
+        </div>
+      </figure>
+      <aside>
+        <label
+          >Modell
+          <select [value]="model()" (change)="chooseModel($any($event.target).value)">
+            @for (name of models; track name) {
+              <option [value]="name" [selected]="model() === name">{{ names[name] }}</option>
+            }
+          </select>
+        </label>
+        <label class="range"
+          >Schwelle <output>{{ decimal(threshold()) }}</output>
+          <input
+            type="range"
+            min="0.001"
+            max="1"
+            step="0.001"
+            [value]="threshold()"
+            aria-label="Schwelle"
+            (input)="threshold.set($any($event.target).valueAsNumber)"
+          />
+        </label>
+        <p>
+          Je höher die Schwelle, desto ähnlicher müssen sich Frage und Text sein. Phase 04 filtert strenger.
+        </p>
+        <div class="presets">
+          <button
+            (click)="threshold.set(ranking()!.standard)"
+            [attr.aria-pressed]="threshold() === ranking()!.standard"
+          >
+            Phase 03 · {{ decimal(ranking()!.standard) }}
+          </button>
+          <button
+            (click)="threshold.set(ranking()!.strict)"
+            [attr.aria-pressed]="threshold() === ranking()!.strict"
+          >
+            Phase 04 · {{ decimal(ranking()!.strict) }}
+          </button>
+        </div>
+      </aside>
+    </div>
+    <p class="note">
+      Die Modellwerte sind vorberechnet. Am Regler ändere ich nur, welche Treffer zählen. Die Schwellen habe
+      ich mit denselben 100 Fragen ausgewählt. Die 50 Fragen für den Abschlusstest bleiben außen vor.
+    </p>
+    <h2>Was landet auf Platz eins?</h2>
+    <div class="pickers">
+      <label
+        >Auswahl
+        <select [value]="group()" (change)="chooseGroup($any($event.target).value)">
+          <option value="all">Alle Fragen</option>
+          <option value="changed">Platz 1 wechselt beim Fallback</option>
+          <option value="requested">Modell angefragt</option>
+          @for (option of groups(); track option[0]) {
+            <option [value]="option[0]" [selected]="option[0] === group()">{{ option[1] }}</option>
+          }
+        </select>
+      </label>
+      @if (picked(); as c) {
+        <label
+          >Frage {{ position() + 1 }} von {{ filtered().length }}
+          <select [value]="c.id" (change)="selected.set($any($event.target).value)">
+            @for (row of filtered(); track row.id) {
+              <option [value]="row.id" [selected]="row.id === c.id">{{ row.query }}</option>
+            }
+          </select>
+        </label>
+        <div class="steps">
+          <button
+            class="subtle"
+            aria-label="Vorige Frage"
+            [disabled]="position() <= 0"
+            (click)="selected.set(filtered()[position() - 1].id)"
+          >
+            ←
+          </button>
+          <button
+            class="subtle"
+            aria-label="Nächste Frage"
+            [disabled]="position() >= filtered().length - 1"
+            (click)="selected.set(filtered()[position() + 1].id)"
+          >
+            →
+          </button>
+        </div>
+      }
+    </div>
+    <div class="examples">
+      Beispiele
+      <button (click)="example('dev-018')">Trainingsdaten</button>
+      <button (click)="example('dev-040')">Temperatur</button>
+      <button (click)="example('dev-098')">GitHub-Rechnung</button>
+      <button (click)="example('dev-041')">Auswendiglernen</button>
+    </div>
+    @if (!picked()) {
+      <p>Bei dieser Schwelle passt keine Frage zur Auswahl.</p>
+    }
+  } @else if (failed()) {
+    <p>
+      Die Messdaten konnten nicht geladen werden.
+      <button class="subtle" (click)="load()">Erneut versuchen</button>
+    </p>
+  } @else {
+    <p role="status">Lade die Messreihe …</p>
+  }
+  @if (trial(); as t) {
+    <section class="trace">
+      <h3>„{{ t.query }}“</h3>
+      @if (!custom()) {
+        <p class="expected">
+          @if (expected().length) {
+            Passende Antworten
+            @for (id of expected(); track id) {
+              <a [href]="'#' + id">{{ title(id) }}</a>
+            }
+          } @else {
+            Hier sollte die Liste leer bleiben.
+          }
+        </p>
+      }
+      <div class="reason" aria-live="polite">
+        <strong>So entscheidet der Fallback</strong>
+        <p>{{ explanation() }}</p>
+        @if (!custom() && t.trace.request) {
+          <div class="examples">
+            {{ names[model()] }} · Schwelle testen
+            <button
+              (click)="threshold.set(ranking()!.standard)"
+              [attr.aria-pressed]="threshold() === ranking()!.standard"
+            >
+              {{ decimal(ranking()!.standard) }}
+            </button>
+            <button
+              (click)="threshold.set(ranking()!.strict)"
+              [attr.aria-pressed]="threshold() === ranking()!.strict"
+            >
+              {{ decimal(ranking()!.strict) }}
+            </button>
+          </div>
+        }
+        @if (t.trace.terms.length) {
+          <div class="terms">Suchbegriffe nach der Aufbereitung · {{ t.trace.terms.join(' · ') }}</div>
+        }
+      </div>
+      <div class="lists">
+        @for (method of methods; track method) {
+          <section [attr.data-list]="method">
+            <h4>{{ titles[method] }}</h4>
+            @if (pending() && (method === 'model' || (method === 'hybrid' && t.trace.request))) {
+              <p>Keine Modellwerte verfügbar.</p>
+            } @else {
+              @if (!custom()) {
+                @if (expected().length) {
+                  @if (t.relevance[t.lists[method][0]] >= 2) {
+                    <span class="ok">Platz 1 passt</span>
+                  } @else {
+                    <span>{{ t.lists[method].length ? 'Platz 1 passt nicht' : 'Antwort fehlt' }}</span>
+                  }
+                } @else {
+                  @if (t.lists[method].length) {
+                    <span>Fehlalarm</span>
+                  } @else {
+                    <span class="ok">Richtig leer</span>
+                  }
+                }
+              }
+              <ol>
+                @for (id of t.lists[method].slice(0, expanded() ? 5 : 1); track id) {
+                  <li>
+                    <a [href]="'#' + id">{{ title(id) }}</a>
+                    @if (method === 'model') {
+                      <small> · {{ similarity(t.hits[$index].score) }}</small>
+                    }
+                    @if (method === 'words') {
+                      <small> · {{ decimal(t.trace.wordScores[$index]) }} Punkte</small>
+                    }
+                  </li>
+                } @empty {
+                  <li class="empty">Kein Treffer</li>
+                }
+              </ol>
+            }
+          </section>
+        }
+      </div>
+      <button class="subtle" [attr.aria-expanded]="expanded()" (click)="expanded.set(!expanded())">
+        {{ expanded() ? 'Nur Platz eins' : 'Bis zu fünf Treffer anzeigen' }}
+      </button>
+      @if (expanded()) {
+        <p class="note">
+          Die Wortsuche gibt mehr Punkte für Treffer im Titel, für nahe beieinanderliegende Wörter und für
+          vollständige Treffer. Die Zahl beim Modell ist die Kosinusähnlichkeit des besten Abschnitts. Die
+          beiden Skalen lassen sich nicht direkt vergleichen.
+        </p>
+      }
+    </section>
+  }
+}
+<details class="reading">
+  <summary>Wie ich die Treffer bewerte</summary>
+  <p>
+    Für jede Frage habe ich die passenden Artikel vorab markiert. Eine 3 bedeutet, dass der Artikel die Frage
+    direkt beantwortet. Eine 2 reicht ebenfalls als Antwort. Eine 1 ist nur Hintergrundwissen. Für einen
+    richtigen ersten Treffer verlange ich mindestens eine 2.
+  </p>
+  <p>
+    Die ursprüngliche Suche verlangt alle Wörter. Die neue Wortsuche kennt auch Wortstämme, Tippfehler und
+    Synonyme. Die semantische Suche vergleicht die Frage mit Textabschnitten und nimmt pro Artikel den besten
+    Wert. Der Fallback greift nur ein, wenn der erste Worttreffer unvollständig ist oder fehlt. Bei Kennungen
+    wie E17 bleibt die Wortsuche zuständig.
+  </p>
+  <p>
+    Am besten sieht man die Grenze bei EmbeddingGemma. Die Frage zur Temperatur erreicht 0,412, die nach der
+    GitHub-Rechnung 0,421. Senke ich die Schwelle von 0,422 auf 0,410, bekomme ich die Erklärung zum Sampling
+    zurück. Gleichzeitig schlägt die Suche für die Rechnung einen Artikel über wissenschaftliche Berichte vor.
+  </p>
+</details>
+<div class="sources">
+  <a href="https://github.com/werzingerma/wiki-search/blob/main/data/dev.tsv">Alle Bewertungen ↗</a>
+  <a href="https://github.com/werzingerma/wiki-search#phase-06">Versuchsaufbau ↗</a>
+  <a href="#suche">Zur Wiki-Suche →</a>
+</div>

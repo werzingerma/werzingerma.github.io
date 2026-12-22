@@ -3,7 +3,56 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { docs, weeks, dataset, chapters, report, guides } from '../src/generated.ts'
 import { knobs, calculate } from '../src/math.ts'
+import { createRequire } from 'node:module'
+import { buildIndex } from 'wiki-search/src/search.js'
+import { buildKeywordIndex } from 'wiki-search/src/keyword.js'
+import { prepare, evaluateLab } from '../src/benchmark.ts'
 const text = (f) => readFileSync(f, 'utf8')
+test('Suchlabor reproduziert beide Schwellen für alle Modelle und Entwicklungsfragen', (t) => {
+  if (text('src/search-config.ts').includes('"current":false')) return t.skip('Index veraltet')
+  const require = createRequire(import.meta.url)
+  const original = buildIndex(docs)
+  const words = buildKeywordIndex(docs)
+  const data = JSON.parse(text('dist/portfolio/browser/assets/engineering/search/benchmark.json'))
+  assert.equal(data.cases.length, 100)
+  assert.ok(data.cases.every((c) => /^dev-\d{3}$/.test(c.id)))
+  const prepared = data.cases.map((c) => ({ ...c, trace: prepare(original, words, c.query) }))
+  const baseline = require('wiki-search/results/baseline.json').full
+  const keywords = require('wiki-search/results/keyword.json').full.ranked
+  const semantic = require('wiki-search/results/semantic.json').models
+  const hybrid = require('wiki-search/results/hybrid.json').models
+  assert.deepEqual(Object.keys(data.rankings).sort(), ['e5', 'gemma', 'minilm'])
+  for (const [name, ranking] of Object.entries(data.rankings)) {
+    for (const mode of ['standard', 'strict']) {
+      const expected = hybrid[name][mode].full.fallback
+      const { rows, summaries } = evaluateLab(prepared, ranking, ranking[mode])
+      assert.deepEqual(
+        rows.filter((c) => c.trace.request).map((c) => c.id),
+        expected.requests,
+      )
+      for (const [i, c] of rows.entries()) {
+        assert.deepEqual(c.lists.original, baseline.rows[i].results)
+        assert.deepEqual(c.lists.words, keywords.results[c.id])
+        assert.deepEqual(c.lists.hybrid, expected.changed[c.id] ?? keywords.results[c.id])
+        if (mode === 'standard')
+          assert.deepEqual(
+            c.lists.model,
+            semantic[name].results[c.id].filter((h) => h.accepted).map((h) => h.id),
+          )
+      }
+      for (const { method, requests, ...summary } of summaries) {
+        const reference = {
+          original: baseline,
+          words: keywords,
+          hybrid: expected,
+          model: mode === 'standard' ? semantic[name].full.filtered : null,
+        }[method]
+        if (reference) assert.deepEqual(summary, reference.summary)
+        assert.equal(requests, { original: 0, words: 0, model: 100, hybrid: 39 }[method])
+      }
+    }
+  }
+})
 test('Testdaten haben eindeutige Quellen und passende Kunden', () => {
   const { documents, dev, holdout } = dataset
   assert.deepEqual([documents.length, dev.length, holdout.length], [8, 20, 5])
@@ -37,7 +86,8 @@ test('Lernplan und interne Verweise sind vollständig', () => {
   ]) {
     for (const [, id] of s.matchAll(/href="#([\w-]+)"/g))
       assert.ok(
-        ids.has(id) || ['best-practices', 'wissen', 'projekte', 'start', 'suche', 'labor'].includes(id),
+        ids.has(id) ||
+          ['best-practices', 'wissen', 'projekte', 'start', 'suche', 'labor', 'suchlabor'].includes(id),
         id,
       )
   }
