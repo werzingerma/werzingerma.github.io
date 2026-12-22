@@ -76,6 +76,7 @@
         } @empty {
           <p>Kein Treffer. Versuch es mit „Regression“.</p>
         }
+        <ng-container *ngTemplateOutlet="searchOptions" />
       </aside>
     </section>
   }
@@ -166,6 +167,7 @@
       }
       <button class="subtle" (click)="reset()">Zurücksetzen</button>
     </div>
+    <ng-container *ngTemplateOutlet="searchOptions" />
     @if (page() === "wissen") {
       @for (g of groups(); track g.title) {
         <details class="chapter" [open]="$first || !!query() || !!format() || !!chapter()">
@@ -200,6 +202,39 @@
       }
     }
   }
+  <ng-template #searchOptions>
+    @if (search.available) {
+      <div class="search-options">
+        <details>
+          <summary>Semantische Suche
+            <span>{{ search.state() === 'ready' ? 'Aktiv' : search.state() === 'loading' ? 'Lädt' : 'Optional' }}</span>
+          </summary>
+          <p>„Warum ist mein Modell nur auf den Trainingsdaten gut?“ Wenn der Wortsuche Begriffe fehlen,
+            findet EmbeddingGemma auch den Artikel zu Overfitting.</p>
+          <p>Beim ersten Start lädt der Browser rund 330 MB von Hugging Face und 14 MB von dieser Seite.
+            Die Fragen bleiben auf deinem Gerät. Das Modell braucht viel Arbeitsspeicher.</p>
+          @if (search.state() === 'ready' && !search.complete()) {
+            <p>Das Modell läuft, aber der Browser konnte es nicht vollständig speichern.</p>
+          }
+          <div class="search-actions">
+            @if (search.state() === 'ready' || search.state() === 'loading') {
+              <button class="subtle" (click)="search.stop()">{{ search.state() === 'loading' ? 'Abbrechen' : 'Ausschalten' }}</button>
+            } @else {
+              <button (click)="search.start()">{{ search.complete() ? 'Modell starten' : 'Laden und einschalten' }}</button>
+            }
+            @if (search.cacheEntries() && search.state() !== 'loading') {
+              <button class="subtle" (click)="search.remove()">Modelldaten löschen</button>
+            }
+            <a href="https://github.com/werzingerma/wiki-search#phase-04">Zum Suchversuch ↗</a>
+          </div>
+          @if (search.cacheError()) {
+            <p role="alert">Löschen fehlgeschlagen. Die Daten lassen sich auch über die Website-Einstellungen des Browsers entfernen.</p>
+          }
+        </details>
+        <div role="status">{{ search.message() }}</div>
+      </div>
+    }
+  </ng-template>
   @if (page() === "labor") {
     <h1>Labor</h1>
     <p class="intro">

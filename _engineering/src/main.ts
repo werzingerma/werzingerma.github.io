@@ -1,14 +1,13 @@
 import { Component, HostListener, signal, computed } from '@angular/core'
 import { bootstrapApplication } from '@angular/platform-browser'
-import MiniSearch from 'minisearch'
+import { NgTemplateOutlet } from '@angular/common'
+import { WikiSearch } from './wiki-search'
 import { docs, dataset, weeks, chapters, report, cli, guides, payloads } from './generated'
 import { Surface, Cover } from './illustrations'
 import { Playground } from './playground'
 
 const byId = new Map(docs.map((d) => [d.id, d]))
 const numbered = docs.filter((d) => d.num)
-const index = new MiniSearch({ fields: ['title', 'topic', 'summary', 'body', 'name'] })
-index.addAll(docs)
 const route = () =>
   location.hash === '#radar' ? 'best-practices' : location.hash.slice(1).split('/')[0] || 'start'
 const get = (id: string) => byId.get(id)!
@@ -37,7 +36,7 @@ const projectMap: Record<string, string[]> = {
   'rag-lab': ['mandanten', 'retrieval', 'tracing', 'n78'],
   'llm-bench': ['n60', 'n63', 'n86'],
 }
-@Component({ selector: 'app-root', templateUrl: './app.html', imports: [Surface, Cover, Playground] })
+@Component({ selector: 'app-root', templateUrl: './app.html', imports: [Surface, Cover, Playground, NgTemplateOutlet] })
 class Portfolio {
   guide = computed(() => guideFor.get(this.page()))
   reading = computed(() => this.guide() ?? this.doc())
@@ -92,13 +91,13 @@ class Portfolio {
         .replace('best practices', 'best-practices') ?? this.page(),
   )
   query = signal('')
+  wikiQuery = signal('')
+  search = new WikiSearch(this.page,this.wikiQuery,this.query)
   chapter = signal('')
   format = signal('')
   results = computed(() =>
     this.query().trim()
-      ? index
-          .search(this.query().trim(), { prefix: true, boost: { title: 3 }, combineWith: 'AND' })
-          .map((r) => get(r.id))
+      ? this.search.ids(this.query().trim(),'full').map(get)
       : docs,
   )
   groups = computed(() =>
@@ -214,14 +213,10 @@ class Portfolio {
       )
     }
   }
-  wikiQuery = signal('')
   suggestions = computed(() => {
     const q = this.wikiQuery().trim()
     return q
-      ? index
-          .search(q, { prefix: true, boost: { title: 4 }, combineWith: 'AND' })
-          .slice(0, 3)
-          .map((r) => get(r.id))
+      ? this.search.ids(q,'home').map(get)
       : ['n28', 'n41', 'n78'].map(get)
   })
   openFirst() {

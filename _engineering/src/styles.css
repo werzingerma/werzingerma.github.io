@@ -367,6 +367,49 @@ footer a:first-child {
   flex: 1;
   min-width: 16ch;
 }
+.filters:has(+ .search-options) {
+  margin-bottom: 8px;
+}
+.filters + .search-options {
+  margin-bottom: 24px;
+}
+.search-options {
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 700px;
+}
+.search-options details {
+  padding: 6px 0;
+  border: none;
+}
+.search-options summary {
+  font-size: 14px;
+  letter-spacing: 0;
+  color: var(--blue);
+  width: fit-content;
+}
+.search-options summary span {
+  font-size: 12px;
+  font-weight: 580;
+  margin-left: 6px;
+  color: var(--muted);
+}
+.search-options p {
+  margin: 10px 0;
+}
+.search-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.search-actions button {
+  padding: 7px 12px;
+}
+.wiki .search-options {
+  border-top: 1px solid #d7e2f6;
+  padding-top: 6px;
+}
 details {
   border-bottom: 1px solid var(--line);
   padding: 16px 0;

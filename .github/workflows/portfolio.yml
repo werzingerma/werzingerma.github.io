@@ -21,4 +21,5 @@ jobs:
       - run: python3 -m unittest discover -s experiments
       - run: npx playwright install --with-deps chromium
       - run: node scripts/browser.mjs
-      - run: node scripts/jekyll.mjs && git diff --exit-code -- ../assets/engineering/app.js ../assets/engineering/app.css ../_layouts/engineering.html
+      - run: npm run test:search
+      - run: node scripts/jekyll.mjs && git diff --exit-code -- ../assets/engineering/app.js ../assets/engineering/app.css ../assets/engineering/search ../_layouts/engineering.html

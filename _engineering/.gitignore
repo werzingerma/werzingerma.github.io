@@ -2,6 +2,8 @@ node_modules/
 .angular/
 dist/
 src/generated.ts
+src/search-config.ts
+public/assets/engineering/search/
 preview.html
 private/
 .env*

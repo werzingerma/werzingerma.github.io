@@ -1,9 +1,10 @@
-import {readFileSync as read, writeFileSync as write, mkdirSync, existsSync} from 'node:fs'
+import {readFileSync as read, writeFileSync as write, mkdirSync, existsSync, cpSync} from 'node:fs'
 import {resolve} from 'node:path'
 const root=resolve(process.argv[2]||'..')
 if(!existsSync(root+'/_config.yml'))throw Error('Pfad zum Portfolio mit _config.yml erforderlich')
 const out=root+'/assets/engineering'
 mkdirSync(out,{recursive:true})
+cpSync('dist/portfolio/browser/assets/engineering/search', out+'/search', {recursive:true})
 const html=read('preview.html','utf8')
 const layout=html.replace(/<style>([\s\S]*?)<\/style>/,(_,css)=>{
  write(out+'/app.css',css)
@@ -13,4 +14,4 @@ const layout=html.replace(/<style>([\s\S]*?)<\/style>/,(_,css)=>{
  return '<script type="module" src="/assets/engineering/app.js"></script>'
 })
 write(root+'/_layouts/engineering.html',layout)
-write(out+'/licenses.txt',['dist/portfolio/3rdpartylicenses.txt','node_modules/@fontsource-variable/manrope/LICENSE','node_modules/@fontsource-variable/jetbrains-mono/LICENSE'].map(f=>read(f,'utf8')).join('\n'))
+write(out+'/licenses.txt',['dist/portfolio/3rdpartylicenses.txt','node_modules/@fontsource-variable/manrope/LICENSE','node_modules/@fontsource-variable/jetbrains-mono/LICENSE','node_modules/@huggingface/tokenizers/LICENSE','scripts/onnx-license.txt'].map(f=>read(f,'utf8')).join('\n'))

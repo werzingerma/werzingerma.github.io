@@ -15,6 +15,14 @@ npm start
 
 Die lokale Angular-App läuft unter http://localhost:4200. Bei Änderungen am Markdown den Startbefehl neu ausführen. Für einen Test der vollständigen Website einschließlich der Weiterleitungen im Repository-Stamm mit installiertem Ruby und Bundler `bundle install` und `bundle exec jekyll serve --destination _engineering/dist/site` verwenden. Der alte Ordner `_site` ist noch versioniert, deshalb ein eigenes Ziel wählen.
 
+## Suche
+
+Bei „Lernarte“ hilft mir schon die Tippfehlerkorrektur. Schwieriger ist „Warum ist mein Modell nur auf den Trainingsdaten gut?“. Der erste Worttreffer enthält „Modell“ und „gut“. Für die eigentliche Frage fehlt mir aber der Begriff Overfitting.
+
+Auf der Startseite, in den Kapitelfiltern und in der [Suche](https://werzingerma.github.io/#suche) kann ich dafür die **Semantische Suche** einschalten. Das erste Laden kostet rund 330 MB für EmbeddingGemma von Hugging Face und weitere 14 MB für den Suchindex und die Laufzeit von GitHub Pages. Die Suchtexte verarbeitet ein Web Worker auf meinem Gerät. Der Browser speichert nach Möglichkeit die drei Modelldateien. Ausschalten beendet den Worker. Über „Modelldaten löschen“ kann ich auch den Speicher wieder freigeben.
+
+Wenn die Wortsuche schon alle Begriffe im ersten Treffer findet, darf ich mir die Modellrechnung sparen. Sonst warte ich nach dem letzten Tastendruck 350 ms und vergleiche die Frage mit den gespeicherten Abschnitten. Ab einer Kosinusähnlichkeit von 0,422 rückt ein Modelltreffer nach vorne. Bei „E17“ bleibe ich bei der Wortsuche. [Wie ich die Regeln ausgewählt habe](https://github.com/werzingerma/wiki-search#phase-04).
+
 ## Notizen und Labs
 
 Die Kapitel liegen unter `_engineering/content/wissen`. Die erste Zeile ist die Kapitelüberschrift. Jede Notiz beginnt mit einer Überschrift der Form `## 41 I Learning Rate, Warm-up und Schedules`. Die Nummer ist Teil der URL und bleibt beim Umsortieren gleich. D steht für Notiz, I für interaktives Beispiel, E für Versuchsidee und L für einen Laborversuch und P für Projekt. Projekt-IDs und Titel sind in `scripts/content.mjs` hinterlegt. Längere Artikel mit YAML-Kopf und die Best Practices mit ihren Originalquellen liegen direkt in `content/`.
