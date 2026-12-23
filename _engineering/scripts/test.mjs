@@ -11,6 +11,7 @@ import {
   study,
   holdout,
   reranking,
+  candidates,
 } from '../src/generated.ts'
 import { rerank, strategies } from 'wiki-search/src/rerank.js'
 import { knobs, calculate } from '../src/math.ts'
@@ -130,11 +131,28 @@ test('Alle 180 Ranglisten stimmen mit dem Re-Ranking-Versuch überein', () => {
     }
   }
 })
+test('Sieben Retrieval-Varianten und 210 Fragen entsprechen dem Benchmark', () => {
+  const data = JSON.parse(text('dist/portfolio/browser/assets/engineering/search/candidates.json'))
+  assert.deepEqual(data, createRequire(import.meta.url)('wiki-search/results/retrieval.json'))
+  assert.ok(!docs.some((d) => d.id === candidates.id))
+  assert.match(candidates.html, /F1-Score/)
+  assert.match(candidates.tail, /19\/24/)
+  const rows = Object.values(data.sets).flatMap((s) => s.rows)
+  assert.equal(new Set(rows.map((r) => r.id)).size, 210)
+  const ids = new Set(docs.map((d) => d.id))
+  for (const row of rows) {
+    assert.equal(Object.keys(row.runs).length, 7)
+    for (const run of Object.values(row.runs)) {
+      for (const id of [...row.expected, ...run.ids, ...run.words, ...run.semantic])
+        assert.ok(ids.has(id), id)
+    }
+  }
+})
 test('Lernplan und interne Verweise sind vollständig', () => {
   assert.equal(weeks.length, 8)
   assert.ok(weeks.every((w) => w.title && w.goal && w.html))
-  const ids = new Set([...docs, ...guides, study, reranking].map((d) => d.id))
-  assert.equal(ids.size, docs.length + guides.length + 2)
+  const ids = new Set([...docs, ...guides, study, reranking, candidates].map((d) => d.id))
+  assert.equal(ids.size, docs.length + guides.length + 3)
   assert.equal(chapters.length, 9)
   assert.deepEqual(
     docs.filter((d) => d.num).map((d) => d.num),
@@ -144,6 +162,7 @@ test('Lernplan und interne Verweise sind vollständig', () => {
     ...docs.map((d) => d.html + d.tail),
     study.html + study.tail,
     reranking.html + reranking.tail,
+    candidates.html + candidates.tail,
     text('src/search-lab.html'),
     ...weeks.map((w) => w.html),
     text('src/app.html'),

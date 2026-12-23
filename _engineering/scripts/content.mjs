@@ -104,6 +104,7 @@ function searchReport(file, id, name, marker) {
 }
 const study = searchReport('report.md', 'wiki-search', 'Wiki Search', '<!-- holdout -->')
 const reranking = searchReport('reranking.md', 'reranking', 'Re-Ranking', '<!-- reranking -->')
+const candidates = searchReport('retrieval.md', 'kandidaten', 'Retrieval', '<!-- candidates -->')
 const {
   full: { runs },
   details,
@@ -126,7 +127,7 @@ const holdout = details.map(({ id, query, relevance, win, loss }) => ({
 }))
 writeFileSync(
   'src/generated.ts',
-  Object.entries({ docs, weeks, dataset, chapters, report, cli, guides, payloads, study, holdout, reranking })
+  Object.entries({ docs, weeks, dataset, chapters, report, cli, guides, payloads, study, holdout, reranking, candidates })
     .map(([k, v]) => 'export const ' + k + ' = ' + JSON.stringify(v))
     .join('\n'),
 )

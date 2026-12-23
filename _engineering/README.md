@@ -40,3 +40,5 @@ Nach `npm run build` vergleicht `npm run test:search` die ersten Treffer für al
 Mit `npm run test:search -- --model` lade ich das echte Modell in ein frisches Chrome-Profil. Dabei prüfe ich die Ranglisten der 39 Fallback-Fragen, einen schnellen Wechsel zu einem Fehlercode, eine zu lange Anfrage und das erneute Starten aus dem Cache. Mit zusätzlichem `--live` läuft der Test gegen die veröffentlichte Website.
 
 Artikel liegen unter content, der Projektplan in content/plan.yaml. Die Auswahl der Projekte und Notizen steht in src/app.html und src/main.ts. Keine vertraulichen Dokumente, Kundendaten oder Schlüssel einchecken.
+
+Der [Retrieval-Versuch](https://werzingerma.github.io/#kandidaten) lädt beim Öffnen `candidates.json`. Die Datei entspricht `results/retrieval.json` im Suchprojekt. Ich kann die beiden Ausgangslisten und den Rang vor der Filterung prüfen. Die beiden zusätzlichen Vektorindizes bleiben im Suchprojekt. Wie bei den vorherigen Versuchen ist der Text aus `retrieval.md` vom Suchkorpus getrennt.

@@ -251,6 +251,7 @@
       Kleine Versuche direkt im Browser. Bei der Supportsuche kann ich außerdem die Ergebnisse aus meinem
       Python-Skript durchgehen.
     </p>
+    <a class="row" href="#kandidaten"><strong>{{candidates.title}}</strong><span>210 Fragen · Retrieval</span></a>
     <a class="row" href="#reranking"><strong>{{reranking.title}}</strong><span>180 Fragen · Re-Ranking</span></a>
     <a class="row" href="#wiki-search"><strong>{{study.title}}</strong><span>50 Fragen · Projektbericht</span></a>
     <a class="row" href="#suchlabor"><strong>Wie gut sucht mein Wiki?</strong><span>100 Fragen · Benchmark</span></a>
@@ -282,7 +283,7 @@
     }
   }
   @if (reading(); as current) {
-    <div class="reader" [class.search-study]="current.id === 'wiki-search' || current.id === 'reranking'">
+    <div class="reader" [class.search-study]="current.id === 'wiki-search' || current.id === 'reranking' || current.id === 'kandidaten'">
       <div class="mast" id="top">
         <div>
           <a class="back" [href]="'#' + section()"
@@ -295,7 +296,19 @@
             }}<span>{{ minutes() }} Min. Lesezeit</span>
           </div>
         </div>
-        @if (current.id === 'wiki-search' || current.id === 'reranking') {
+        @if (current.id === 'kandidaten') {
+          <svg class="essay-art" viewBox="0 0 310 198" aria-hidden="true">
+            @for (i of [0,1,2,3,4,5]; track i) {
+              <g [attr.transform]="'translate(8 '+(i*31+7)+')'" stroke="#174ed7" stroke-width="1.5">
+                <rect width="91" height="22" rx="4" fill="#f2f6ff"/>
+                <path [attr.d]="'M8 8H'+(75-i*5)+'M8 14H47'" />
+                <path [attr.d]="'M91 11 H'+[276,245,215,200,163,148][i]" stroke-dasharray="3 4"/>
+                <circle [attr.cx]="[276,245,215,200,163,148][i]" cy="11" r="6" [attr.fill]="i===3?'#ff8b45':'#97bcff'"/>
+              </g>
+            }
+            <path d="M216 0V198" stroke="#dc5c23" stroke-width="2" stroke-dasharray="5 4"/>
+          </svg>
+        } @else if (current.id === 'wiki-search' || current.id === 'reranking') {
           <svg class="essay-art" viewBox="0 0 310 198" aria-hidden="true">
             <defs>
               <pattern id="grid" width="8" height="8" patternUnits="userSpaceOnUse">
@@ -507,6 +520,9 @@
             <div class="prose" [innerHTML]="d.tail"></div>
           } @else if (d.id === 'reranking') {
             <mw-rerank />
+            <div class="prose" [innerHTML]="d.tail"></div>
+          } @else if (d.id === 'kandidaten') {
+            <mw-candidates />
             <div class="prose" [innerHTML]="d.tail"></div>
           }
           @if (d.id === "tools") {

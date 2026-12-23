@@ -105,6 +105,7 @@ try {
     'llm-bench',
     'wiki-search',
     'reranking',
+    'kandidaten',
     'suchlabor',
     'labor',
   ]) {
@@ -120,6 +121,31 @@ try {
       await fallback.getByText('Fehlalarm').waitFor()
       await report.locator('select').selectOption('0')
       await fallback.locator('a[href="#n27"]').waitFor()
+      assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    }
+    if (id === 'kandidaten') {
+      const demo = p.locator('mw-candidates')
+      const question = demo.locator('select').first()
+      const method = demo.locator('select').last()
+      await question.waitFor()
+      assert.equal(await question.inputValue(), 'probe-022')
+      assert.equal(await question.locator('option').count(), 210)
+      assert.equal(await method.locator('option').count(), 6)
+      await demo.locator('[data-run="expanded"] a[href="#n36"]').waitFor()
+      await demo.getByText('Bild', { exact: true }).click()
+      await demo.locator('[data-run="short"] a[href="#n48"]').waitFor()
+      assert.equal(await method.inputValue(), 'short')
+      await demo.getByText('Bewerter', { exact: true }).click()
+      await demo.locator('[data-run="separate"] a[href="#n83"]').waitFor()
+      await demo.getByText('Pronomen', { exact: true }).click()
+      await demo.locator('[data-run="combined"] em').waitFor()
+      await demo.getByText('Rechnung', { exact: true }).click()
+      await demo.locator('[data-run="relaxed"]').getByText('Fehlalarm').waitFor()
+      await question.selectOption('transfer-002')
+      await method.selectOption('expanded')
+      await demo.locator('[data-run="expanded"] a[href="#n30"]').waitFor()
+      await demo.locator('summary').click()
+      await demo.locator('details a[href="#n30"]').waitFor()
       assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     }
     if (id === 'reranking') {
