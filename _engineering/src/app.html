@@ -251,6 +251,7 @@
       Kleine Versuche direkt im Browser. Bei der Supportsuche kann ich außerdem die Ergebnisse aus meinem
       Python-Skript durchgehen.
     </p>
+    <a class="row" href="#reranking"><strong>{{reranking.title}}</strong><span>180 Fragen · Re-Ranking</span></a>
     <a class="row" href="#wiki-search"><strong>{{study.title}}</strong><span>50 Fragen · Projektbericht</span></a>
     <a class="row" href="#suchlabor"><strong>Wie gut sucht mein Wiki?</strong><span>100 Fragen · Benchmark</span></a>
     <a class="row" href="#rag-lab"
@@ -281,7 +282,7 @@
     }
   }
   @if (reading(); as current) {
-    <div class="reader" [class.search-study]="current.id === 'wiki-search'">
+    <div class="reader" [class.search-study]="current.id === 'wiki-search' || current.id === 'reranking'">
       <div class="mast" id="top">
         <div>
           <a class="back" [href]="'#' + section()"
@@ -294,7 +295,7 @@
             }}<span>{{ minutes() }} Min. Lesezeit</span>
           </div>
         </div>
-        @if (current.id === 'wiki-search') {
+        @if (current.id === 'wiki-search' || current.id === 'reranking') {
           <svg class="essay-art" viewBox="0 0 310 198" aria-hidden="true">
             <defs>
               <pattern id="grid" width="8" height="8" patternUnits="userSpaceOnUse">
@@ -503,6 +504,9 @@
           <div class="prose" [innerHTML]="d.html"></div>
           @if (d.id === 'wiki-search') {
             <mw-holdout />
+            <div class="prose" [innerHTML]="d.tail"></div>
+          } @else if (d.id === 'reranking') {
+            <mw-rerank />
             <div class="prose" [innerHTML]="d.tail"></div>
           }
           @if (d.id === "tools") {

@@ -5,8 +5,8 @@ if(!existsSync(root+'/_config.yml'))throw Error('Pfad zum Portfolio mit _config.
 const out=root+'/assets/engineering'
 mkdirSync(out,{recursive:true})
 cpSync('dist/portfolio/browser/assets/engineering/search', out+'/search', {recursive:true})
-const html=read('preview.html','utf8').replace(/<script type="application\/json" id="benchmark">[\s\S]*?<\/script>/,'')
-if(html.includes('id="benchmark"')) throw Error('Messdaten im Pages-Layout')
+const html=read('preview.html','utf8').replace(/<script type="application\/json" id="(?:benchmark|rerank)">[\s\S]*?<\/script>/g,'')
+if(/id="(?:benchmark|rerank)"/.test(html)) throw Error('Messdaten im Pages-Layout')
 const layout=html.replace(/<style>([\s\S]*?)<\/style>/,(_,css)=>{
  write(out+'/app.css',css)
  return '<link rel="stylesheet" href="/assets/engineering/app.css">'

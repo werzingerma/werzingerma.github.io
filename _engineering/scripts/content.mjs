@@ -81,25 +81,29 @@ const weeks = parse(text('content/plan.yaml'))
 const dataset = JSON.parse(text('rag-support.json'))
 const report = JSON.parse(text('experiments/report.json'))
 const cli = text('experiments/llm_bench.py')
-// Keep the report separate from the 113 documents it evaluates.
+// Keep both experiments outside the corpus they evaluate.
 const searchRoot = 'node_modules/wiki-search/'
-const [headline, summary, ...sections] = text(searchRoot + 'report.md').split('\n\n')
-const body = sections.join('\n\n').replaceAll('https://werzingerma.github.io/#', '#')
-const [before, after] = body.split('<!-- holdout -->')
-if (!headline.startsWith('# ') || !after) throw Error('Unvollständiger Suchbericht')
-const study = {
-  id: 'wiki-search',
-  section: 'Labor',
-  topic: 'Projektbericht · Wiki Search',
-  kind: 'D',
-  num: 0,
-  title: headline.slice(2),
-  name: 'Wiki Search',
-  summary,
-  body,
-  html: marked.parse(before),
-  tail: marked.parse(after),
+function searchReport(file, id, name, marker) {
+  const [headline, summary, ...sections] = text(searchRoot + file).split('\n\n')
+  const body = sections.join('\n\n').replaceAll('https://werzingerma.github.io/#', '#')
+  const [before, after] = body.split(marker)
+  if (!headline.startsWith('# ') || !after) throw Error('Unvollständiger Suchbericht')
+  return {
+    id,
+    section: 'Labor',
+    topic: 'Projektbericht · ' + name,
+    kind: 'D',
+    num: 0,
+    title: headline.slice(2),
+    name,
+    summary,
+    body,
+    html: marked.parse(before),
+    tail: marked.parse(after),
+  }
 }
+const study = searchReport('report.md', 'wiki-search', 'Wiki Search', '<!-- holdout -->')
+const reranking = searchReport('reranking.md', 'reranking', 'Re-Ranking', '<!-- reranking -->')
 const {
   full: { runs },
   details,
@@ -122,7 +126,7 @@ const holdout = details.map(({ id, query, relevance, win, loss }) => ({
 }))
 writeFileSync(
   'src/generated.ts',
-  Object.entries({ docs, weeks, dataset, chapters, report, cli, guides, payloads, study, holdout })
+  Object.entries({ docs, weeks, dataset, chapters, report, cli, guides, payloads, study, holdout, reranking })
     .map(([k, v]) => 'export const ' + k + ' = ' + JSON.stringify(v))
     .join('\n'),
 )

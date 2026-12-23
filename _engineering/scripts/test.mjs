@@ -1,7 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { docs, weeks, dataset, chapters, report, guides, study, holdout } from '../src/generated.ts'
+import {
+  docs,
+  weeks,
+  dataset,
+  chapters,
+  report,
+  guides,
+  study,
+  holdout,
+  reranking,
+} from '../src/generated.ts'
+import { rerank, strategies } from 'wiki-search/src/rerank.js'
 import { knobs, calculate } from '../src/math.ts'
 import { createRequire } from 'node:module'
 import { buildIndex } from 'wiki-search/src/search.js'
@@ -99,11 +110,31 @@ test('Projektbericht zeigt die eingefrorenen Ergebnisse ohne das Suchlabor zu ve
   assert.match(study.html, /32\/43/)
   assert.match(study.tail, /Idempotenz/)
 })
+test('Alle 180 Ranglisten stimmen mit dem Re-Ranking-Versuch überein', () => {
+  const rows = JSON.parse(text('dist/portfolio/browser/assets/engineering/search/rerank.json'))
+  const sets = createRequire(import.meta.url)('wiki-search/results/rerank.json')
+  assert.equal(new Set(rows.map((r) => r.id)).size, 180)
+  assert.deepEqual(
+    rows,
+    Object.values(sets).flatMap((s) => s.details),
+  )
+  assert.ok(!docs.some((d) => d.id === reranking.id))
+  assert.match(reranking.html, /Cross-Encoder/)
+  assert.match(reranking.tail, /20\/24/)
+  const articles = new Set(docs.map((d) => d.id))
+  for (const r of rows) {
+    for (const id of [...r.ids, ...Object.keys(r.relevance)]) assert.ok(articles.has(id), id)
+    const { runs } = sets[r.id.split('-')[0]]
+    for (const mode of strategies) {
+      assert.deepEqual(rerank(r.ids, r.scores, mode, r.requested).ids, runs[mode].results[r.id], r.id)
+    }
+  }
+})
 test('Lernplan und interne Verweise sind vollständig', () => {
   assert.equal(weeks.length, 8)
   assert.ok(weeks.every((w) => w.title && w.goal && w.html))
-  const ids = new Set([...docs, ...guides, study].map((d) => d.id))
-  assert.equal(ids.size, docs.length + guides.length + 1)
+  const ids = new Set([...docs, ...guides, study, reranking].map((d) => d.id))
+  assert.equal(ids.size, docs.length + guides.length + 2)
   assert.equal(chapters.length, 9)
   assert.deepEqual(
     docs.filter((d) => d.num).map((d) => d.num),
@@ -112,6 +143,7 @@ test('Lernplan und interne Verweise sind vollständig', () => {
   for (const s of [
     ...docs.map((d) => d.html + d.tail),
     study.html + study.tail,
+    reranking.html + reranking.tail,
     text('src/search-lab.html'),
     ...weeks.map((w) => w.html),
     text('src/app.html'),

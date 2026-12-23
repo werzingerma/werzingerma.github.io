@@ -104,6 +104,7 @@ try {
     'pii',
     'llm-bench',
     'wiki-search',
+    'reranking',
     'suchlabor',
     'labor',
   ]) {
@@ -119,6 +120,40 @@ try {
       await fallback.getByText('Fehlalarm').waitFor()
       await report.locator('select').selectOption('0')
       await fallback.locator('a[href="#n27"]').waitFor()
+      assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    }
+    if (id === 'reranking') {
+      const demo = p.locator('mw-rerank')
+      const select = demo.locator('select')
+      await select.waitFor()
+      assert.equal(await select.inputValue(), 'holdout-019')
+      assert.equal(await select.locator('option').count(), 180)
+      const target = demo.locator('.hit a[href="#n72"]')
+      const position = async (rank) => {
+        await demo.getByText('Erste passende Antwort auf Platz ' + rank + '.').waitFor()
+        assert.equal(
+          await demo
+            .locator('.hit')
+            .nth(rank - 1)
+            .locator('a')
+            .getAttribute('href'),
+          '#n72',
+        )
+      }
+      await position(1)
+      await target.waitFor()
+      await demo.getByText('Erste fünf', { exact: true }).click()
+      await position(2)
+      await demo.getByText('Bisher', { exact: true }).click()
+      await position(3)
+      await demo.getByText('Pronomen', { exact: true }).click()
+      await demo.getByText(/Kein passender Artikel/).waitFor()
+      assert.equal(await select.inputValue(), 'probe-011')
+      assert.equal(await demo.locator('.hit').count(), 0)
+      await select.selectOption('probe-026')
+      await demo.getByText(/Fehlalarm/).waitFor()
+      await select.selectOption('holdout-001')
+      await demo.getByText(/Der einzige Treffer passt/).waitFor()
       assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     }
     if (id === 'suchlabor' && !(await p.getByText(/Der letzte Vergleich gehört/).count())) {

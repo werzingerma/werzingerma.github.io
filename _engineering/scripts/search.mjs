@@ -41,6 +41,8 @@ for (const name of Object.keys(models)) {
   }
 }
 writeFileSync(out + 'benchmark.json', JSON.stringify({ categories, cases, rankings }))
+const comparisons = require('wiki-search/results/rerank.json')
+writeFileSync(out + 'rerank.json', JSON.stringify(Object.values(comparisons).flatMap((s) => s.details)))
 const vectors = readFileSync(require.resolve('wiki-search/data/vectors/gemma/documents.f32'))
 if (model.revision !== index.revision || hash(vectors) !== index.sha256['documents.f32'])
   throw new Error('Unpassender Suchindex')
