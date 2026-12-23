@@ -748,6 +748,12 @@ progress {
   padding: 9px 0;
   font-size: 16px;
 }
+.alias-notice {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
 .suggestion {
   padding: 10px 0;
   color: var(--ink);

@@ -1,6 +1,7 @@
 import { computed, effect, signal, Signal } from '@angular/core'
 import { buildKeywordIndex, keywordSearch } from 'wiki-search/src/keyword.js'
 import { hybridSearch } from 'wiki-search/src/hybrid.js'
+import { completeEmpty } from 'wiki-search/src/release.js'
 import { docs } from './generated'
 import { config } from './search-config'
 
@@ -99,15 +100,21 @@ export class WikiSearch {
     if (this.available) this.checkCache()
   }
 
-  ids(query: string, profile: Profile) {
+  private matches = computed(() => {
+    const { query, profile } = this.current()
+    if (!query || this.page() === 'suchlabor') return { ids: [] as string[], alternative: null }
     const words: string[] = keywordSearch(engine, query, profile)
-    const current = this.current()
-    if (profile !== current.profile || query !== current.query) return words
     const ranking = this.ranking()
-    if (!ranking?.semantic?.length) return words
+    if (!ranking?.semantic?.length) return completeEmpty(engine, query, profile, words)
     // Keep the measured top five, then allow browsing the remaining keyword matches.
-    return profile === 'home' ? ranking.ids : [...new Set<string>([...ranking.ids, ...words])]
-  }
+    return {
+      ids: profile === 'home' ? ranking.ids : [...new Set<string>([...ranking.ids, ...words])],
+      alternative: null,
+    }
+  })
+
+  ids = computed<string[]>(() => this.matches().ids)
+  alternative = computed(() => this.matches().alternative)
 
   start() {
     this.stop()

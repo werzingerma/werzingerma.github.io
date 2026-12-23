@@ -12,6 +12,7 @@ import {
   holdout,
   reranking,
   candidates,
+  conclusion,
 } from '../src/generated.ts'
 import { rerank, strategies } from 'wiki-search/src/rerank.js'
 import { knobs, calculate } from '../src/math.ts'
@@ -148,11 +149,31 @@ test('Sieben Retrieval-Varianten und 210 Fragen entsprechen dem Benchmark', () =
     }
   }
 })
+test('Abschlussbericht verwendet die freigegebenen Ranglisten für alle fünf Gruppen', () => {
+  const { sets, decisions } = createRequire(import.meta.url)('wiki-search/results/final.json')
+  assert.equal(decisions.narrow.passed, true)
+  const rows = JSON.parse(text('dist/portfolio/browser/assets/engineering/search/final.json'))
+  const source = Object.values(sets).flatMap((s) => s.rows)
+  assert.equal(new Set(rows.map((r) => r.id)).size, 298)
+  assert.ok(!docs.some((d) => d.id === conclusion.id))
+  assert.match(conclusion.html, /Wikidata/)
+  assert.match(conclusion.tail, /196\/246/)
+  for (const [i, r] of rows.entries()) {
+    const ref = source[i]
+    assert.equal(r.id, ref.id)
+    assert.equal(r.query, ref.query)
+    assert.deepEqual(
+      r.expected,
+      Object.keys(ref.relevance).filter((id) => ref.relevance[id] >= 2),
+    )
+    for (const mode of ['words', 'full']) assert.deepEqual(r[mode], ref.results[mode])
+  }
+})
 test('Lernplan und interne Verweise sind vollständig', () => {
   assert.equal(weeks.length, 8)
   assert.ok(weeks.every((w) => w.title && w.goal && w.html))
-  const ids = new Set([...docs, ...guides, study, reranking, candidates].map((d) => d.id))
-  assert.equal(ids.size, docs.length + guides.length + 3)
+  const ids = new Set([...docs, ...guides, study, reranking, candidates, conclusion].map((d) => d.id))
+  assert.equal(ids.size, docs.length + guides.length + 4)
   assert.equal(chapters.length, 9)
   assert.deepEqual(
     docs.filter((d) => d.num).map((d) => d.num),
@@ -163,6 +184,7 @@ test('Lernplan und interne Verweise sind vollständig', () => {
     study.html + study.tail,
     reranking.html + reranking.tail,
     candidates.html + candidates.tail,
+    conclusion.html + conclusion.tail,
     text('src/search-lab.html'),
     ...weeks.map((w) => w.html),
     text('src/app.html'),

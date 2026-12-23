@@ -20,7 +20,7 @@
     "onnxruntime-web": "1.23.2",
     "rxjs": "^7.8.2",
     "tslib": "^2.8.1",
-    "wiki-search": "https://codeload.github.com/werzingerma/wiki-search/tar.gz/a14679399d091b5d96b7a030923a729b9dffc5d4"
+    "wiki-search": "https://codeload.github.com/werzingerma/wiki-search/tar.gz/5bb3358e6599de08a3837704cd2963ac130009a1"
   },
   "devDependencies": {
     "@angular/build": "^21",

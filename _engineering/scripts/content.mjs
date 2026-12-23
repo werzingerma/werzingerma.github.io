@@ -81,7 +81,7 @@ const weeks = parse(text('content/plan.yaml'))
 const dataset = JSON.parse(text('rag-support.json'))
 const report = JSON.parse(text('experiments/report.json'))
 const cli = text('experiments/llm_bench.py')
-// Keep both experiments outside the corpus they evaluate.
+// Reports stay outside the corpus they evaluate.
 const searchRoot = 'node_modules/wiki-search/'
 function searchReport(file, id, name, marker) {
   const [headline, summary, ...sections] = text(searchRoot + file).split('\n\n')
@@ -105,6 +105,7 @@ function searchReport(file, id, name, marker) {
 const study = searchReport('report.md', 'wiki-search', 'Wiki Search', '<!-- holdout -->')
 const reranking = searchReport('reranking.md', 'reranking', 'Re-Ranking', '<!-- reranking -->')
 const candidates = searchReport('retrieval.md', 'kandidaten', 'Retrieval', '<!-- candidates -->')
+const conclusion = searchReport('final.md', 'suchprojekt', 'Wiki-Suche', '<!-- final -->')
 const {
   full: { runs },
   details,
@@ -127,7 +128,7 @@ const holdout = details.map(({ id, query, relevance, win, loss }) => ({
 }))
 writeFileSync(
   'src/generated.ts',
-  Object.entries({ docs, weeks, dataset, chapters, report, cli, guides, payloads, study, holdout, reranking, candidates })
+  Object.entries({ docs, weeks, dataset, chapters, report, cli, guides, payloads, study, holdout, reranking, candidates, conclusion })
     .map(([k, v]) => 'export const ' + k + ' = ' + JSON.stringify(v))
     .join('\n'),
 )

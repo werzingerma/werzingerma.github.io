@@ -39,6 +39,8 @@ try {
     '#pii',
   ])
   await p.locator('.report-link').click()
+  await p.locator('mw-final').waitFor()
+  await p.locator('.prose a[href="#wiki-search"]').first().click()
   await p.locator('mw-holdout').waitFor()
   assert.equal(await p.locator('.search-study .prose h2').count(), 9)
   await go('projekte')
@@ -106,6 +108,7 @@ try {
     'wiki-search',
     'reranking',
     'kandidaten',
+    'suchprojekt',
     'suchlabor',
     'labor',
   ]) {
@@ -121,6 +124,25 @@ try {
       await fallback.getByText('Fehlalarm').waitFor()
       await report.locator('select').selectOption('0')
       await fallback.locator('a[href="#n27"]').waitFor()
+      assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    }
+    if (id === 'suchprojekt') {
+      const demo = p.locator('mw-final')
+      await demo.locator('select').waitFor()
+      assert.equal(await demo.locator('option').count(), 298)
+      const current = demo.locator('[data-method="narrow"]')
+      const relaxed = demo.locator('[data-method="relaxed"]')
+      await relaxed.locator('a[href="#n81"]').waitFor()
+      await demo.getByText('Rechnung', { exact: true }).click()
+      await relaxed.getByText('Fehlalarm').waitFor()
+      await current.getByText('Zu Recht leer').waitFor()
+      await demo.getByRole('button', { name: 'PCA', exact: true }).click()
+      await current.locator('a[href="#n33"]').waitFor()
+      assert.equal(await current.locator('small').count(), 0)
+      await demo.getByText('Nur Wortsuche', { exact: true }).click()
+      await current.getByText(/Gefunden über „PCA“/).waitFor()
+      await demo.locator('select').selectOption('probe-022')
+      await current.locator('a[href="#n36"]').waitFor()
       assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     }
     if (id === 'kandidaten') {

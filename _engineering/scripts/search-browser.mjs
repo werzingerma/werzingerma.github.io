@@ -10,8 +10,8 @@ const real = process.argv.includes('--model')
 const live = process.argv.includes('--live')
 const url = live ? 'https://werzingerma.github.io/' : 'https://wiki.test/'
 const root = resolve('dist/portfolio/browser')
-const model = require('wiki-search/results/hybrid.json').models.gemma.strict
 const baseline = require('wiki-search/results/keyword.json')
+const release = Object.values(require('wiki-search/results/final.json').sets).flatMap((s) => s.rows)
 const cases = loadCases('dev')
 const browser = await chromium.launch({ channel: process.env.CI ? undefined : 'chrome' })
 try {
@@ -49,17 +49,22 @@ try {
       ['full', full, 'main a.row'],
     ]) {
       if (view === 'full') await page.goto(url + '#suche')
-      for (const c of cases) {
+      for (const c of release) {
         await input.fill(c.query)
         await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
         const ids = await page
           .locator(selector)
           .evaluateAll((els) => els.slice(0, 5).map((el) => el.hash.slice(1)))
-        assert.deepEqual(ids, baseline[view].ranked.results[c.id], view + ' ' + c.id)
+        const run = c.results[view === 'home' ? 'suggest' : 'words'].narrow
+        assert.deepEqual(ids, run.ids, view + ' ' + c.id)
+        const note = await page.locator('.alias-notice strong').allTextContents()
+        assert.deepEqual(note, run.alternative ? ['„' + run.alternative + '“'] : [], c.id)
       }
     }
     assert.equal(assets + downloads, 0)
-    console.log('200 Wortlisten wie im Benchmark. Keine Modelldateien geladen.')
+    console.log(
+      '596 Wortlisten samt alternativer Schreibweisen wie im Benchmark. Keine Modelldateien geladen.',
+    )
     await page.goto(url + '#labor')
     await page.locator('a[href="#suchlabor"]').click()
     const lab = page.locator('mw-search-lab')
@@ -117,6 +122,10 @@ try {
     assert.equal(downloads, 0)
     assert.equal(assets, live ? 3 : 5)
     console.log('Retrieval-Vergleich ohne neue Modell- oder Indexdateien OK.')
+    await page.goto(url + '#suchprojekt')
+    await page.locator('mw-final select').waitFor()
+    assert.equal(downloads, 0)
+    assert.equal(assets, live ? 4 : 6)
     await page.goto(url + '#suche')
     await full.fill(question)
     await page.locator('a.row[href="#n57"]').waitFor()
@@ -133,18 +142,21 @@ try {
       assert.equal(await first.getAttribute('href'), '#n34')
       const count = downloads
       assert.equal(count, 3)
-      console.log('Modell in Chrome geladen. Überprüfe die 39 Fallback-Fragen.')
-      for (const c of cases.filter((c) => model.full.fallback.requests.includes(c.id))) {
+      console.log('Modell in Chrome geladen. Prüfe alle 298 Eingaben mit aktiviertem Fallback.')
+      for (const c of release) {
+        const run = c.results.full.narrow
         await full.fill(c.query)
-        await page.waitForFunction(() =>
-          /Mit Treffern|Keine zusätzlichen/.test(
-            document.querySelector('.search-options [role=status]').innerText,
-          ),
-        )
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+        await status.getByText(run.requested ? /Mit Treffern|Keine zusätzlichen/ : /Nur Wortsuche/).waitFor()
         const ids = await page
           .locator('main a.row')
           .evaluateAll((els) => els.slice(0, 5).map((el) => el.hash.slice(1)))
-        assert.deepEqual(ids, model.full.fallback.changed[c.id] ?? baseline.full.ranked.results[c.id], c.id)
+        assert.deepEqual(ids, run.ids, c.id)
+        assert.deepEqual(
+          await page.locator('.alias-notice strong').allTextContents(),
+          run.alternative ? ['„' + run.alternative + '“'] : [],
+          c.id,
+        )
       }
       await full.fill(question)
       await page.waitForTimeout(380)

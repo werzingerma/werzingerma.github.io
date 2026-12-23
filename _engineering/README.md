@@ -35,9 +35,11 @@ Beim Build erstellt `scripts/search.mjs` die Datei `benchmark.json` aus den Entw
 
 ## Im Browser prüfen
 
-Nach `npm run build` vergleicht `npm run test:search` die ersten Treffer für alle 100 Entwicklungsfragen in beiden Ansichten. Der Test blockiert den Modellabruf und prüft, dass die Wortsuche weiterläuft. Er ist auch Teil von `npm run pages`.
+Nach `npm run build` vergleicht `npm run test:search` die ersten Treffer und die angezeigten Schreibweisen für alle 298 Eingaben in beiden Ansichten. Der Test blockiert den Modellabruf und prüft, dass die Wortsuche weiterläuft. Er ist auch Teil von `npm run pages`.
 
-Mit `npm run test:search -- --model` lade ich das echte Modell in ein frisches Chrome-Profil. Dabei prüfe ich die Ranglisten der 39 Fallback-Fragen, einen schnellen Wechsel zu einem Fehlercode, eine zu lange Anfrage und das erneute Starten aus dem Cache. Mit zusätzlichem `--live` läuft der Test gegen die veröffentlichte Website.
+Mit `npm run test:search -- --model` lade ich das echte Modell in ein frisches Chrome-Profil. Dabei prüfe ich alle 298 Eingaben in der Vollsuche mit aktiviertem Fallback, einen schnellen Wechsel zu einem Fehlercode, eine zu lange Anfrage und das erneute Starten aus dem Cache. Mit zusätzlichem `--live` läuft der Test gegen die veröffentlichte Website.
+
+Der [Abschlussbericht](https://werzingerma.github.io/#suchprojekt) lädt die gespeicherten Listen erst beim Öffnen. Die produktive Suche verwendet `completeEmpty` aus dem Suchprojekt. Nur bei leerer Liste versucht sie eine zweite Schreibweise der gesamten Eingabe und zeigt sie an. Im Suchlabor bleiben die früheren Varianten zum Vergleich erhalten.
 
 Artikel liegen unter content, der Projektplan in content/plan.yaml. Die Auswahl der Projekte und Notizen steht in src/app.html und src/main.ts. Keine vertraulichen Dokumente, Kundendaten oder Schlüssel einchecken.
 

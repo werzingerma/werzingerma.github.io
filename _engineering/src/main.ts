@@ -3,14 +3,15 @@ import { bootstrapApplication } from '@angular/platform-browser'
 import { NgTemplateOutlet } from '@angular/common'
 import { WikiSearch } from './wiki-search'
 import { SearchLab } from './search-lab'
-import { docs, dataset, weeks, chapters, report, cli, guides, payloads, study, reranking, candidates } from './generated'
+import { docs, dataset, weeks, chapters, report, cli, guides, payloads, study, reranking, candidates, conclusion } from './generated'
+import { FinalView } from './final-view'
 import { CandidateView } from './candidate-view'
 import { HoldoutView } from './holdout-view'
 import { RerankView } from './rerank-view'
 import { Surface, Cover } from './illustrations'
 import { Playground } from './playground'
 
-const byId = new Map([...docs, study, reranking, candidates].map((d) => [d.id, d]))
+const byId = new Map([...docs, study, reranking, candidates, conclusion].map((d) => [d.id, d]))
 const numbered = docs.filter((d) => d.num)
 const route = () =>
   location.hash === '#radar' ? 'best-practices' : location.hash.slice(1).split('/')[0] || 'start'
@@ -30,7 +31,8 @@ const guideFor = new Map(
 const projectMap: Record<string, string[]> = {
   'wiki-search': ['reranking','retrieval','vektoren','n22'],
   reranking: ['kandidaten','wiki-search','retrieval','n72'],
-  kandidaten: ['reranking','n68','n81'],
+  kandidaten: ['suchprojekt','reranking','n68','n81'],
+  suchprojekt: ['wiki-search','reranking','kandidaten','n80'],
   osws: ['n91', 'n90', 'n4'],
   migration: ['n76', 'n77', 'n90'],
   'agents-md': ['n14', 'n13'],
@@ -43,7 +45,7 @@ const projectMap: Record<string, string[]> = {
   'rag-lab': ['mandanten', 'retrieval', 'tracing', 'n78'],
   'llm-bench': ['n60', 'n63', 'n86'],
 }
-@Component({ selector: 'app-root', templateUrl: './app.html', imports: [Surface, Cover, Playground, NgTemplateOutlet, SearchLab, HoldoutView, RerankView, CandidateView] })
+@Component({ selector: 'app-root', templateUrl: './app.html', imports: [Surface, Cover, Playground, NgTemplateOutlet, SearchLab, HoldoutView, RerankView, CandidateView, FinalView] })
 class Portfolio {
   guide = computed(() => guideFor.get(this.page()))
   reading = computed(() => this.guide() ?? this.doc())
@@ -86,6 +88,7 @@ class Portfolio {
   study = study
   reranking = reranking
   candidates = candidates
+  conclusion = conclusion
   featured = ['n41', 'n34', 'n78', 'n60'].map(get)
   extra = docs.filter((d) => !d.num && d.section === 'Wissen')
   practices = ['tools', 'migration', 'agents-md', 'evals', 'kontext', 'schema'].map(get)
@@ -107,7 +110,7 @@ class Portfolio {
   format = signal('')
   results = computed(() =>
     this.query().trim()
-      ? this.search.ids(this.query().trim(),'full').map(get)
+      ? this.search.ids().map(get)
       : docs,
   )
   groups = computed(() =>
@@ -226,7 +229,7 @@ class Portfolio {
   suggestions = computed(() => {
     const q = this.wikiQuery().trim()
     return q
-      ? this.search.ids(q,'home').map(get)
+      ? this.search.ids().map(get)
       : ['n28', 'n41', 'n78'].map(get)
   })
   openFirst() {

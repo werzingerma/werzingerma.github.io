@@ -43,6 +43,18 @@ for (const name of Object.keys(models)) {
 writeFileSync(out + 'benchmark.json', JSON.stringify({ categories, cases, rankings }))
 const comparisons = require('wiki-search/results/rerank.json')
 const retrieval = require('wiki-search/results/retrieval.json')
+const { sets, decisions } = require('wiki-search/results/final.json')
+if (!decisions.narrow.passed) throw Error('Freigaberegeln der Suche verletzt')
+const finalRows = Object.values(sets).flatMap(({ rows }) =>
+  rows.map(({ id, query, relevance, results }) => ({
+    id,
+    query,
+    expected: Object.keys(relevance).filter((id) => relevance[id] >= 2),
+    full: results.full,
+    words: results.words,
+  })),
+)
+writeFileSync(out + 'final.json', JSON.stringify(finalRows))
 writeFileSync(out + 'candidates.json', JSON.stringify(retrieval))
 writeFileSync(out + 'rerank.json', JSON.stringify(Object.values(comparisons).flatMap((s) => s.details)))
 const vectors = readFileSync(require.resolve('wiki-search/data/vectors/gemma/documents.f32'))

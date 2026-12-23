@@ -68,6 +68,7 @@
             (input)="wikiQuery.set($any($event.target).value)"
             (keydown.enter)="openFirst()"
         /></label>
+        <ng-container *ngTemplateOutlet="aliasNotice" />
         @for (item of suggestions(); track item.id) {
           <a class="suggestion" [href]="'#' + item.id"
             ><span>{{ item.title }}</span
@@ -100,7 +101,7 @@
         }
       </div>
       @if (page() === "projekte") {
-        <a class="row report-link" href="#wiki-search"><strong>{{study.title}}</strong><span>Projektbericht →</span></a>
+        <a class="row report-link" href="#suchprojekt"><strong>{{conclusion.title}}</strong><span>Abschlussbericht →</span></a>
       }
     </section>
   }
@@ -171,6 +172,7 @@
       <button class="subtle" (click)="reset()">Zurücksetzen</button>
     </div>
     <ng-container *ngTemplateOutlet="searchOptions" />
+    <ng-container *ngTemplateOutlet="aliasNotice" />
     @if (page() === "wissen") {
       @for (g of groups(); track g.title) {
         <details class="chapter" [open]="$first || !!query() || !!format() || !!chapter()">
@@ -205,6 +207,11 @@
       }
     }
   }
+  <ng-template #aliasNotice>
+    @if (search.alternative(); as alias) {
+      <p class="alias-notice" role="status">Treffer für die Schreibweise <strong>„{{alias}}“</strong></p>
+    }
+  </ng-template>
   <ng-template #searchOptions>
     @if (search.available) {
       <div class="search-options">
@@ -251,6 +258,7 @@
       Kleine Versuche direkt im Browser. Bei der Supportsuche kann ich außerdem die Ergebnisse aus meinem
       Python-Skript durchgehen.
     </p>
+    <a class="row" href="#suchprojekt"><strong>{{conclusion.title}}</strong><span>298 Eingaben · Abschlussbericht</span></a>
     <a class="row" href="#kandidaten"><strong>{{candidates.title}}</strong><span>210 Fragen · Retrieval</span></a>
     <a class="row" href="#reranking"><strong>{{reranking.title}}</strong><span>180 Fragen · Re-Ranking</span></a>
     <a class="row" href="#wiki-search"><strong>{{study.title}}</strong><span>50 Fragen · Projektbericht</span></a>
@@ -283,7 +291,7 @@
     }
   }
   @if (reading(); as current) {
-    <div class="reader" [class.search-study]="current.id === 'wiki-search' || current.id === 'reranking' || current.id === 'kandidaten'">
+    <div class="reader" [class.search-study]="current.id === 'wiki-search' || current.id === 'reranking' || current.id === 'kandidaten' || current.id === 'suchprojekt'">
       <div class="mast" id="top">
         <div>
           <a class="back" [href]="'#' + section()"
@@ -296,7 +304,22 @@
             }}<span>{{ minutes() }} Min. Lesezeit</span>
           </div>
         </div>
-        @if (current.id === 'kandidaten') {
+        @if (current.id === 'suchprojekt') {
+          <svg class="essay-art" viewBox="0 0 310 198" aria-hidden="true">
+            <g stroke="#174ed7" stroke-width="1.7" fill="#f2f6ff">
+              <rect x="14" y="12" width="210" height="44" rx="9"/>
+              <circle cx="37" cy="32" r="8"/><path d="M43 38l7 7 M38 56v87q0 12 12 12h38" fill="none" stroke-dasharray="4 3"/>
+              <rect x="89" y="128" width="204" height="54" rx="8"/>
+              <path d="M129 147H273 M129 161H233 M38 91H85"/>
+              <circle cx="109" cy="154" r="8" fill="#fa8a45"/>
+              <path d="m105 154 3 3 6-7" fill="none"/>
+            </g>
+            <g font-family="JetBrains Mono Variable, monospace" font-size="17" fill="#174ed7">
+              <text x="66" y="40">F1-Score</text>
+              <text x="98" y="96" fill="#af460d">F1</text>
+            </g>
+          </svg>
+        } @else if (current.id === 'kandidaten') {
           <svg class="essay-art" viewBox="0 0 310 198" aria-hidden="true">
             @for (i of [0,1,2,3,4,5]; track i) {
               <g [attr.transform]="'translate(8 '+(i*31+7)+')'" stroke="#174ed7" stroke-width="1.5">
@@ -523,6 +546,9 @@
             <div class="prose" [innerHTML]="d.tail"></div>
           } @else if (d.id === 'kandidaten') {
             <mw-candidates />
+            <div class="prose" [innerHTML]="d.tail"></div>
+          } @else if (d.id === 'suchprojekt') {
+            <mw-final />
             <div class="prose" [innerHTML]="d.tail"></div>
           }
           @if (d.id === "tools") {
