@@ -4,10 +4,6 @@
 body {
   margin: 0;
 }
-main {
-  max-width: 970px;
-  margin: auto;
-}
 button,
 input,
 a {
@@ -44,7 +40,7 @@ a:hover {
     sans-serif;
   background: #0b111c;
   color: var(--ink);
-  border-radius: var(--radius, 14px);
+  min-height: 100dvh;
   overflow: hidden;
 }
 header,
@@ -277,8 +273,8 @@ p {
 }
 #list {
   padding: 12px 22px;
-  max-height: 465px;
-  overflow: auto;
+  width: min(100%, 1120px);
+  margin-inline: auto;
 }
 #list .line {
   padding: 9px 0;
@@ -378,18 +374,20 @@ p {
   }
 }
 .stage {
-  position: relative;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  transition: height 0.45s steps(9);
 }
 .cam {
   position: absolute;
   left: 0;
   top: 0;
   width: 100%;
-  transition: transform 0.45s steps(9);
+  height: 100%;
 }
 .cam canvas {
+  width: 100%;
+  height: 100%;
   image-rendering: pixelated;
   display: block;
 }
@@ -432,9 +430,6 @@ p {
   }
 }
 
-main {
-  max-width: 900px;
-}
 #atlas {
   --mint: #89f1d0;
   --accent: var(--mint);
@@ -485,11 +480,35 @@ header {
 .node .cur {
   top: 0;
 }
-.stage {
-  transition: height 0.25s ease;
+#home,
+#page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
-.cam {
-  transition: transform 0.28s ease;
+#map {
+  position: relative;
+  flex: 1;
+  min-height: 520px;
+}
+.forest {
+  flex: 1;
+}
+@media (max-height: 700px) {
+  #home header {
+    padding-block: 10px;
+  }
+  #home .bar {
+    padding-block: 10px;
+  }
+  #map {
+    min-height: 500px;
+  }
+}
+@media (max-width: 679px) {
+  #map {
+    min-height: 480px;
+  }
 }
 .legend {
   background: #101827;
@@ -1496,5 +1515,200 @@ a.node {
   }
   .top .lastlink {
     display: none;
+  }
+}
+
+/* Full-width scenery, with shorter lines for sustained reading. */
+@media (min-width: 901px) {
+  #atlas {
+    --edge: max(4.5vw, (100% - 1880px) / 2);
+    --ui: clamp(14px, 1.08vw, 19px);
+  }
+  header,
+  .bar,
+  .top,
+  .key,
+  .sceneText,
+  .forest {
+    padding-inline: var(--edge);
+  }
+  header,
+  .top,
+  .portfolioLink,
+  .key,
+  .search input,
+  #list .line {
+    font-size: var(--ui);
+  }
+  header,
+  .top {
+    padding-block: clamp(16px, 1vw, 24px);
+  }
+  .bar {
+    padding-block: clamp(18px, 1.3vw, 34px) 12px;
+  }
+  .bar h1 {
+    font-size: clamp(33px, 2.4vw, 56px);
+  }
+  .subtitle,
+  .eyeline,
+  .branchHead small {
+    font-size: clamp(12px, 0.85vw, 17px);
+  }
+  .search {
+    padding: 0.6em 0.9em;
+    font-size: var(--ui);
+  }
+  .search input {
+    width: clamp(175px, 14vw, 320px);
+  }
+  .skyBtn {
+    width: clamp(40px, 3vw, 54px);
+  }
+  .search svg,
+  .skyBtn svg {
+    width: clamp(18px, 1.3vw, 24px);
+    height: auto;
+  }
+  .nav,
+  .top {
+    gap: clamp(18px, 1.6vw, 36px);
+  }
+  #panorama {
+    height: clamp(175px, 14vw, 325px);
+  }
+  .sceneText h1 {
+    font-size: clamp(44px, 3.55vw, 78px);
+  }
+  .sceneText small {
+    font-size: clamp(14px, 1vw, 21px);
+  }
+  .reader #panorama {
+    height: clamp(150px, 11vw, 242px);
+  }
+  .reader .sceneText h2 {
+    font-size: clamp(38px, 3vw, 64px);
+  }
+  .reader .sceneText,
+  .reader .top {
+    padding-inline: max(5%, (100% - 1380px)/2);
+  }
+  .pair {
+    max-width: 1320px;
+    margin-inline: auto;
+  }
+  .branchHead h2 {
+    font-size: clamp(20px, 1.45vw, 32px);
+  }
+  .sprigs a,
+  .sprigs .planned {
+    font-size: clamp(16px, 1.06vw, 22px);
+    padding-block: 9px;
+  }
+  .sprigs li:after {
+    height: calc(8px + 0.73 * clamp(16px, 1.06vw, 22px));
+  }
+  .sprigs a:before {
+    top: calc(5px + 0.73em);
+  }
+  .sprigs a em {
+    font-size: 0.92em;
+  }
+  .text {
+    max-width: clamp(790px, 58vw, 950px);
+  }
+  .text p,
+  .text li {
+    font-size: clamp(17px, 1.06vw, 20px);
+  }
+  .text .lede {
+    font-size: clamp(19px, 1.15vw, 23px);
+  }
+  .text .crumb,
+  .text .line small,
+  .text figcaption,
+  .text .endlinks {
+    font-size: clamp(14px, 0.9vw, 17px);
+  }
+  .text .line {
+    font-size: clamp(16px, 1vw, 20px);
+  }
+  .library .shelf h2 {
+    font-size: clamp(22px, 1.3vw, 27px);
+  }
+  .library {
+    max-width: clamp(860px, 68vw, 1160px);
+  }
+}
+
+/* The three columns share a rail across the top. Each lower chapter
+   continues the branch of the chapter directly above it. */
+@media (min-width: 1440px) {
+  .wideForest {
+    --row-gap: clamp(38px, 3vw, 72px);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: start;
+    gap: var(--row-gap) 0;
+    padding-top: 72px;
+    padding-bottom: var(--row-gap);
+  }
+  .wideForest .pair {
+    display: contents;
+  }
+  .wideForest .pair:before,
+  .wideForest .pair:after,
+  .wideForest .trunk {
+    display: none;
+  }
+  .wideForest .branchGroup {
+    position: relative;
+    padding-right: clamp(20px, 2vw, 46px);
+  }
+  .wideForest .rootIcon:after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    height: 22px;
+    border-left: 2px solid var(--rail);
+  }
+  .wideForest .branchGroup:before {
+    content: "";
+    position: absolute;
+    left: 22px;
+    top: -30px;
+    height: 30px;
+    border-left: 2px solid var(--rail);
+  }
+  .wideForest #kapitel-1:before,
+  .wideForest #kapitel-2:before {
+    width: 100%;
+    border-top: 2px solid var(--rail);
+  }
+  .wideForest #kapitel-1:before {
+    border-top-left-radius: 9px;
+  }
+  .wideForest #kapitel-2:before {
+    width: calc(100% - 22px);
+  }
+  .wideForest #kapitel-3:before {
+    width: 24px;
+    left: 0;
+    border: solid var(--rail);
+    border-width: 2px 2px 0 0;
+    border-top-right-radius: 9px;
+  }
+  .wideForest :is(#kapitel-1, #kapitel-2, #kapitel-3):after,
+  .wideForest:has(#kapitel-7) #kapitel-5:after {
+    content: "";
+    position: absolute;
+    left: 22px;
+    top: 46px;
+    bottom: calc(30px - var(--row-gap));
+    border-left: 2px solid var(--wire);
+    z-index: -1;
+  }
+  .wideForest #kapitel-7 {
+    grid-column: 2;
   }
 }

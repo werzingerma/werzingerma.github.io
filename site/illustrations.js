@@ -173,6 +173,12 @@
       if (a < -36 || a > 18) p(X + a, ri(82, 84), 1, 1, r() > 0.45 ? "#ffb87b" : "#e88670");
     }
     for (let a = -126; a < -39; a += 4) pine(X + a, 93, ri(10, 31), "#171c3a", "#473865");
+    // Extend the distant shore when the viewport is wider than the original scene.
+    for (let x = X - 126; x >= 0; x -= 3) {
+      const y = Math.round(78 + 4 * Math.sin(x / 14));
+      p(x, y, 3, 35, "#171c3a");
+      pine(x, y + 4, ri(9, 23), "#171c3a", "#473865");
+    }
     for (let a = 34; a < 91; a += 3) pine(X + a, 94, ri(12, 39), "#191d38", "#473765");
     p(X + 22, 92, 66, 9, "#171b32");
     // Hütte am Ufer

@@ -146,7 +146,6 @@ $("q").oninput = () => {
 };
 window.onresize = () => {
   if ($("book").hidden) return;
-  if (home && !mode) map();
   if (!home) landscape();
 };
 function topNav(d, inside = false, lib = false) {
@@ -346,7 +345,12 @@ function agenda(d) {
         total +
         (total === 1 ? " Quelle" : " Quellen"),
     );
-  out += '<div class="forest"><div class="rootIcon">' + iconFor(area) + "</div>";
+  out +=
+    '<div class="forest' +
+    (len >= 5 ? " wideForest" : "") +
+    '"><div class="rootIcon">' +
+    iconFor(area) +
+    "</div>";
   for (let j = 0; j <= len; j += 2) {
     const single = j === len;
     out +=

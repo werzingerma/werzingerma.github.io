@@ -21,10 +21,8 @@ main {
   --line: #262d41;
   --gold: #ffda90;
   --mono: Consolas, monospace;
-  max-width: 1180px;
-  margin: auto;
+
   overflow: hidden;
-  border-radius: var(--radius, 8px);
 }
 a {
   color: inherit;
@@ -564,5 +562,66 @@ mark {
   }
   .atlas canvas {
     width: 124px;
+  }
+}
+
+@media (min-width: 1180px) {
+  main {
+    --edge: max(5.4%, (100% - 1630px) / 2);
+  }
+  nav,
+  footer,
+  .hero,
+  .items {
+    padding-inline: var(--edge);
+  }
+  nav,
+  footer,
+  .cta,
+  .links,
+  .title a {
+    font-size: clamp(14px, 1vw, 19px);
+  }
+  nav {
+    padding-block: clamp(18px, 1.2vw, 28px);
+  }
+  .hero {
+    min-height: clamp(480px, 33vw, 790px);
+  }
+  .bio p {
+    font-size: clamp(20px, 1.25vw, 27px);
+  }
+  .eyebrow {
+    font-size: clamp(12px, 0.82vw, 18px);
+  }
+  h1 {
+    font-size: clamp(76px, 5vw, 106px);
+  }
+  .project p,
+  .atlas p {
+    font-size: clamp(17px, 1.05vw, 21px);
+  }
+  .project h3 {
+    font-size: clamp(28px, 1.8vw, 40px);
+  }
+  .project figure {
+    max-width: 720px;
+    width: 100%;
+    justify-self: end;
+  }
+  .atlas {
+    margin-inline: var(--edge);
+  }
+  .atlas .words {
+    padding-block: clamp(36px, 3vw, 68px);
+  }
+  .atlas canvas {
+    width: min(32%, 320px);
+    max-height: 100%;
+    object-fit: contain;
+    object-position: bottom right;
+  }
+  figcaption {
+    font-size: clamp(13px, 0.86vw, 17px);
   }
 }

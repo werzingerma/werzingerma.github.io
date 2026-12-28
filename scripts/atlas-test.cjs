@@ -9,8 +9,12 @@ const target = process.argv[2] || pathToFileURL(path.resolve(__dirname, "../inde
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true });
   try {
-    for (const width of [1280, 375]) {
-      const page = await browser.newPage({ viewport: { width, height: 900 } });
+    for (const [width, height] of [
+      [2560, 1275],
+      [1280, 720],
+      [375, 812],
+    ]) {
+      const page = await browser.newPage({ viewport: { width, height } });
       page.setDefaultTimeout(4500);
       const errors = [];
       page.on("pageerror", (err) => {
@@ -46,6 +50,24 @@ const target = process.argv[2] || pathToFileURL(path.resolve(__dirname, "../inde
       await click(".top .portfolioLink");
       await click(".atlas");
       assert.equal(await page.locator(".node").count(), 8);
+      const tree = await page.locator(".cam canvas").boundingBox();
+      assert.equal(tree.width, width);
+      assert.equal(Math.round(tree.y + tree.height), height);
+      const labels = await page
+        .locator(".node .tag")
+        .evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().toJSON()));
+      for (const [i, item] of labels.entries()) {
+        assert(item.left >= 0 && item.right <= width && item.top >= tree.y && item.bottom <= height);
+        for (const other of labels.slice(i + 1)) {
+          assert(
+            item.right <= other.left ||
+              item.left >= other.right ||
+              item.bottom <= other.top ||
+              item.top >= other.bottom,
+            "Overlapping skill labels",
+          );
+        }
+      }
       await click("#sky");
       await click("#sky");
       await click("#index");
@@ -65,6 +87,15 @@ const target = process.argv[2] || pathToFileURL(path.resolve(__dirname, "../inde
         await node.click();
         assert.equal(await page.textContent(".sceneText h1"), name);
         await page.waitForSelector(".branchHead");
+        assert.equal((await page.locator("#panorama").boundingBox()).width, width);
+        if (i === 0) {
+          const columns = await page
+            .locator(".branchHead")
+            .evaluateAll(
+              (headings) => new Set(headings.map((h) => Math.round(h.getBoundingClientRect().left))).size,
+            );
+          assert.equal(columns, width >= 1440 ? 3 : width > 640 ? 2 : 1);
+        }
         const n = await page.locator(".branchGroup:not(:has(.branchHead small)) .sprigs a").count();
         topics += n;
         assert.equal(await page.locator(".branchHead small").count(), 1);

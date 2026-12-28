@@ -2,7 +2,7 @@ const $ = (id) => document.getElementById(id);
 let night = true;
 const D = data.map(({ id, name, hub }, index) => ({ id, name, hub, index }));
 const A = D.filter((d) => !d.hub);
-let drawArt, highlight, iconFor;
+let drawArt, map, iconFor;
 (() => {
   const $ = (s, r = document) => r.querySelector(s),
     $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -180,7 +180,7 @@ let drawArt, highlight, iconFor;
       w: 226,
       h: 186,
       g: 126,
-      px: 3,
+
       p: {
         arch: [113, 27],
         sec: [50, 40],
@@ -196,7 +196,7 @@ let drawArt, highlight, iconFor;
       w: 172,
       h: 280,
       g: 173,
-      px: 2,
+
       p: {
         arch: [52, 24],
         sec: [40, 79],
@@ -214,11 +214,11 @@ let drawArt, highlight, iconFor;
     n = Math.imul(n ^ (n >>> 13), 1274126177);
     return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
   };
-  function scene(cv, l, U) {
-    const s = U / l.w,
-      W = U,
-      Hh = l.h,
-      G = l.g,
+  // Keep the pixels square. Extra space extends the scenery around the tree.
+  function scene(cv, l, W, Hh) {
+    const spread = Math.min(W, 376) / l.w,
+      skyOffset = Math.round((Hh - l.h) * 0.6),
+      G = l.g + skyOffset,
       c = cv.getContext("2d");
     cv.width = W;
     cv.height = Hh;
@@ -250,7 +250,7 @@ let drawArt, highlight, iconFor;
         }
       }
       let X = Math.round(W * 0.9),
-        Y = 13;
+        Y = 13 + Math.round(skyOffset * 0.5);
       for (let j = -9; j <= 9; j++)
         for (let i = -9; i <= 9; i++) {
           let q = i * i + j * j;
@@ -322,7 +322,9 @@ let drawArt, highlight, iconFor;
       if (rnd(x, 9) > 0.72) P(x, G - 3, night ? "#68bd86" : "#7cc04d", 1, 2);
     }
     const p = {};
-    for (const k in l.p) p[k] = [Math.round(l.p[k][0] * s), l.p[k][1]];
+    for (const [k, [x, y]] of Object.entries(l.p)) {
+      p[k] = [Math.round(W / 2 + (x - l.w / 2) * spread), y + skyOffset];
+    }
     const cx = p.req[0];
     const limb = (x0, y0, x1, y1, x2, y2, r0, r1) => {
       const pt = [];
@@ -473,43 +475,46 @@ let drawArt, highlight, iconFor;
   }
   let geo;
   function drawC() {
-    const w = $("#C").clientWidth;
-    if (!w) return;
-    const l = w >= 640 ? L.wide : L.slim,
-      U = Math.ceil(w / l.px),
-      cam = $(".cam");
+    const stage = $(".stage");
+    const w = stage.clientWidth,
+      h = stage.clientHeight;
+    if (!w || !h) return;
+    const l = w >= 680 ? L.wide : L.slim;
+    const pixel = Math.min(w / l.w, h / l.h);
+    const cols = Math.round(w / pixel),
+      rows = Math.round(h / pixel);
+    const sx = w / cols,
+      sy = h / rows;
+    const tx = w < 342 ? 1.65 : Math.min(4, Math.max(2, Math.round(pixel * 0.58)));
+    const cam = $(".cam");
     cam.innerHTML = "<canvas></canvas>";
     const cv = $("canvas", cam);
     cv.setAttribute("aria-hidden", "true");
-    const p = scene(cv, l, U);
-    cv.style.width = U * l.px + "px";
-    cv.style.height = l.h * l.px + "px";
+    const p = scene(cv, l, cols, rows);
     D.forEach((d) => {
       const [x, y] = p[d.id],
-        b = document.createElement("a"),
-        hub = d.hub,
-        top = (y - (hub ? 11 : 23)) * l.px,
-        tagTop = (hub ? 12 : 12) * l.px;
+        b = document.createElement("a");
+      const up = d.hub ? 11 : 23;
       b.className = "node";
       b.dataset.c = d.id;
       b.setAttribute("aria-label", d.name);
-      const tx = w < 342 ? 1.65 : 2,
-        lw = Math.max(...LAB[d.id].map((q) => q.length * 6 * tx)) + 16;
-      const lx = Math.min(w - lw / 2 - 4, Math.max(lw / 2 + 4, x * l.px));
-      b.style.cssText = `left:${lx}px;top:${top}px;width:${Math.max(lw, (hub ? 22 : 54) * l.px)}px;padding-top:${(hub ? 11 : 23) * l.px + tagTop}px`;
+      const labelWidth = Math.max(...LAB[d.id].map((q) => q.length * 6 * tx)) + 18;
+      const lx = Math.min(w - labelWidth / 2 - 4, Math.max(labelWidth / 2 + 4, x * sx));
+      b.style.left = lx + "px";
+      b.style.top = (y - up) * sy + "px";
+      b.style.width = Math.max(labelWidth, (d.hub ? 22 : 54) * sx) + "px";
+      b.style.paddingTop = (up + (d.hub ? 11 : 12)) * sy + "px";
       b.innerHTML = `<svg class="cur pt" width="21" height="15" viewBox="0 0 7 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z" fill="#241a35"/><path d="M1 0h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z" fill="#ffd75e"/></svg><span class="tag"></span>`;
       b.href = route(d.index);
       cam.append(b);
     });
-    geo = { p, l };
+    geo = { w, h, tx };
     updC();
   }
 
   function updC() {
     if (!geo) return;
-    const { l, p } = geo,
-      w = $("#C").clientWidth,
-      px = w < 342 ? 1.65 : 2,
+    const px = geo.tx,
       d = D[area],
       color = d.hub ? GEM[d.id] : PAL[d.id][3];
     $("#atlas").style.setProperty("--accent", color);
@@ -520,10 +525,15 @@ let drawArt, highlight, iconFor;
       b.href = route(D.findIndex((x) => x.id === key));
       $(".tag", b).innerHTML = LAB[key].map((s) => pix(s, px, on ? "#101829" : "#eff3ff")).join("");
     });
-    $(".stage").style.height = l.h * l.px + "px";
   }
   drawArt = drawC;
-  highlight = updC;
+  map = () => {
+    const stage = $(".stage");
+    if (!stage.clientWidth) return;
+    if (!geo || geo.w !== stage.clientWidth || geo.h !== stage.clientHeight) drawC();
+    else updC();
+  };
+  new ResizeObserver(map).observe($(".stage"));
   iconFor = (i) =>
     '<span class="ticon"><svg width="22" height="22" viewBox="0 0 11 11" fill="var(--accent)" aria-hidden="true">' +
     IC[D[i].id]
@@ -535,13 +545,6 @@ let drawArt, highlight, iconFor;
       .join("") +
     "</svg></span>";
 })();
-function map() {
-  if (!$("C").querySelector("canvas") || $("C").clientWidth !== lastWidth) {
-    lastWidth = $("C").clientWidth;
-    drawArt();
-  } else highlight();
-}
-let lastWidth = 0;
 function skyIcon() {
   $("sky").innerHTML =
     '<svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" viewBox="0 0 24 24">' +
@@ -568,8 +571,9 @@ function landscape() {
   const c = $("panorama");
   if (!c || !c.clientWidth) return;
   const ctx = c.getContext("2d"),
-    W = (c.width = Math.round(c.clientWidth / 2.5)),
-    H = (c.height = Math.round(c.clientHeight / 2.5));
+    scale = Math.max(2.5, c.clientHeight / 68),
+    W = (c.width = Math.round(c.clientWidth / scale)),
+    H = (c.height = Math.round(c.clientHeight / scale));
   let seed = 341,
     rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   function p(x, y, w, h, color) {
