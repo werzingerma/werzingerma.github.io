@@ -59,12 +59,12 @@ const reports = new Map([
 
 const injectionTerms = [
   "di", "ioc", "inversion of control", "constructor injection", "konstruktorinjektion",
-  "service locator", "composition root", "captive dependency", "lebensdauer", "scope",
+  "service locator", "composition root", "captive dependency", "lebensdauer", "scope", "spring", "junit", "clock",
 ];
 
 const patternTerms = [
   "entwurfsmuster", "antipattern", "strategy", "decorator", "observer",
-  "factory method", "golden hammer", "blob", "beobachter",
+  "factory method", "golden hammer", "blob", "comparator", "inputstream", "beobachter",
 ];
 
 const principleTerms = [
@@ -97,11 +97,13 @@ function show() {
       if (g.name.toLowerCase().includes(term)) out += line(g.name, "Gruppe", route(i, j), d.name);
       g.topics.forEach((t, k) => {
         if (t.toLowerCase().includes(term) ||
+            (t === "Hybrid Search" && ("rrf".startsWith(term) || "reciprocal rank fusion".includes(term))) ||
             (t === "Coupling und Cohesion" && "kopplung und kohäsion".includes(term)) ||
             (t === "Design Patterns und Anti-Patterns" && patternTerms.some(name => name.startsWith(term))) ||
             (t === "Dependency Injection" && injectionTerms.some(name => name.startsWith(term))) ||
             (t === "SOLID, DRY, KISS, YAGNI" && principleTerms.some(name => name.startsWith(term))))
-          out += line(t, "Thema", route(i, j, k), d.name + " / " + g.name);
+          out += line(t, shortArticles.has(articles[route(i, j, k)]) ? "Kurzbeitrag" : "Thema",
+            route(i, j, k), d.name + " / " + g.name);
       });
     });
     sources(d, i).forEach((b) => {
@@ -395,7 +397,7 @@ function agenda(d) {
   }
   return (
     out +
-    '</div><footer class="key"><span><i class="full"></i>Beispielartikel</span><span><i></i>Geplant</span><a href="' +
+    '</div><footer class="key"><span><i class="full"></i>Veröffentlicht</span><span><i></i>Geplant</span><a href="' +
     route(area, "library") +
     '">Alle Quellen →</a></footer>'
   );
@@ -480,9 +482,12 @@ function article(d) {
     out +=
       '<p class="lede">Dieser Artikel ist geplant.</p><p>Die Lektüre für ' +
       d.name +
-      " ist bereits gesammelt. Der erste Beispielartikel zeigt, wie die Beiträge aufgebaut sein können.</p>" +
-      link(list[0].v, route(area, list[0].j, list[0].k), "Beispielartikel");
-  else out += renderArticle();
+      " findest du in der Bibliothek. Dieser Beitrag aus demselben Bereich ist schon verfügbar.</p>" +
+      link(list[0].v, route(area, list[0].j, list[0].k), "Zum Beitrag");
+  else {
+    if (shortArticles.has(renderArticle)) out += '<span class="short-label">Kurzbeitrag</span>';
+    out += renderArticle();
+  }
   return (
     out +
     '<nav class="endlinks"><a href="' +

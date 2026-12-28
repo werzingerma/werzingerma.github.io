@@ -1,48 +1,3 @@
-const intros = [
-  [
-    "Teile eine Anwendung so auf, dass jede Komponente eine klar umrissene Aufgabe übernimmt. Wenn sich das Speicherformat ändert, sollte die Oberfläche davon möglichst wenig mitbekommen.",
-    "Eine Notiz als Markdown speichern",
-    "Der Editor liefert den Inhalt. Ein Exportmodul formatiert ihn, ein Speicheradapter schreibt die Datei. Für einen zweiten Export als HTML ändert sich nur die Formatierung.",
-    ["Editor", "Export", "Datei"],
-  ],
-  [
-    "Vertraulichkeit schützt Daten vor ungewolltem Zugriff. Integrität schützt vor ungewollten Änderungen. Verfügbarkeit bedeutet, dass ein Dienst bei Bedarf erreichbar ist.",
-    "Eine private Notiz",
-    "Nur berechtigte Personen können die Notiz lesen und ändern. Nach einer Störung lässt sie sich aus einer geprüften Sicherung wiederherstellen.",
-  ],
-  [
-    "Linux organisiert laufende Programme als Prozesse. Ein Prozess hat unter anderem eine Kennung, offene Dateien und eigene Zugriffsrechte.",
-    "Ein Dienst reagiert nicht",
-    "Läuft der Prozess noch? Schreibt er Protokolle? Erreicht eine Anfrage den richtigen Port? Mit jeder Beobachtung lässt sich die Ursache weiter eingrenzen.",
-  ],
-  [
-    "Eine Datenstruktur bestimmt, wie du Daten ablegst. Der Algorithmus beschreibt die Schritte, mit denen du sie verarbeitest. Zusammen beeinflussen sie Laufzeit und Speicherverbrauch.",
-    "Einen Namen nachschlagen",
-    "Eine Liste lässt sich von vorne durchsuchen. Ein Index braucht zusätzlichen Speicher und kann wiederholte Suchanfragen deutlich beschleunigen.",
-  ],
-  [
-    "Beim maschinellen Lernen wird ein Modell anhand von Beispielen angepasst. An getrennten Testdaten prüfst du, wie gut es auf neue Fälle reagiert.",
-    "Notizen automatisch sortieren",
-    "Ein Modell ordnet Texte bekannten Kategorien zu. Mit bisher ungesehenen Notizen prüfst du, bei welchen Formulierungen es Fehler macht.",
-  ],
-  [
-    "Ein Unit-Test prüft eine kleine Einheit unter kontrollierten Bedingungen. Er sollte klar zeigen, welche Eingabe welches Ergebnis liefern soll.",
-    "Ein Titel für eine Notiz",
-    "Teste einen normalen Titel, eine leere Eingabe und einen Titel, der nur aus Leerzeichen besteht. Lege vorher fest, welche Fälle gültig sind.",
-  ],
-  [
-    "Die Anforderungsanalyse klärt, wer eine Funktion braucht, welches Problem sie löst und woran man erkennt, dass sie funktioniert.",
-    "Notizen unterwegs lesen",
-    "Ist eine langsame Verbindung das Problem oder fehlt das Netz ganz? Erst die Antwort zeigt, ob ein schnellerer Abruf genügt oder eine Offline-Kopie nötig ist.",
-  ],
-  [
-    "Wähle einen konkreten Vorgang und folge ihm vom Einstieg bis zum Ergebnis. Notiere, welche Funktionen Daten verändern und welche sie nur weitergeben.",
-    "Vom Suchfeld zur Trefferliste",
-    "Verfolge eine einzelne Eingabe. Wo wird der Text bereinigt, wo werden Treffer bewertet und wo entsteht die sichtbare Reihenfolge?",
-    ["Eingabe", "Suche", "Treffer"],
-  ],
-];
-
 // Keys match the permanent links in the table of contents.
 const articles = {
   "#/software-architecture/1/1": separation,
@@ -51,30 +6,15 @@ const articles = {
   "#/software-architecture/1/4": principles,
   "#/software-architecture/1/5": designPatterns,
   "#/software-architecture/1/6": dependencyInjection,
-  "#/security-engineering/1/1": () => introduction(1, 3),
-  "#/site-reliability/1/1": () => introduction(2, 2),
-  "#/performance/1/1": () => introduction(3, 5),
-  "#/ai-engineering/1/1": () => introduction(4, 3),
+  "#/security-engineering/1/1": protection,
+  "#/site-reliability/1/1": linuxBasics,
+  "#/performance/1/1": lookupCost,
+  "#/ai-engineering/1/1": machineLearning,
   "#/ai-engineering/3/5": hybrid,
-  "#/testing/1/1": () => introduction(5, 0),
-  "#/requirements/1/1": () => introduction(6, 0),
-  "#/debugging/1/1": () => introduction(7, 0),
+  "#/testing/1/1": unitTests,
+  "#/requirements/1/1": requirements,
+  "#/debugging/1/1": readingCode,
 };
-
-function introduction(index, source) {
-  const [lead, title, example] = intros[index];
-  const b = data[index].books[source];
-  return (
-    '<p class="lede">' +
-    lead +
-    "</p><h2>" +
-    title +
-    "</h2><p>" +
-    example +
-    "</p><h2>Zum Weiterlesen</h2>" +
-    link(b.name, b.url, b.tag)
-  );
-}
 
 function reference(index, id) {
   const item = data[index].books.find((entry) => entry.id === id);
@@ -235,17 +175,5 @@ before = train.reserved_seats()
     ${reference(0, "bloch-period")}
     ${reference(0, "metz-wrong")}
     ${reference(0, "spolsky-leaky")}
-  `;
-}
-
-function hybrid() {
-  return `
-    <p class="lede">Jemand sucht im Handbuch nach „E17 Waschmaschine pumpt nicht ab“. Der passende Abschnitt heißt „E17 – Ablauf blockiert“. Wie findet die Suche sowohl den Fehlercode als auch die Beschreibung des Problems?</p>
-    <h2>Zwei Ranglisten für dieselbe Frage</h2>
-    <p>Eine Volltextsuche kann den exakten Fehlercode „E17“ finden. Eine Vektorsuche kann „pumpt nicht ab“ mit „Ablauf blockiert“ in Verbindung bringen, auch wenn die Formulierungen kaum Wörter gemeinsam haben.</p>
-    <p>Eine hybride Suche führt beide Trefferlisten zusammen. Ein Verfahren dafür heißt <em>Reciprocal Rank Fusion</em>. Jeder Treffer erhält für seine Position in jeder Liste Punkte. Je weiter oben er steht, desto mehr Punkte bekommt er. Die Summe bestimmt die gemeinsame Reihenfolge.</p>
-    <p class="aside">Ein ähnlicher Fehler eines anderen Geräts kann weit oben landen. Prüfe deshalb bei Testanfragen mit einem Fehlercode, ob der erste Treffer auch zum richtigen Modell gehört.</p>
-    <h2>Zum Weiterlesen</h2>
-    ${reference(4, "hybrid-search")}
   `;
 }
