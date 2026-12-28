@@ -90,7 +90,25 @@ const target = process.argv[2] || pathToFileURL(path.resolve(__dirname, "../inde
       assert.equal(new Set(links).size, 8);
       const citations = await page.locator(".text p a").evaluateAll((els) => els.map((el) => el.href));
       assert.deepEqual(new Set(citations), new Set(links));
-      assert.equal(await page.locator(".text .codebox").count(), 3);
+      assert.equal(await page.locator(".text .codebox").count(), 2);
+      const rotations = await page.locator(".soc-words").evaluateAll((rows) =>
+        rows.map((row) => Array.from(row.children, (word) => word.textContent).join(" ")),
+      );
+      assert.deepEqual(rotations, [
+        "sauberen code schreiben",
+        "code schreiben sauberen",
+        "schreiben sauberen code",
+      ]);
+      const diagram = await page.locator(".soc-pair > div").evaluateAll((nodes) =>
+        nodes.map((node) => node.getBoundingClientRect().top),
+      );
+      assert.equal(diagram.length, 2);
+      assert.equal(diagram[0] === diagram[1], width > 640);
+      const samples = await page.locator(".soc-dots").evaluateAll((cohorts) =>
+        cohorts.map((row) => [row.querySelectorAll("i").length, row.children.length]),
+      );
+      assert.deepEqual(samples, [[9, 20], [3, 20]]);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await click(".text .kwic-source");
       await page.reload({waitUntil:"load",timeout:30000});
       assert.equal(await page.textContent(".kwic h1"), "Ein Index, drei Entwürfe");
