@@ -83,20 +83,6 @@ function separation() {
     return `<a href="${source.url}" target="_blank" rel="noopener">${label}</a>`;
   };
 
-  // Keep the word positions and their connecting paths in sync.
-  const title = ["sauberen", "code", "schreiben"];
-  const rotations = title.map((_, start) => {
-    const order = title.map((_, i) => (start + i) % title.length);
-    const words = order.map(i => `<span class="soc-word-${i}">${title[i]}</span>`).join("");
-    const paths = order.map((word, i) => {
-      const x = 50 + 100 * i;
-      const end = i === 0 ? 250 : x - 100;
-      return `<path class="soc-word-${word}" d="M${x} 0 C${x} 25 ${end} 15 ${end} 40"/>`;
-    });
-    return `<div class="soc-words" role="img" aria-label="${order.map(i => title[i]).join(" ")}">${words}</div>` +
-      (start === 2 ? "" : `<svg aria-hidden="true" viewBox="0 0 300 40" preserveAspectRatio="none">${paths.reverse().join("")}</svg>`);
-  }).join("");
-
   const cohort = (label, solved) => `
     <div class="soc-cohort">
       <div>${label} <strong>${solved} von 20</strong></div>
@@ -110,9 +96,8 @@ function separation() {
     <h2>Ein Titel unter drei Stichwörtern</h2>
     <p>David Parnas nutzt in seinem ${cite("parnas", "Paper von 1972")} einen KWIC-Index (<em>Key Word in Context</em>). Damit du einen Titel unter jedem seiner Wörter findest, wandert das erste Wort jeweils ans Ende.</p>
     <figure class="soc-rotation">
-      <div class="soc-flow">
-        ${rotations}
-      </div>
+      <img class="soc-flow" src="site/sketches/soc-rotations.svg" width="585" height="407"
+        alt="sauberen code schreiben → code schreiben sauberen → schreiben sauberen code">
       <figcaption>Jede Zeile beginnt mit einem anderen Wort. Erst danach wird alphabetisch sortiert. Der Eintrag unter „code“ rückt dann ganz nach oben.</figcaption>
     </figure>
 
@@ -131,19 +116,11 @@ function separation() {
     <h2>Wer muss das Speicherformat kennen?</h2>
     <p>Parnas vergleicht zwei Entwürfe für dasselbe Verzeichnis. Stell dir vor, du möchtest jedes Stichwort künftig als fertigen Text speichern. Entscheidend ist, wer bisher die Speicheradressen ausliest.</p>
     <figure class="soc-designs">
-      <div class="soc-pair">
-        <div>
-          <strong>Geteiltes Speicherformat</strong>
-          <div class="soc-origin">${stamp(3)} Zeile + Adresse</div>
-          <div class="soc-branches"><span>Sortierung</span><span>Ausgabe</span></div>
-          <small>Beide lesen die Adresse.</small>
-        </div>
-        <div>
-          <strong>Information Hiding</strong>
-          <div class="soc-origin">${stamp(6)} Zeichen abfragen</div>
-          <div class="soc-branches"><span>Sortierung</span><span>Ausgabe</span></div>
-          <small>Beide nutzen die Abfrage.</small>
-        </div>
+      <div class="sketch-pair">
+        <img src="site/sketches/soc-shared.svg" width="476" height="369"
+          alt="Geteiltes Speicherformat. Sortierung und Ausgabe lesen beide die Zeilennummer und die Startadresse.">
+        <img src="site/sketches/soc-hidden.svg" width="476" height="370"
+          alt="Information Hiding. Sortierung und Ausgabe fragen Zeichen ab. Zeilennummer und Startadresse bleiben im liefernden Modul.">
       </div>
       <figcaption>Im ersten Entwurf kennen drei Module das Speicherformat. Im zweiten kennt es nur das Modul, das die Zeichen liefert.</figcaption>
     </figure>

@@ -41,7 +41,15 @@ function kwicReport(d) {
         <dd>Das Modul <code>CircularShifter</code> liefert die Anzahl und den Text der Einträge. Nur dieses Modul kennt die Paare. Sortierung und Ausgabe fragen den Text über seine Nummer ab.</dd>
       </dl>
 
-      <figure><img src="site/kwic-boundary.svg" width="520" height="456" alt="B braucht Zeile und Startwort in beiden Modulen. In C benötigen Sortierung und Ausgabe nur die Textabfrage."><figcaption>Die Pfeile zeigen, wovon Sortierung und Ausgabe jeweils abhängen. Die Ablaufsteuerung ist hier ausgeblendet.</figcaption></figure>
+      <figure>
+        <div class="sketch-pair">
+          <img src="site/sketches/kwic-pair.svg" width="476" height="372"
+            alt="In B lesen Sortierung und Ausgabe das Paar aus Zeile und Startwort und setzen den Text selbst zusammen.">
+          <img src="site/sketches/kwic-query.svg" width="476" height="373"
+            alt="In C erhalten beide den Text über CircularShifter.get(i). Nur der CircularShifter kennt die Paare.">
+        </div>
+        <figcaption>Die Pfeile zeigen, wovon Sortierung und Ausgabe jeweils abhängen. Die Ablaufsteuerung ist hier ausgeblendet.</figcaption>
+      </figure>
       <h2>Sechs Änderungen vom selben Ausgangspunkt</h2>
       <p>Jede Änderung beginnt am <a href="${kwicRepo}/tree/baseline-v1" target="_blank" rel="noopener">gleichen Git-Stand</a>. Die Tabelle zählt geänderte Python-Dateien pro Entwurf. Die verlinkten Diffs zeigen jede einzelne Änderung.</p>
       <table class="kwic-matrix">

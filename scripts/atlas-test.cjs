@@ -1,4 +1,5 @@
-﻿const { createRequire } = require("node:module");
+﻿const { readFileSync } = require("node:fs");
+const { createRequire } = require("node:module");
 const { chromium } = createRequire(
   require("node:path").resolve(__dirname, "../_engineering/package.json"),
 )("playwright");
@@ -6,6 +7,18 @@ const { pathToFileURL } = require("node:url");
 const path = require("node:path");
 const assert = require("node:assert/strict");
 const target = process.argv[2] || pathToFileURL(path.resolve(__dirname, "../index.html")).href;
+async function checkSketchPair(page, width) {
+  const images = page.locator(".sketch-pair img");
+  await images.evaluateAll((imgs) => Promise.all(imgs.map((img) => img.decode())));
+  const boxes = await images.evaluateAll((imgs) => imgs.map((img) => {
+    const { top, width } = img.getBoundingClientRect();
+    return { top, width, alt: img.alt };
+  }));
+  assert.equal(boxes.length, 2);
+  assert(boxes.every((box) => box.width > 0 && box.alt));
+  assert.equal(boxes[0].top === boxes[1].top, width > 640);
+}
+
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true });
   try {
@@ -91,19 +104,20 @@ const target = process.argv[2] || pathToFileURL(path.resolve(__dirname, "../inde
       const citations = await page.locator(".text p a").evaluateAll((els) => els.map((el) => el.href));
       assert.deepEqual(new Set(citations), new Set(links));
       assert.equal(await page.locator(".text .codebox").count(), 2);
-      const rotations = await page.locator(".soc-words").evaluateAll((rows) =>
-        rows.map((row) => Array.from(row.children, (word) => word.textContent).join(" ")),
-      );
-      assert.deepEqual(rotations, [
+      const flow = page.locator("img.soc-flow");
+      await flow.evaluate((img) => img.decode());
+      const rotations = [
         "sauberen code schreiben",
         "code schreiben sauberen",
         "schreiben sauberen code",
-      ]);
-      const diagram = await page.locator(".soc-pair > div").evaluateAll((nodes) =>
-        nodes.map((node) => node.getBoundingClientRect().top),
-      );
-      assert.equal(diagram.length, 2);
-      assert.equal(diagram[0] === diagram[1], width > 640);
+      ];
+      assert.equal(await flow.getAttribute("alt"), rotations.join(" → "));
+      const sketch = "site/sketches/soc-rotations.svg";
+      assert.equal(await flow.getAttribute("src"), sketch);
+      const source = readFileSync(path.resolve(__dirname, "..", sketch), "utf8");
+      const words = Array.from(source.matchAll(/<text\b[^>]*>([^<]+)<\/text>/g), (match) => match[1]);
+      assert.deepEqual(words, rotations.flatMap((row) => row.split(" ")));
+      await checkSketchPair(page, width);
       const samples = await page.locator(".soc-dots").evaluateAll((cohorts) =>
         cohorts.map((row) => [row.querySelectorAll("i").length, row.children.length]),
       );
@@ -113,7 +127,8 @@ const target = process.argv[2] || pathToFileURL(path.resolve(__dirname, "../inde
       await page.reload({waitUntil:"load",timeout:30000});
       assert.equal(await page.textContent(".kwic h1"), "Ein Index, drei Entwürfe");
       assert.equal(await page.locator(".kwic-matrix tbody tr").count(), 6);
-      assert.equal(await page.locator(".kwic img").count(), 2);
+      await checkSketchPair(page, width);
+      assert.equal(await page.locator(".kwic img").count(), 3);
       assert(await page.locator(".kwic img").evaluateAll((imgs) => imgs.every((img) => img.naturalWidth > 0)));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await click(".kwic .crumb a");
