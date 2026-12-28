@@ -36,7 +36,6 @@ nav,
 .logo,
 .title,
 .cta,
-.atlas,
 footer {
   display: flex;
   align-items: center;
@@ -158,53 +157,6 @@ h2 {
   font-weight: 620;
 }
 
-.atlas p {
-  color: var(--dim);
-  font-size: 15px;
-  margin-top: 4px;
-  line-height: 1.55;
-  text-wrap: pretty;
-}
-
-.atlas {
-  margin: 0 5.4%;
-  border: 1px solid #354060;
-  border-radius: 10px;
-  background: radial-gradient(ellipse at 87% 90%, #233656, transparent 58%), #161d34;
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-.atlas .words {
-  width: 66%;
-  padding: 27px 0 28px 4.5%;
-}
-.atlas h2 {
-  color: #fff4dc;
-  margin: 6px 0 8px;
-}
-.atlas strong {
-  display: inline-block;
-  margin-top: 15px;
-  color: var(--mint);
-  font-size: 15px;
-  font-weight: 600;
-}
-.atlas:hover {
-  border-color: var(--mint);
-}
-.atlas:hover strong {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.atlas canvas {
-  position: absolute;
-  width: min(36%, 254px);
-  right: 2%;
-  bottom: 0;
-  z-index: -1;
-  image-rendering: pixelated;
-}
 footer {
   padding-top: 30px;
   padding-bottom: 30px;
@@ -222,10 +174,6 @@ footer span {
   }
   .items {
     padding-top: 50px;
-  }
-  .atlas .words {
-    width: 60%;
-    padding-block: 36px;
   }
 }
 @media (max-width: 675px) {
@@ -271,9 +219,6 @@ footer span {
   .items {
     padding-top: 24px;
   }
-  .atlas p {
-    font-size: 14px;
-  }
   .title {
     margin-bottom: 5px;
   }
@@ -282,20 +227,6 @@ footer span {
   }
   .title h2 {
     font-size: 22px;
-  }
-  .atlas .words {
-    width: 100%;
-    padding: 21px 18px 84px;
-  }
-  .atlas canvas {
-    width: 136px;
-    right: 4px;
-  }
-  .atlas strong {
-    margin-top: 16px;
-  }
-  .atlas p {
-    max-width: 34ch;
   }
   footer {
     gap: 14px;
@@ -495,9 +426,6 @@ mark {
     font-size: 14px;
     padding: 20px 0;
   }
-  .atlas .words {
-    width: 64%;
-  }
 }
 @media (max-width: 675px) {
   .project {
@@ -526,9 +454,6 @@ mark {
   .items {
     padding-bottom: 6px;
   }
-  .atlas .words {
-    padding-bottom: 92px;
-  }
   dl {
     font-size: 14px;
   }
@@ -556,12 +481,6 @@ mark {
   }
   .file {
     font-size: 12px;
-  }
-  .atlas .words {
-    padding-bottom: 106px;
-  }
-  .atlas canvas {
-    width: 124px;
   }
 }
 
@@ -597,8 +516,7 @@ mark {
   h1 {
     font-size: clamp(76px, 5vw, 106px);
   }
-  .project p,
-  .atlas p {
+  .project p {
     font-size: clamp(17px, 1.05vw, 21px);
   }
   .project h3 {
@@ -608,18 +526,6 @@ mark {
     max-width: 720px;
     width: 100%;
     justify-self: end;
-  }
-  .atlas {
-    margin-inline: var(--edge);
-  }
-  .atlas .words {
-    padding-block: clamp(36px, 3vw, 68px);
-  }
-  .atlas canvas {
-    width: min(32%, 320px);
-    max-height: 100%;
-    object-fit: contain;
-    object-position: bottom right;
   }
   figcaption {
     font-size: clamp(13px, 0.86vw, 17px);

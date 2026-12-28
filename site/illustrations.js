@@ -344,68 +344,6 @@
   p(16, 14, 2, 2, "#993b6b");
   p(13, 16, 2, 1, "#ff7789");
   p(16, 14, 2, 1, "#ff7789");
-  p = pen("mini", 96, 80);
-  let seed = 101;
-  function r(n) {
-    return (seed = (seed * 16807) % 2147483647) % n;
-  }
-  for (let i = 0; i < 60; i++) {
-    let x = r(96),
-      y = r(65);
-    p(x, y, 1, 1, ["#67779b", "#424f78", "#ffe2a5"][r(3)]);
-  }
-  function wood(x, y, xx, yy, w) {
-    let l = Math.max(Math.abs(x - xx), Math.abs(y - yy));
-    for (let i = 0; i <= l; i++) {
-      let a = x + ((xx - x) * i) / l,
-        b = y + ((yy - y) * i) / l;
-      p(a - w, b - w, 2 * w, 2 * w, "#502f38");
-      p(a - w + 1, b - w, 2 * w - 1, 2 * w - 1, "#9a5743");
-      p(a - w + 1, b - w, 1, 1, "#fab86f");
-    }
-  }
-  wood(48, 66, 48, 20, 5);
-  for (let [x, y, j] of [
-    [17, 47, 55],
-    [75, 46, 54],
-    [24, 29, 39],
-    [70, 28, 40],
-  ]) {
-    wood(48, j, x, j - 5, 3);
-    wood(x, j - 5, x, y - 1, 3);
-  }
-  for (let i = 0; i < 96; i++) {
-    let y = 65 + Math.round(Math.sin(i * 0.14) * 2);
-    p(i, y, 1, 16, "#372e45");
-    p(i, y, 1, 4, "#2f7b76");
-    p(i, y, 1, 1, "#91dda1");
-    if (r(4) === 1) p(i, y - 2, 1, 2, "#76bc80");
-    if (r(3) === 0) p(i, y + 6 + r(9), 2, 1, "#54405b");
-  }
-  wood(48, 61, 23, 71, 3);
-  wood(48, 61, 69, 71, 3);
-  wood(48, 61, 46, 79, 3);
-  function leaves(x, y, c) {
-    for (const [a, b, t] of [
-      [-6, 1, 8],
-      [6, 1, 8],
-      [0, -4, 9],
-      [0, 2, 9],
-    ]) {
-      disc(x + a, y + b, t, c[0]);
-      disc(x + a, y + b - 2, t - 1, c[1]);
-      disc(x + a - 2, y + b - 4, t - 4, c[2]);
-      for (let i = 0; i < 11; i++) p(x + a + r(10) - 6, y + b + r(9) - 7, 2, 1, c[r(3)]);
-    }
-    p(x - 1, y - 5, 2, 9, "#fff5b4");
-    p(x - 4, y - 2, 8, 3, "#fff5b4");
-    p(x - 2, y - 3, 4, 5, "#fff5b4");
-  }
-  leaves(23, 30, ["#a53345", "#e86152", "#ffaf73"]);
-  leaves(72, 30, ["#216457", "#4ea65f", "#a6e877"]);
-  leaves(48, 17, ["#2d5998", "#4d9fd5", "#94e2ff"]);
-  leaves(16, 49, ["#aa5331", "#ed9c33", "#ffde72"]);
-  leaves(78, 48, ["#694091", "#a168d0", "#dab1ff"]);
 })();
 
 (() => {

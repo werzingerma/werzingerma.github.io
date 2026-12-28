@@ -26,17 +26,16 @@ const target = process.argv[2] || pathToFileURL(path.resolve(__dirname, "../inde
       });
       const click = (sel) => page.locator(sel).first().click();
       await page.goto(target, { waitUntil: "load", timeout: 30000 });
-      const state = await page.evaluate(() => [
-        document.title,
-        document.querySelector(".bio p")?.textContent.trim(),
-        document.querySelector("#sourceCount")?.textContent,
-        document.querySelector(".readme img")?.naturalWidth,
-        document.querySelector(".cta") && getComputedStyle(document.querySelector(".cta")).display,
-      ]);
-      assert.match(state[1], /Ich entwickle Software/);
-      assert(Number(state[2]) > 0);
-      assert(state[3] > 0);
-      assert.equal(state[4], "flex");
+      assert.match(await page.textContent(".bio p"), /Ich entwickle Software/);
+      assert(await page.locator(".readme img").evaluate((img) => img.naturalWidth > 0));
+      assert.equal(await page.locator("#start .atlas, #mini, #home .subtitle").count(), 0);
+      assert.equal(await page.locator('#start nav a[href="#baum"], .cta a[href="#baum"]').count(), 2);
+      await click('#start nav a[href="#baum"]');
+      await click("#home .portfolioLink");
+      const expected = await page.evaluate(() => ({
+        topics: data.reduce((sum, d) => sum + d.groups.reduce((n, g) => n + g.topics.length, 0), 0),
+        references: data.reduce((sum, d, i) => sum + sources(d, i).length, 0),
+      }));
 
       await click(".primary");
       await click(".readme .links a+a");
@@ -48,7 +47,7 @@ const target = process.argv[2] || pathToFileURL(path.resolve(__dirname, "../inde
       await page.reload({ waitUntil: "load", timeout: 30000 });
       assert.equal(await page.textContent(".text h1"), "Hybrid Search");
       await click(".top .portfolioLink");
-      await click(".atlas");
+      await click(".secondary");
       assert.equal(await page.locator(".node").count(), 8);
       const tree = await page.locator(".cam canvas").boundingBox();
       assert.equal(tree.width, width);
@@ -87,6 +86,7 @@ const target = process.argv[2] || pathToFileURL(path.resolve(__dirname, "../inde
         await node.click();
         assert.equal(await page.textContent(".sceneText h1"), name);
         await page.waitForSelector(".branchHead");
+        assert.equal(await page.locator(".sceneText").innerText(), name);
         assert.equal((await page.locator("#panorama").boundingBox()).width, width);
         if (i === 0) {
           const columns = await page
@@ -100,19 +100,24 @@ const target = process.argv[2] || pathToFileURL(path.resolve(__dirname, "../inde
         topics += n;
         assert.equal(await page.locator(".branchHead small").count(), 1);
         await click(".key a");
+        assert.equal(await page.textContent(".sceneText .eyeline"), "Bibliothek");
         const count = await page.locator(".shelf .line").count();
         assert(count > 0);
         references += count;
         await click(".crumb a");
         if (await page.locator(".sprigs .planned").count()) {
           await click(".sprigs .planned");
+          assert.equal(await page.locator(".sceneText small, .sceneText .eyeline").count(), 0);
+          const scene = await page.locator(".scene").boundingBox();
+          const article = await page.locator("article.text").boundingBox();
+          assert(Math.abs(article.y - scene.y - scene.height) < 1);
           assert.match(await page.textContent(".text"), /Dieser Artikel ist geplant/);
         }
         await click('.top a[href="#baum"]');
         console.log("  ", name, n, count);
       }
-      assert.equal(topics, Number(await page.textContent("#topicCount")));
-      assert.equal(references, Number(state[2]));
+      assert.equal(topics, expected.topics);
+      assert.equal(references, expected.references);
       await click("#home .portfolioLink");
       assert(await page.isVisible("#start"));
       assert.deepEqual(errors, []);

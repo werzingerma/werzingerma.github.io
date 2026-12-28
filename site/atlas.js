@@ -167,19 +167,13 @@ function topNav(d, inside = false, lib = false) {
     "</nav>"
   );
 }
-function banner(eye, title, sub, tag = "h1") {
+function banner(title, { tag = "h1", label, subtitle } = {}) {
   return (
     '<div class="scene"><canvas id="panorama" aria-hidden="true"></canvas><div class="sceneText">' +
-    (eye ? '<div class="eyeline">' + eye + "</div>" : "") +
-    "<" +
-    tag +
-    ">" +
-    title +
-    "</" +
-    tag +
-    "><small>" +
-    sub +
-    "</small></div></div>"
+    (label ? '<div class="eyeline">' + label + "</div>" : "") +
+    `<${tag}>${title}</${tag}>` +
+    (subtitle ? "<small>" + subtitle + "</small>" : "") +
+    "</div></div>"
   );
 }
 const palettes = ["#a2e8d0", "#f6c887", "#99cdff", "#ccaef4", "#ffa993", "#a1e2eb", "#e4c990"];
@@ -331,20 +325,8 @@ function branch(d, j) {
   );
 }
 function agenda(d) {
-  const len = d.groups.length,
-    total = sources(d, area).length;
-  let out =
-    topNav(d) +
-    banner(
-      (area < 5 ? "Fachbereich" : "Grundlage") + " · " + pad(area + 1),
-      d.name,
-      len +
-        " Kapitel &nbsp; · &nbsp; " +
-        n(area) +
-        " Themen &nbsp; · &nbsp; " +
-        total +
-        (total === 1 ? " Quelle" : " Quellen"),
-    );
+  const len = d.groups.length;
+  let out = topNav(d) + banner(d.name);
   out +=
     '<div class="forest' +
     (len >= 5 ? " wideForest" : "") +
@@ -404,13 +386,10 @@ function sources(d, i) {
     });
   return entries;
 }
-$("areaCount").textContent = data.length;
-$("topicCount").textContent = data.reduce((sum, d, i) => sum + n(i), 0);
-$("sourceCount").textContent = data.reduce((sum, d, i) => sum + sources(d, i).length, 0);
 function libraryPage(d) {
   let out =
     topNav(d, true, true) +
-    banner("Bibliothek", "Lektüre & Medien", d.name, "h1") +
+    banner("Lektüre & Medien", { label: "Bibliothek", subtitle: d.name }) +
     '<section class="text library"><div class="crumb"><a href="' +
     route(area) +
     '">← Kapitelübersicht</a></div>';
@@ -458,7 +437,7 @@ function article(d) {
     next = list[idx + 1];
   let out =
     topNav(d, true) +
-    banner("", g.name, "Thema " + pad(topic + 1) + " von " + pad(g.topics.length), "h2") +
+    banner(g.name, { tag: "h2" }) +
     '<article class="text"><div class="crumb"><a href="' +
     route(area) +
     '">← Kapitelübersicht</a></div><h1>' +
