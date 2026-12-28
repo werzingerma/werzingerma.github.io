@@ -47,7 +47,16 @@ const reports = new Map([
     title: "Testbericht-Experiment", keywords: "testbericht experiment ci-testbericht formatierer freigabe",
     topic: "SOLID, DRY, KISS, YAGNI", render: testReportExperiment,
   }],
+  [hitRoute, {
+    title: "Trefferexperiment", keywords: "treffer experiment schadensberechnung rüstung reihenfolge",
+    topic: "Design Patterns und Anti-Patterns", render: hitReport,
+  }],
 ]);
+
+const patternTerms = [
+  "entwurfsmuster", "antipattern", "strategy", "decorator", "observer",
+  "factory method", "golden hammer", "blob", "beobachter",
+];
 
 const principleTerms = [
   "single responsibility", "open/closed", "open closed", "liskov substitution",
@@ -80,6 +89,7 @@ function show() {
       g.topics.forEach((t, k) => {
         if (t.toLowerCase().includes(term) ||
             (t === "Coupling und Cohesion" && "kopplung und kohäsion".includes(term)) ||
+            (t === "Design Patterns und Anti-Patterns" && patternTerms.some(name => name.startsWith(term))) ||
             (t === "SOLID, DRY, KISS, YAGNI" && principleTerms.some(name => name.startsWith(term))))
           out += line(t, "Thema", route(i, j, k), d.name + " / " + g.name);
       });

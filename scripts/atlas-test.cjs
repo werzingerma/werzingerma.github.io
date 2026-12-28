@@ -108,6 +108,12 @@ async function checkSketchPair(page, width) {
       assert.equal(await page.locator('#list .line[href="#/software-architecture/1/4"]').count(), 1);
       await page.fill("#q", "Testbericht");
       assert.equal(await page.locator('#list .line[href="#/software-architecture/1/4/testbericht"]').count(), 1);
+      for (const term of ["Entwurfsmuster", "Observer", "Golden Hammer"]) {
+        await page.fill("#q", term);
+        assert.equal(await page.locator('#list .line[href="#/software-architecture/1/5"]').count(), 1);
+      }
+      await page.fill("#q", "Rüstung");
+      assert.equal(await page.locator('#list .line[href="#/software-architecture/1/5/treffer"]').count(), 1);
       await page.fill("#q", "Separation of Concerns");
       await click("#list .line");
       assert.equal(await page.textContent(".text h1"), "Separation of Concerns");
@@ -214,6 +220,25 @@ async function checkSketchPair(page, width) {
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await click(".ci-report .crumb a");
       assert.equal(await page.textContent(".text h1"), "SOLID, DRY, KISS, YAGNI");
+      await click('.endlinks a[href="#/software-architecture/1/5"]');
+      assert.equal(await page.textContent(".text h1"), "Design Patterns und Anti-Patterns");
+      const patternBooks = await page.locator(".text a.line").evaluateAll(els => els.map(el => el.href));
+      const patternCitations = await page.locator(".text p a").evaluateAll(els => els.map(el => el.href));
+      assert.equal(new Set(patternBooks).size, 11);
+      assert.deepEqual(new Set(patternCitations), new Set(patternBooks));
+      assert.equal(await page.locator(".text img").count(), 3);
+      await page.locator(".text img").evaluateAll(imgs => Promise.all(imgs.map(img => img.decode())));
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await click(".text .soc-report");
+      await page.reload({waitUntil:"load",timeout:30000});
+      assert.equal(await page.textContent(".hit-report h1"), "Trefferexperiment");
+      assert.equal(await page.locator(".hit-matrix tbody tr").count(), 6);
+      assert.deepEqual(await page.locator(".hit-matrix tbody tr:nth-child(2) td").allTextContents(), ["11","9.940"]);
+      assert.equal(await page.locator(".hit-report img").count(), 3);
+      await page.locator(".hit-report img").evaluateAll(imgs => Promise.all(imgs.map(img => img.decode())));
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await click(".hit-report .crumb a");
+      assert.equal(await page.textContent(".text h1"), "Design Patterns und Anti-Patterns");
       await click('.top a[href="#baum"]');
 
       let topics = 0,
