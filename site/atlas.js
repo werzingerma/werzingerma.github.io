@@ -73,6 +73,11 @@ const principleTerms = [
   "keep it simple", "you aren't gonna need it", "srp", "ocp", "lsp", "isp", "dip",
 ];
 
+const refactoringTerms = [
+  "technical debt", "tech debt", "technische schulden", "code smell", "extract function",
+  "charakterisierungstest", "characterization test", "retry", "retries", "nullish coalescing",
+];
+
 function show() {
   $("list").hidden = !mode;
   $("map").hidden = !!mode;
@@ -101,6 +106,7 @@ function show() {
             (t === "Coupling und Cohesion" && "kopplung und kohäsion".includes(term)) ||
             (t === "Design Patterns und Anti-Patterns" && patternTerms.some(name => name.startsWith(term))) ||
             (t === "Dependency Injection" && injectionTerms.some(name => name.startsWith(term))) ||
+            (t === "Refactoring und technische Schulden" && refactoringTerms.some(name => name.startsWith(term))) ||
             (t === "SOLID, DRY, KISS, YAGNI" && principleTerms.some(name => name.startsWith(term))))
           out += line(t, shortArticles.has(articles[route(i, j, k)]) ? "Kurzbeitrag" : "Thema",
             route(i, j, k), d.name + " / " + g.name);

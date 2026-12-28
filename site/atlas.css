@@ -1203,6 +1203,20 @@ a.node {
   color: #ffe09f;
   text-decoration: none;
 }
+.codebox .commit-link {
+  white-space: nowrap;
+  align-self: center;
+  font-weight: 600;
+}
+.codebox .commit-link:hover { text-decoration: underline; }
+.ref-diff :is(ins, del) {
+  text-decoration: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.ref-diff ins { color: #a4efd5; background: #15362f; }
+.ref-diff del { color: #ffbaa9; background: #422729; }
+.text img.retry-rule { max-width: 470px; }
 .text .aside {
   border-left: 2px solid #82d5bf;
   margin: 22px 0;

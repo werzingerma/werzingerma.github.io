@@ -52,7 +52,8 @@ async function checkSketchPair(page, width) {
       await click(".primary");
       assert.equal(await page.locator('.project a[href^="#/"]').count(), 0);
       assert.equal(await page.locator('.project a[href^="https://github.com/werzingerma/"]').count(), 3);
-      const project = /readmeo|wiki[- ]search|pocket[- ]arcade|github\.com\/werzingerma\//i;
+      // The walkthrough links directly to the commits for its own example.
+      const project = /readmeo|wiki[- ]search|pocket[- ]arcade|github\.com\/werzingerma\/(?!werzingerma\.github\.io\/commit\/[a-f0-9]{40}")/i;
       for (const html of await page.evaluate(() => Object.values(articles).map((render) => render()))) {
         assert.doesNotMatch(html, project);
       }
@@ -132,6 +133,10 @@ async function checkSketchPair(page, width) {
       }
       await page.fill("#q", "Fotoimport");
       assert.equal(await page.locator('#list .line[href="#/software-architecture/1/6/fotoimport"]').count(), 1);
+      for (const term of ["technical debt", "Extract Function", "Retry"]) {
+        await page.fill("#q", term);
+        assert.equal(await page.locator('#list .line[href="#/software-architecture/1/7"]').count(), 1);
+      }
       await page.fill("#q", "Separation of Concerns");
       await click("#list .line");
       assert.equal(await page.textContent(".text h1"), "Separation of Concerns");
@@ -261,6 +266,24 @@ async function checkSketchPair(page, width) {
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await click(".photo-report .crumb a");
       assert.equal(await page.textContent(".text h1"), "Dependency Injection");
+      await click('.endlinks a[href="#/software-architecture/1/7"]');
+      await page.reload({waitUntil:"load",timeout:30000});
+      assert.equal(await page.textContent(".text h1"), "Refactoring und technische Schulden");
+      const debtSources = await page.locator(".text a.line").evaluateAll(els => els.map(el => el.href));
+      const debtCitations = await page.locator('.text p a[href^="https://"]').evaluateAll(els => els.map(el => el.href));
+      assert.equal(new Set(debtSources).size, 9);
+      assert.deepEqual(new Set(debtCitations), new Set(debtSources));
+      const commits = await page.locator(".commit-link").evaluateAll(els => els.map(el => el.href));
+      assert.equal(new Set(commits).size, 3);
+      for (const url of commits) {
+        assert.match(url, /^https:\/\/github\.com\/werzingerma\/werzingerma\.github\.io\/commit\/[a-f0-9]{40}$/);
+      }
+      assert.equal(await page.locator(".ref-diff").count(), 2);
+      assert.deepEqual(await page.locator(".guide-table tbody tr:nth-child(2) td").allTextContents(), ["4","4","1"]);
+      await page.locator("img.retry-rule").evaluate(img => img.decode());
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await click(".text .crumb a");
+      assert.equal(await page.locator(".branchGroup").first().locator(".sprigs .planned").count(), 0);
       await click('.top a[href="#baum"]');
 
       let topics = 0,

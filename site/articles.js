@@ -6,6 +6,7 @@ const articles = {
   "#/software-architecture/1/4": principles,
   "#/software-architecture/1/5": designPatterns,
   "#/software-architecture/1/6": dependencyInjection,
+  "#/software-architecture/1/7": refactoring,
   "#/security-engineering/1/1": protection,
   "#/site-reliability/1/1": linuxBasics,
   "#/performance/1/1": lookupCost,
