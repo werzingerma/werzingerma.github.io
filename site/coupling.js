@@ -3,8 +3,7 @@ const shippingRepo = "https://github.com/werzingerma/shipping-coupling-experimen
 
 function coupling() {
   return `
-    <p class="lede">Ein Kunde lässt sich einen Einkauf für 55 Euro nach Hause schicken. Im Onlineshop kostet der Versand 4,90 Euro. In der Filiale ist er kostenlos. Beide Programme lesen denselben Warenwert, keines meldet einen Fehler. Wo würdest du suchen?</p>
-
+    <p class="lede">Zwei Module können eng gekoppelt sein, obwohl keines das andere importiert. Das passiert zum Beispiel, wenn Shop und Filiale dieselbe Versandregel getrennt implementieren. Kohäsion beschreibt die andere Blickrichtung. Was hält den Code innerhalb eines Moduls zusammen?</p>
     <h2>Eine Regel an zwei Stellen</h2>
     <p>Bis gestern war der Standardversand ab 50 Euro kostenlos. Heute liegt die Grenze bei 60 Euro. Ich habe sie im Shop angepasst und die Filiale vergessen. In beiden Modulen stand ursprünglich dieselbe Zeile. Die Beträge sind in Cent angegeben.</p>
     <div class="codebox">
@@ -36,6 +35,16 @@ function coupling() {
     <p>Das ist ${cite("parnas", "Parnas’ Idee des Information Hiding")} im Kleinen. Ich entscheide, welches Modul eine veränderliche Regel kennt. Würde der Tarif lediglich <code>FREE_FROM</code> exportieren, müssten beide Aufrufer weiterhin selbst entscheiden, ob die Grenze auch für Express gilt und was genau bei 60 Euro passiert.</p>
     <p>Auch die Art der Übergabe spielt eine Rolle. <code>method="express"</code> beschreibt die gewünschte Leistung. Ein zusätzlicher Schalter wie <code>skip_threshold_check=True</code> würde dem Aufrufer schon einen Teil der Berechnung aufbürden. Diese Unterscheidung zwischen fachlichen Daten und Anweisungen für den internen Ablauf findet sich bereits in ${cite("structured-design", "Structured Design von Stevens, Myers und Constantine")}.</p>
 
+    <h2>Was ein grüner Test übersieht</h2>
+    <p>Bei der Umstellung von 50 auf 60 Euro sind bei 55 Euro jetzt 4,90 Euro fällig. Was passiert, wenn beide Kanäle den alten Tarif verwenden? Im folgenden Ausschnitt liefert <code>quote</code> pro Kanal das Paar aus Preis und Bezeichnung.</p>
+    <div class="codebox"><div>Python · Zwei verschiedene Anforderungen</div>
+      <pre><code>shop, _ = quote(<u>"shop"</u>, <u>"standard"</u>, 5500)
+desk, _ = quote(<u>"counter"</u>, <u>"standard"</u>, 5500)
+
+<b>assert</b> shop == desk   <i># besteht auch bei zweimal 0</i>
+<b>assert</b> shop == 490    <i># erkennt den alten Tarif</i></code></pre>
+    </div>
+    <p>Der erste Test prüft, ob die Kanäle übereinstimmen. Der zweite prüft die Anforderung. Die Erwartung muss aus dem vereinbarten Tarif kommen. Rufe ich dafür wieder <code>fee()</code> auf, kann derselbe Fehler auf beiden Seiten des Vergleichs stehen.</p>
     <h2>Was gehört in dasselbe Modul?</h2>
     <p><strong>Cohesion (Kohäsion)</strong> beschreibt den inneren Zusammenhang eines Moduls. Welche gemeinsame Aufgabe erfüllen seine Bestandteile? Im Aufsatz von 1974 heißt dieser Zusammenhalt <em>binding</em>. Zwei Routinen können dieselben Daten lesen oder direkt nacheinander laufen. Ob sie damit schon eine gemeinsame Aufgabe erfüllen, ist eine andere Frage.</p>
     <p>Eine Funktion, die die Freigrenze prüft und daraus die Versandgebühr berechnet, hat eine klare Aufgabe. Wenn sie auch das Kürzel für den Kassenbon auswählt, sinkt der Zusammenhalt. Um das Kürzel zu ändern, müsste ich mich plötzlich mit der Preisberechnung beschäftigen.</p>
@@ -52,12 +61,9 @@ function coupling() {
     <p>Im Versandversuch wurde die Filialdatei fünfmal geändert, jedes Mal zusammen mit dem Shop. Umgekehrt war die Filiale nur bei fünf von sechs Shopänderungen dabei. Die sechste Änderung betraf allein die Texte im Shop. Schon die Richtung der Frage macht also einen Unterschied.</p>
     <p>Ein gemeinsamer Commit ist ein Hinweis. ${cite("tornhill-change", "Adam Tornhill")} zeigt am Beispiel von Code und zugehörigem Test, warum gemeinsames Ändern sogar erwünscht sein kann. Bei einer automatischen Formatierung würde ich aus demselben Muster kaum etwas über die Architektur ableiten.</p>
 
-    <h2>Wie viel sagt eine Kennzahl aus?</h2>
-    <p>In einer ${cite("counsell-cohesion", "Studie von Counsell und Kollegen")} beurteilten 24 Personen den Zusammenhalt von zehn Klassen. Die Zahl der Methoden allein erklärte ihre Einschätzungen kaum. Auch ${cite("dallal-cohesion", "Jehad Al Dallal")} fand beim Vergleich von acht Kopplungsmaßen und fünf Kohäsionsmaßen überwiegend schwache Zusammenhänge. Beide Untersuchungen betreffen Klassen. Für unsere Python-Module liefern sie vor allem einen Grund, die beiden Fragen getrennt zu stellen.</p>
-    <p class="aside"><strong>Meine Prüffrage im Code-Review</strong><br>Welche beiden Stellen müssen aus demselben Grund geändert werden? Und was würde ich unnötig mitändern, wenn ich sie zusammenlege?</p>
-
+    <p>Auch die Studien von ${cite("counsell-cohesion", "Counsell und Kollegen")} und ${cite("dallal-cohesion", "Al Dallal")} zeigen Grenzen einzelner Kennzahlen. Ob die Regeln zusammengehören, entscheide ich anhand konkreter Änderungen.</p>
     <h2>Versandexperiment</h2>
-    <p>Ich habe drei Aufteilungen gebaut, sechs Änderungen einzeln umgesetzt und anschließend jeweils eine Datei ausgelassen. Dabei konnte sogar ein Test, der die Preise beider Kanäle vergleicht, einen falschen Tarif übersehen.</p>
+    <p>Ich habe drei Aufteilungen gebaut, sechs Änderungen einzeln umgesetzt und anschließend jeweils eine Datei ausgelassen. Der Vergleich zeigt, welche Dateien bei einem neuen Tarif und welche bei geänderten Shoptexten betroffen sind.</p>
     <a class="kwic-source soc-report" href="${shippingRoute}">${stamp(2)} Zum Versuchsbericht →</a>
 
     <h2>Grundlagen und Praxis</h2>

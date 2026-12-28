@@ -3,72 +3,72 @@ const testReportRepo = "https://github.com/werzingerma/test-report-design-experi
 
 function principles() {
   return `
-    <p class="lede">Neun Tests bestehen, einer wird übersprungen. Der Testbericht ist grün. Die Software bleibt trotzdem gesperrt. Ist das ein Fehler?</p>
-    <p>In meiner Beispiel-Pipeline für Continuous Integration (CI) verlangt das Team vor der Veröffentlichung mindestens zehn ausgeführte Tests. Übersprungene Tests zählen dabei nicht mit. Die neun ausgeführten Tests waren erfolgreich. Für eine Freigabe fehlt einer.</p>
-    <figure>
-      <img class="article-sketch" src="site/sketches/solid-split.svg" width="576" height="367"
-        alt="Neun bestandene und ein übersprungener Test ergeben PASS. Die Freigabe bleibt unter zehn ausgeführten Tests gesperrt.">
-      <figcaption>Der Status beschreibt den Testlauf. Die Freigabe entscheidet, was danach passieren darf. Die Grenze von zehn Tests ist für dieses Beispiel erfunden.</figcaption>
-    </figure>
-
-    <h2>DRY – Was muss ich nur einmal wissen?</h2>
-    <p>In der ersten Version durfte jeder erfolgreiche Lauf veröffentlicht werden. Da lag es nahe, den grünen Status direkt als Freigabe zu verwenden. Mit der neuen Regel wäre das falsch. Umgekehrt würde ein roter Bericht für neun bestandene Tests einen Fehler behaupten, den es nie gab.</p>
-    <p>David Thomas und Andrew Hunt beziehen <strong>Don’t Repeat Yourself</strong> in ${cite("pragmatic-dry", "The Pragmatic Programmer")} auf das Wissen hinter dem Code. Wenn sich die Bedeutung von „bestanden“ ändert, sollte ich das an einer Stelle korrigieren können. Die Freigaberegel hat einen eigenen Grund, sich zu ändern.</p>
-    <div class="codebox">
-      <div>Python · Der Status steht bereits fest</div>
-      <pre><code><b>def</b> <i>can_release</i>(result):
-    executed = result.passed + result.failed
-    <b>return</b> result.status == <u>"PASS"</u> <b>and</b> executed &gt;= 10</code></pre>
-    </div>
-    <p>Die Funktion verwendet die vorhandene Bewertung und ergänzt die Mindestzahl. Wenn das Team morgen zwölf Tests verlangt, bleibt die Bedeutung von <code>PASS</code> gleich.</p>
-    <p>Ein Warnsignal wäre eine gemeinsame Funktion wie <code>is_green(run, for_release=True)</code>. Jetzt müsste jeder Aufrufer wissen, welche Bedeutung von „grün“ er meint. ${cite("metz-wrong", "Sandi Metz")} beschreibt, wie solche Schalter entstehen, wenn man ähnlich aussehenden Code zu früh zusammenfasst.</p>
-
-    <h2>SOLID am Beispiel eines Testberichts</h2>
-    <p>Jetzt soll das System seinen Bericht auch als JSON liefern. Was muss ich dafür an der Auswertung ändern? Die ${cite("solid-martin", "fünf SOLID-Prinzipien")} helfen mir, diese Frage aus verschiedenen Blickwinkeln zu prüfen.</p>
-
+    <p class="lede">SOLID hilft beim Entwurf von Schnittstellen und beim Verteilen von Verantwortung. DRY, KISS und YAGNI helfen bei der Entscheidung, welche Abstraktion sich überhaupt lohnt. Die folgenden Beispiele lassen sich einzeln im Code-Review verwenden.</p>
+    <h2>SOLID als fünf Fragen an den Code</h2>
+    <p>${cite("solid-martin", "Robert C. Martin")} beschreibt fünf Prinzipien für objektorientierten Entwurf. Einige lassen sich auch mit Funktionen umsetzen.</p>
     <h3 class="principle"><span>S</span> Single Responsibility</h3>
-    <p>Wer fordert die Änderung an? Das Team für die Auslieferung legt die Mindestzahl fest. Die Entwickler des Dashboards brauchen ein neues Ausgabeformat. ${cite("single-martin", "Robert C. Martin")} schlägt vor, solche unterschiedlichen Verantwortlichkeiten zu trennen. Im Beispiel kann ich die Freigabe ändern, ohne den JSON-Code anzufassen.</p>
-
-    <h3 class="principle"><span>O</span> Open/Closed</h3>
-    <p>Für neue Ausgabeformate kann ich die Berechnung stabil halten. Dazu übergebe ich ihr eine Funktion, die das fertige Ergebnis darstellt. Ob später Markdown hinzukommt, spielt für <code>build()</code> keine Rolle.</p>
-    <div class="codebox">
-      <div>Python · Ein austauschbares Ausgabeformat</div>
-      <pre><code><b>def</b> <i>build</i>(events, render):
-    result = summarize(events)
-    <b>return</b> render(result), can_release(result)</code></pre>
+    <p>Wer fordert eine Änderung an? Beim CI-Bericht bestimmt das Build-Team, was als bestandener Testlauf gilt. Das Release-Team legt fest, ob dieser Lauf für eine Veröffentlichung genügt. Die ${cite("single-martin", "Verantwortlichkeiten")} werden sichtbar, wenn wir die Entscheidung über die Freigabe aus der Auswertung herausziehen.</p>
+    <div class="codebox"><div>Python · Die Freigabe verwendet den Teststatus</div>
+      <pre><code><b>def</b> can_release(result):
+    executed = result.passed + result.failed
+    <b>return</b> result.status == <u>"PASS"</u> and executed &gt;= 10</code></pre>
     </div>
-    <p>Die Zuordnung von Formatnamen zu Funktionen ergänze ich weiterhin. Geschützt ist die Auswertung gegenüber einer bestimmten Änderung. Wenn der Testläufer künftig Wiederholungen meldet, muss ich neu entscheiden, wie sie zählen.</p>
+    <figure>
+      <img class="article-sketch" src="site/sketches/solid-split.svg" width="576" height="367" alt="Neun bestandene und ein übersprungener Test ergeben PASS. Die Freigabe verlangt zehn ausgeführte Tests.">
+      <figcaption>Zehn ist eine beispielhafte Vorgabe des Release-Teams. Ändert es die Grenze, bleibt die Auswertung der Tests unverändert.</figcaption>
+    </figure>
+    <h3 class="principle"><span>O</span> Open/Closed</h3>
+    <p>Wo möchte ich neue Varianten ergänzen können? Bei einem Bericht mit Text- und JSON-Ausgabe könnte <code>build</code> für jedes Format einen eigenen Zweig enthalten. Sobald weitere Ausgaben hinzukommen, kann ich die Auswahl zum Aufrufer verschieben.</p>
+    <div class="codebox"><div>Python · Ein neuer Renderer braucht keinen neuen Zweig in build</div>
+      <pre><code><b>def</b> build(events, render):
+    result = summarize(events)
+    <b>return</b> render(result), can_release(result)
 
+<b>def</b> markdown(result):
+    <b>return</b> f<u>"**{result.status}**"</u>
+
+text, allowed = build(events, markdown)</code></pre>
+    </div>
+    <p>Die Auswertung bleibt bei einem neuen Format stabil. Die Auswahl im CLI oder eine Registrierung muss ich weiterhin erweitern. Open/Closed ist immer auf eine bestimmte Art der Änderung bezogen.</p>
     <h3 class="principle"><span>L</span> Liskov Substitution</h3>
-    <p>Ein Ersatz für die Textausgabe nimmt dasselbe Ergebnis an und liefert wieder einen String. Er meldet aber immer dann <code>PASS</code>, wenn kein Test fehlgeschlagen ist. Was passiert bei drei übersprungenen Tests?</p>
-    <figure>
-      <img class="article-sketch" src="site/sketches/solid-empty.svg" width="576" height="348"
-        alt="Bei drei übersprungenen Tests lautet der korrekte Status EMPTY. Wer nur Fehler zählt, meldet fälschlich PASS.">
-      <figcaption>Beide Implementierungen lassen sich gleich aufrufen. Nur eine hält die Zusage ein, den tatsächlichen Status wiederzugeben.</figcaption>
-    </figure>
-    <p>${cite("liskov-wing", "Barbara Liskov und Jeannette Wing")} beschreiben Subtypen über das Verhalten, auf das sich ein Aufrufer verlassen darf. Für unseren Bericht gehört der leere Lauf zum Vertrag. Ein Test mit ausschließlich bestandenen und fehlgeschlagenen Tests würde den Unterschied übersehen.</p>
-
+    <p>Welche Zusagen muss jede Implementierung einhalten? Ein schreibbarer Speicher verspricht, dass ein gespeicherter Wert wieder lesbar ist. Eine Unterklasse <code>ReadOnlyStore</code>, deren <code>save</code> immer eine Ausnahme wirft, verletzt diese Zusage. Sie kann nur dort einspringen, wo Lesen genügt.</p>
+    <div class="codebox"><div>Python · Derselbe Vertragstest für jeden schreibbaren Speicher</div>
+      <pre><code><b>def</b> check_writable(store):
+    store.save(<u>"build-7"</u>, <u>"PASS"</u>)
+    <b>assert</b> store.load(<u>"build-7"</u>) == <u>"PASS"</u></code></pre>
+    </div>
+    <p>Die Signatur allein garantiert dieses Verhalten nicht. ${cite("liskov-wing", "Liskov und Wing")} beschreiben Subtypen über die Eigenschaften, auf die sich der Aufrufer verlassen darf. Der Test prüft eine davon.</p>
     <h3 class="principle"><span>I</span> Interface Segregation</h3>
-    <p>Die Auswertung benötigt genau eine Fähigkeit. Sie möchte aus einem Ergebnis eine Darstellung erzeugen. Würde die Schnittstelle außerdem <code>save()</code> und <code>upload()</code> verlangen, müsste selbst eine reine Textausgabe diese Methoden anbieten. Für das Speichern kann ein anderer Aufrufer eine eigene Schnittstelle bekommen.</p>
+    <p>Was benötigt der Aufrufer tatsächlich? Ein Dashboard, das Ergebnisse nur liest, sollte auch mit einem schreibgeschützten Archiv funktionieren. Dafür kann ich die Schnittstelle aus Sicht des Lesers schneiden.</p>
+    <div class="codebox"><div>Python · Kleine Verträge mit typing.Protocol</div>
+      <pre><code><b>from</b> typing <b>import</b> Protocol
 
+<b>class</b> Reader(Protocol):
+    <b>def</b> load(self, key: str) -&gt; str: ...
+
+<b>class</b> Store(Reader, Protocol):
+    <b>def</b> save(self, key: str, value: str) -&gt; None: ...
+
+<b>def</b> show_latest(reader: Reader):
+    <b>return</b> reader.load(<u>"latest"</u>)</code></pre>
+    </div>
+    <p>Wer nur <code>Reader</code> erfüllt, muss keine leere oder fehlschlagende Schreibmethode anbieten. Der Vertragstest für <code>Store</code> bleibt sinnvoll.</p>
     <h3 class="principle"><span>D</span> Dependency Inversion</h3>
-    <p>Wer legt fest, was eine Ausgabe können muss? In der objektorientierten Variante definiert der Kern den Vertrag <code>Renderer</code>. Die konkreten Formate richten sich danach. Der Kern kann den Bericht erzeugen, ohne eine JSON-Bibliothek zu importieren.</p>
+    <p>Wer bestimmt die Schnittstelle? Wenn <code>ReportService</code> im Kern einen konkreten JSON-Exporter importiert, muss der Kern dessen API kennen. Stattdessen kann der Kern festlegen, wie ein fertiges Ergebnis in Text umgewandelt wird. Die Ausgabeadapter erfüllen diesen Vertrag.</p>
     <figure>
-      <img class="article-sketch" src="site/sketches/solid-deps.svg" width="576" height="361"
-        alt="ReportService benutzt den Vertrag Renderer im Kern. Text, JSON und Markdown erfüllen diesen Vertrag.">
-      <figcaption>Die Pfeile zeigen, wer sich nach welchem Vertrag richtet. Zur Laufzeit ruft der Dienst die ausgewählte Ausgabe auf.</figcaption>
+      <img class="article-sketch" src="site/sketches/solid-deps.svg" width="576" height="361" alt="ReportService und die konkreten Ausgaben richten sich nach dem Renderer-Vertrag im Kern.">
+      <figcaption>Die Pfeile zeigen die Abhängigkeiten im Quellcode. Zur Laufzeit ruft der Service den ausgewählten Renderer auf.</figcaption>
     </figure>
-    <p>Im kürzeren Python-Beispiel genügt die übergebene Funktion <code>render</code>. Entscheidend ist, dass die Auswertung vorgibt, welche Information sie bereitstellt und welches Ergebnis sie erwartet.</p>
-
-    <h2>KISS und YAGNI – Wie viel davon brauche ich heute?</h2>
-    <p><strong>KISS</strong> (<em>Keep It Simple, Stupid</em>) fragt, wie einfach die Lösung für die heutige Aufgabe sein kann. ${cite("rehn-kiss", "Christian Rehn")} diskutiert das Prinzip in seiner Arbeit über objektorientierten Entwurf. Eine praktische Probe aus ${cite("google-review", "Googles Leitfaden für Code-Reviews")} ist, ob der nächste Entwickler die Lösung leicht verstehen und ändern kann. Bei einer einzigen Textausgabe würde ich mit einer Funktion anfangen.</p>
-    <p><strong>YAGNI</strong> (<em>You Aren’t Gonna Need It</em>) betrifft den Zeitpunkt. Soll ich heute schon eine Registrierung für künftige Formate bauen? ${cite("fowler-yagni", "Martin Fowler")} trennt diese Investition von der Arbeit, die den vorhandenen Code leichter änderbar macht. Einen schwer lesbaren Ausdruck kann ich heute vereinfachen. Die Registrierung kann warten, bis jemand ein weiteres Format braucht.</p>
-    <p>Wie leicht Code zu verstehen ist, lässt sich an der Zeilenzahl allein kaum ablesen. ${cite("cabral-solid", "Cabral und Kollegen")} verglichen in drei Versuchen mit insgesamt 100 Teilnehmenden zwei Fassungen von Machine-Learning-Code. Insgesamt schnitt die nach SOLID überarbeitete Fassung beim Verständnis besser ab. Daraus lässt sich für unseren kleinen Bericht weder die beste Aufteilung noch die Wirkung eines einzelnen Prinzips ableiten.</p>
-    <p class="aside"><strong>Meine Prüffrage im Code-Review</strong><br>Welche konkrete Änderung wird durch diese Abstraktion einfacher? Kann ich an einem Beispiel zeigen, welches Verhalten dabei gleich bleiben muss?</p>
-
-    <h2>Testbericht-Experiment</h2>
-    <p>Ich habe drei Entwürfe über fünf Versionen weiterentwickelt. Einer war von Anfang an erweiterbar. Ein zweiter bekam diese Möglichkeit erst mit JSON. Der dritte blieb bis zum Schluss eine einzige Funktion.</p>
-    <a class="kwic-source soc-report" href="${testReportRoute}">${stamp(2)} Zum Versuchsbericht →</a>
+    <p>Der Parameter <code>render</code> in <code>build</code> ist die funktionale Variante. Wie ein konkreter Dienst zur Laufzeit übergeben wird, zeigt <a href="#/software-architecture/1/6">Dependency Injection</a>.</p>
+    <h2>DRY · Was gehört an genau eine Stelle?</h2>
+    <p>${cite("pragmatic-dry", "Don’t Repeat Yourself")} bezieht sich auf Wissen. Wenn mehrere Stellen aus übersprungenen Tests denselben Laufstatus berechnen, können ihre Regeln auseinanderlaufen. Der Renderer sollte den fertigen Status ausgeben. Die Freigabe verwendet ihn ebenfalls und ergänzt ihre eigene Mindestzahl.</p>
+    <p>Eine Methode <code>is_green(run, for_release=True)</code> würde zwei Bedeutungen hinter einem Schalter verstecken. ${cite("metz-wrong", "Sandi Metz")} zeigt, warum sich ähnliche Codezeilen manchmal unabhängig weiterentwickeln sollten.</p>
+    <h2>KISS und YAGNI · Wie viel brauche ich heute?</h2>
+    <p><strong>KISS</strong> (Keep It Simple, Stupid) fragt nach der einfachsten verständlichen Lösung für das aktuelle Problem. Für zwei feste Ausgabeformate kann eine Fallunterscheidung besser lesbar sein als eine Plugin-Registry. ${cite("rehn-kiss", "Christian Rehn")} betrachtet das Prinzip im objektorientierten Entwurf. Auch ${cite("google-review", "Googles Review-Leitfaden")} warnt vor unnötiger Komplexität.</p>
+    <p><strong>YAGNI</strong> (You Aren’t Gonna Need It) betrifft den Zeitpunkt. ${cite("fowler-yagni", "Martin Fowler")} unterscheidet die Arbeit an einer vermuteten späteren Funktion von einem Refactoring, das heutige Änderungen erleichtert. Ich kann die Auswertung heute vereinfachen und die Plugin-Schnittstelle erst bauen, wenn tatsächlich externe Formate hinzukommen.</p>
+    <h2>Wann lohnt sich eine Erweiterungsschnittstelle?</h2>
+    <p>${cite("cabral-solid", "Cabral und Kollegen")} untersuchten das Verständnis von überarbeitetem Machine-Learning-Code. Ihre Ergebnisse für mehrere gemeinsam angewendete Prinzipien sagen wenig darüber aus, ob sich eine bestimmte Registry lohnt.</p>
+    <p>Für die Frage nach OCP und YAGNI habe ich drei Berichtsgeneratoren über fünf Versionen verglichen. Im <a href="${testReportRoute}">Vergleich der Ausgabeformate</a> lässt sich nachlesen, was beim Hinzufügen von JSON und Markdown jeweils geändert werden musste.</p>
     <h2>Grundlagen</h2>
     ${reference(0, "solid-martin")}
     ${reference(0, "single-martin")}
@@ -101,7 +101,7 @@ function testReportExperiment(d) {
     <article class="text ci-report">
       <div class="crumb"><a href="${theory}">← SOLID, DRY, KISS, YAGNI</a></div>
       <h1>Testbericht-Experiment</h1>
-      <p class="lede">Für Markdown habe ich in einem Entwurf keine bestehende Funktion ändern müssen. In einem anderen habe ich zwei Zeilen in eine vorhandene Funktion geschrieben. Welcher Entwurf war leichter zu erweitern?</p>
+      <p class="lede">Wann rechtfertigt ein neues Ausgabeformat eine eigene Schnittstelle? Ich vergleiche drei CI-Berichtsgeneratoren vom ersten Textbericht bis zur Markdown-Ausgabe. Dabei geht es um Open/Closed und YAGNI. Die Anzahl geänderter Funktionen zeigt, wo ich eingreifen musste. Sie misst keinen Zeitaufwand.</p>
       <a class="kwic-source" href="${testReportRepo}" target="_blank" rel="noopener">Code und Messdaten auf GitHub ↗</a>
 
       <h2>Ein kleiner Bericht für die Build-Pipeline</h2>
@@ -144,15 +144,12 @@ text, release = report(events)
       </div>
       <p>A ändert eine vorhandene Funktion, braucht aber nur diese zwei Zeilen. Bei B sind es acht neue Zeilen, bei C fünf. Für ein Werkzeug mit drei fest eingebauten Ausgaben ist A damit eine ernsthafte Option.</p>
 
-      <h2>Wann darf ein grüner Lauf nicht veröffentlicht werden?</h2>
-      <p>Ab R3 verlangt die Freigabe mindestens zehn ausgeführte Tests und keinen Fehlschlag. Ich probiere zwei fehlerhafte Vereinfachungen aus. Die erste gibt jeden grünen Lauf frei. Die zweite meldet einen nicht leeren, gesperrten Lauf als fehlgeschlagen.</p>
+      <h2>Bleibt die Freigabe unabhängig vom Ausgabeformat?</h2>
+      <p>Mit der neuen Regel braucht ein erfolgreicher Lauf mindestens zehn ausgeführte Tests für die Freigabe. Übersprungene Tests zählen dabei nicht mit. Die zusätzlichen Fälle prüfen, ob eine Formatänderung versehentlich diese Entscheidung beeinflusst.</p>
       <figure>
-        <img class="article-sketch" src="site/solid-decisions.png" width="1080" height="918"
-          alt="91 Kombinationen ohne Fehlschlag. 13 leere Läufe, 72 bestandene Läufe ohne Freigabe und 6 mit Freigabe.">
-        <figcaption>Jedes Feld steht für eine Kombination aus bestandenen und übersprungenen Tests, insgesamt höchstens zwölf. Fehlschläge sind hier ausgeblendet. Sie sperren die Freigabe immer.</figcaption>
+        <img src="site/solid-decisions.png" width="1080" height="918" alt="Bei 72 Kombinationen ohne Fehlschlag ist der Lauf erfolgreich und die Freigabe trotzdem gesperrt.">
+        <figcaption>Bis zu zwölf Tests pro Lauf. Die gelben Felder zeigen, warum ein Renderer die Freigabe nicht aus dem grünen Status ableiten darf.</figcaption>
       </figure>
-      <p>Die 72 gelben Felder sind die Gegenbeispiele für beide Vereinfachungen. Bei neun bestandenen Tests helfen auch drei übersprungene nicht. Die erste Variante würde zu früh veröffentlichen, die andere einen Fehler melden. Beides lässt sich vermeiden, indem die Freigabe den Teststatus verwendet und ihre eigene Mindestzahl prüft.</p>
-      <p>Die Grafik zeigt 91 Kombinationen ohne Fehlschlag. Zähle ich auch Läufe mit fehlgeschlagenen Tests dazu, ergeben sich 455 Kombinationen. Jede zählt einmal, unabhängig davon, wie oft sie in einem echten Projekt vorkommen würde.</p>
 
       <h2>Kann ich die Ausgabe wirklich austauschen?</h2>
       <p>In B registriere ich ein Objekt mit genau einer Methode <code>render()</code>. In C übergebe ich dieselbe Methode als Funktion. Der Ersatz kennt weder Dateien noch Netzwerkzugriffe. Beide Entwürfe liefern für alle 455 Kombinationen den erwarteten Text. A bietet dafür keine öffentliche Schnittstelle.</p>

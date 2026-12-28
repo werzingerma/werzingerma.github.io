@@ -101,7 +101,7 @@ function hitReport(d) {
     <article class="text hit-report">
       <div class="crumb"><a href="${theory}">← Design Patterns und Anti-Patterns</a></div>
       <h1>Trefferexperiment</h1>
-      <p class="lede">20 von 120 Reihenfolgen liefern für jeden getesteten Treffer den richtigen Schaden. Sobald ich auch die Anzeige und die Statistik prüfe, bleiben zwei übrig. Was ist bei den anderen 18 passiert?</p>
+      <p class="lede">Diese Fallstudie zu synchronen Listenern prüft, wann ein Empfänger einen Zwischenstand sieht. Von 120 möglichen Reihenfolgen liefern 20 immer den richtigen Endwert. Prüfe ich auch beide Empfänger, bleiben zwei übrig.</p>
       <a class="kwic-source" href="${hitRepo}" target="_blank" rel="noopener">Code und Messdaten auf GitHub ↗</a>
 
       <h2>Den Fehler nachstellen</h2>

@@ -87,118 +87,65 @@ function cite(id, label) {
 }
 
 function separation() {
-  const cohort = (label, solved) => `
-    <div class="soc-cohort">
-      <div>${label} <strong>${solved} von 20</strong></div>
-      <div class="soc-dots" aria-hidden="true">${"<i></i>".repeat(solved)}${"<span></span>".repeat(20 - solved)}</div>
-    </div>`;
-
   return `
-    <p class="lede">Du änderst das Speicherformat eines Stichwortverzeichnisses. Warum musst du plötzlich auch die Sortierung und die Druckausgabe anpassen?</p>
-    <p><strong>Separation of Concerns</strong> heißt, unterschiedliche Fragen möglichst unabhängig voneinander zu bearbeiten. Hier geht es darum, wie wir einen Eintrag speichern, wie wir ihn finden und wie wir ihn anzeigen.</p>
+    <p class="lede">Ein HTTP-Endpoint soll Versandkosten liefern. Was muss ich ändern, wenn der Tarif steigt? Und was, wenn ein zweiter Client die Antwort als CSV braucht? An diesen beiden Änderungen lässt sich Separation of Concerns erklären.</p>
+    <div class="codebox"><div>Python · Ein Flask-Endpoint vor dem Umbau</div>
+      <pre><code><b>from</b> flask <b>import</b> Flask, request
 
-    <h2>Ein Titel unter drei Stichwörtern</h2>
-    <p>David Parnas nutzt in seinem ${cite("parnas", "Paper von 1972")} einen KWIC-Index (<em>Key Word in Context</em>). Damit du einen Titel unter jedem seiner Wörter findest, wandert das erste Wort jeweils ans Ende.</p>
-    <figure class="soc-rotation">
-      <img class="soc-flow" src="site/sketches/soc-rotations.svg" width="585" height="407"
-        alt="sauberen code schreiben → code schreiben sauberen → schreiben sauberen code">
-      <figcaption>Jede Zeile beginnt mit einem anderen Wort. Erst danach wird alphabetisch sortiert. Der Eintrag unter „code“ rückt dann ganz nach oben.</figcaption>
+app = Flask(__name__)
+
+@app.get(<u>"/shipping"</u>)
+<b>def</b> shipping():
+    cents = request.args.get(<u>"subtotal"</u>, type=int)
+    <b>if</b> cents is None or cents &lt; 0:
+        <b>return</b> {<u>"error"</u>: <u>"invalid subtotal"</u>}, 400
+    fee = 0 <b>if</b> cents &gt;= 6000 <b>else</b> 490
+    <b>return</b> {<u>"shipping_cents"</u>: fee}</code></pre>
+    </div>
+    <p>Hier treffen drei Entscheidungen aufeinander. Wie lese ich den Warenwert aus der Anfrage? Was kostet der Versand? Wie sieht die Antwort aus? Wenn die Filiale denselben Tarif braucht, möchte ich ihr dafür keinen HTTP-Request bauen müssen.</p>
+    <h2>Die fachliche Regel herauslösen</h2>
+    <strong>Separation of Concerns</strong> heißt, unterschiedliche Aspekte einer Aufgabe so zu trennen, dass man sie einzeln bearbeiten kann. Ich ziehe die Grenze dort, wo die zweite Anwendung dieselbe Berechnung braucht.
+    <div class="codebox"><div>Python · Ersatz für die bisherige Route</div>
+      <pre><code><b>def</b> shipping_fee(cents):
+    <b>if</b> cents &lt; 0:
+        <b>raise</b> ValueError(<u>"negative subtotal"</u>)
+    <b>return</b> 0 <b>if</b> cents &gt;= 6000 <b>else</b> 490
+
+@app.get(<u>"/shipping"</u>)
+<b>def</b> shipping():
+    cents = request.args.get(<u>"subtotal"</u>, type=int)
+    <b>if</b> cents is None or cents &lt; 0:
+        <b>return</b> {<u>"error"</u>: <u>"invalid subtotal"</u>}, 400
+    <b>return</b> {<u>"shipping_cents"</u>: shipping_fee(cents)}</code></pre>
+    </div>
+    <figure>
+      <img class="article-sketch" src="site/sketches/soc-http.svg" width="576" height="261" alt="Der HTTP-Handler übersetzt die Anfrage in einen Warenwert, ruft shipping_fee auf und gibt die Gebühr als JSON zurück.">
+      <figcaption>Ein CSV-Export kann dieselbe Berechnung aufrufen. Die Funktion kennt weder Flask noch das Antwortformat.</figcaption>
     </figure>
+    <p>Der ${cite("flask", "Flask-Handler")} übersetzt eine ungültige Eingabe in eine HTTP-Antwort. Die Funktion weist negative Beträge auch bei direktem Aufruf zurück. Falls die Gültigkeitsregel komplexer wird, würde ich sie einmal im Fachcode prüfen und den Fehler am HTTP-Rand übersetzen.</p>
+    <h2>Zwei Tests mit verschiedenen Aufgaben</h2>
+    <div class="codebox"><div>Python · Tarifgrenze und API-Vertrag</div>
+      <pre><code><b>assert</b> shipping_fee(5999) == 490
+<b>assert</b> shipping_fee(6000) == 0
 
-    <h2>Drei Fragen an dasselbe Programm</h2>
-    <p>In ${cite("dijkstra", "On the role of scientific thought")} beschreibt Edsger Dijkstra, wie wir einen Aspekt gründlich untersuchen und die anderen im Blick behalten. Probieren wir das am Index aus.</p>
-    <dl class="soc-lenses">
-      <dt><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7h2v2h2v2h1V9h2V7h2V5h2V3h2v4h-2v2h-2v2H9v2H5v-2H3V9H2z"/></svg>Korrektheit</dt>
-      <dd><p>Ist „code sauberen schreiben“ gültig? Alle Wörter sind da. Die Reihenfolge ist trotzdem falsch, denn auf „code“ muss „schreiben“ folgen.</p></dd>
-      <dt><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h6v2h-2v2H9v2h5v2h-2v2h-2v2H8v2H5v-3h1V9H2V7h2V5h1V3h2z"/></svg>Effizienz</dt>
-      <dd><p>Müssen wir alle drei Texte speichern? Wir könnten den Titel einmal ablegen und uns für jede Variante nur das Startwort merken.</p></dd>
-      <dt><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M1 2h2v12H1zM4 3h6v1h4v7h-4v-1H4zM4 14v1H0v-1z"/></svg>Nutzen</dt>
-      <dd><p>Hilft der Eintrag „der lange weg“ unter „der“ bei der Suche? In einem großen Katalog stehen dort vielleicht Tausende von Titeln.</p></dd>
-    </dl>
-    <p>Fehlt „der“ entgegen der vereinbarten Regel, suchen wir einen Fehler im Code. Stört der korrekte Eintrag die Leser, sollten wir die Regel überdenken.</p>
-
-    <h2>Wer muss das Speicherformat kennen?</h2>
-    <p>Parnas vergleicht zwei Entwürfe für dasselbe Verzeichnis. Stell dir vor, du möchtest jedes Stichwort künftig als fertigen Text speichern. Entscheidend ist, wer bisher die Speicheradressen ausliest.</p>
-    <figure class="soc-designs">
-      <div class="sketch-pair">
-        <img src="site/sketches/soc-shared.svg" width="476" height="369"
-          alt="Geteiltes Speicherformat. Sortierung und Ausgabe lesen beide die Zeilennummer und die Startadresse.">
-        <img src="site/sketches/soc-hidden.svg" width="476" height="370"
-          alt="Information Hiding. Sortierung und Ausgabe fragen Zeichen ab. Zeilennummer und Startadresse bleiben im liefernden Modul.">
-      </div>
-      <figcaption>Im ersten Entwurf kennen drei Module das Speicherformat. Im zweiten kennt es nur das Modul, das die Zeichen liefert.</figcaption>
-    </figure>
-    <p><strong>Im ersten Entwurf</strong> folgt die Aufteilung dem Ablauf. Ein Modul liest Zeilen ein, eines erzeugt Verschiebungen, eines sortiert und eines druckt. Ein weiteres steuert den Ablauf. Für jede Verschiebung speichert das Programm die Zeilennummer und eine Startadresse. Sortierung und Druck müssen beide aus diesem Paar den Text rekonstruieren.</p>
-    <p><strong>Im zweiten Entwurf</strong> können die beiden Module ein Zeichen an einer bestimmten Position anfordern. Ob es aus einer fertigen Variante stammt oder aus dem Original berechnet wird, bleibt hinter der Abfrage verborgen.</p>
-    <p class="aside"><strong>Information Hiding</strong><br>Parnas empfiehlt, zuerst schwierige oder veränderliche Entscheidungen zu suchen. Welche davon kann ein Modul für alle anderen übernehmen?</p>
-
-    <h2>Wie viel muss die Sortierung wissen?</h2>
-    <p>John Ousterhout nennt ein Modul <em>tief</em>, wenn es mit einer leicht verständlichen Schnittstelle viel Arbeit übernimmt. Zum Vertrag gehören auch Regeln, die in keiner Methodensignatur stehen. Darf ich Daten zweimal lesen? In welcher Reihenfolge kommen die Einträge?</p>
-    <p>In ${cite("ousterhout", "A Philosophy of Software Design")} und seiner ${cite("ousterhout-modules", "Stanford-Vorlesung")} beschreibt er, wie internes Wissen in andere Module gelangt (<em>Information Leakage</em>). Eine Ursache ist die Aufteilung nach der zeitlichen Abfolge (<em>Temporal Decomposition</em>). Genau das passiert im ersten Entwurf. Sortieren und Drucken sind getrennte Schritte, teilen aber das Wissen über die Adresstabelle.</p>
-    <p>Im folgenden Python-Beispiel genügt der Sortierung eine Folge ganzer Texte. Das vereinfacht Parnas’ zeichenweisen Zugriff.</p>
-    <div class="codebox"><div>Python · Einträge erzeugen und sortieren</div><pre><code><b>def</b> <i>shifts</i>(line):
-    words = line.split()
-    <b>for</b> i <b>in</b> range(len(words)):
-        rotated = words[i:] + words[:i]
-        <b>yield</b> <u>" "</u>.join(rotated)
-
-
-<b>def</b> <i>kwic</i>(lines):
-    <b>return</b> sorted(
-        entry
-        <b>for</b> line <b>in</b> lines
-        <b>for</b> entry <b>in</b> shifts(line)
-    )</code></pre></div>
-    <p>In <code>shifts</code> setzt sich jede Variante aus dem hinteren und dem vorderen Teil der Wortliste zusammen. <code>kwic</code> kennt weder die Wortpositionen noch die beiden Listenausschnitte. Wenn wir die Verschiebung anders berechnen, kann der Aufruf unverändert bleiben.</p>
-    <p class="aside"><strong>Und der Speicherverbrauch?</strong><br>Das <code>yield</code> liefert die Varianten einzeln. Python sammelt sie für <code>sorted</code> aber wieder in einer Liste. Wer den Speicherbedarf des gesamten Verzeichnisses senken will, muss die Sortierung mit untersuchen. Die Modulgrenze erleichtert den Austausch einer Berechnung. Ob sie das Speicherproblem löst, ist eine eigene Messfrage.</p>
-
-    <h2>Ein Test, der Spielraum lässt</h2>
-    <p>Parnas entdeckt im zweiten Entwurf selbst eine unnötige Einschränkung. Sein Modul verspricht, die Verschiebungen zunächst in einer bestimmten Reihenfolge bereitzustellen. Damit schließt er eine Umsetzung aus, die sie bereits alphabetisch erzeugt. Wie leicht sich eine solche Vorgabe einschleicht, sieht man an den Tests.</p>
-    <div class="codebox"><div>Python · Welche Reihenfolge gehört zum Vertrag?</div><pre><code>title = <u>"sauberen code schreiben"</u>
-expected = [
-    <u>"code schreiben sauberen"</u>,
-    <u>"sauberen code schreiben"</u>,
-    <u>"schreiben sauberen code"</u>,
-]
-
-<b>assert</b> sorted(shifts(title)) == expected
-<b>assert</b> kwic([title]) == expected</code></pre></div>
-    <dl class="soc-tests">
-      <dt><code>shifts</code></dt><dd>Alle Varianten müssen in der richtigen Anzahl vorkommen. Vor dem Vergleich darf der Test sie sortieren.</dd>
-      <dt><code>kwic</code></dt><dd>Die Ausgabe muss bereits sortiert sein. Würde der Test selbst sortieren, könnte er einen Fehler verdecken.</dd>
-    </dl>
-
-    <h2>Wann erschwert eine Trennung das Verständnis?</h2>
-    <p>Lagern wir das Aufteilen und Zusammensetzen der Wörter in zwei weitere Funktionen aus, muss ein Leser womöglich zwischen drei Stellen wechseln, um die Verschiebung zu verstehen. Ousterhout spricht von einem <em>flachen Modul</em>, wenn das Erlernen der Schnittstelle fast so viel Aufwand macht wie die Arbeit, die sie abnimmt.</p>
-    <p>Was bedeutet das für eine konkrete Änderung? ${cite("tempero-2023", "Tempero, Blincoe und Lottridge (2023)")} ließen 40 Studierende eine Änderung am Code vornehmen und stellten ihnen Fragen zum Code.</p>
-    <figure class="soc-study">
-      <div>
-        <strong>Wer konnte den Code erfolgreich ändern?</strong>
-        ${cohort("Stärker modularisiert", 9)}
-        ${cohort("Weniger modularisiert", 3)}
-      </div>
-      <figcaption>Ein Feld steht für eine Person. Ausgefüllte Felder markieren Änderungen, die alle Tests bestanden.</figcaption>
-    </figure>
-    <p><strong>Haben die Studierenden den Code auch besser verstanden?</strong> Bei den Verständnisfragen schnitt die erste Gruppe im Mittel etwas schlechter ab. Der Unterschied war statistisch nicht eindeutig. Die beiden Entwürfe unterschieden sich unter anderem auch in ihrer Vererbungshierarchie.</p>
-    <p>Eine ${cite("tempero-2024", "weitere Studie von 2024")} verglich eine einzelne Funktion mit mehreren Teilfunktionen. Bei der Verarbeitung von Wetterdaten schnitt die einzelne Funktion besser ab, bei der Datumsberechnung die aufgeteilte Variante.</p>
-    <p>${cite("costa-2026", "Silva da Costa und Kollegen (2026)")} beobachteten die Blickbewegungen von 32 Java-Anfängern. Bei zwei Aufgaben halfen ausgelagerte Methoden. Bei einfachen Berechnungen wie der Fläche eines Quadrats kostete das Wechseln zwischen Aufruf und Methode Zeit.</p>
-    <p>Beide Studien untersuchen Funktionen. Aus ihnen lässt sich keine ideale Klassengröße ableiten. Im Code-Review frage ich mich deshalb, ob ich jetzt ein Detail überspringen kann oder ihm in eine andere Datei folgen muss.</p>
-
-    <h2>Die Gegenprobe für den eigenen Entwurf</h2>
-    <p>${cite("sullivan-kwic", "Sullivan und Kollegen")} verglichen die beiden KWIC-Entwürfe 2001 mit einem ökonomischen Modell. Unter ihren Annahmen hatte der zweite Entwurf den höheren Wert. Welche Modulgrenze sich lohnt, hängt davon ab, welche Änderungen wir erwarten. Das Modell liefert keine gemessenen Entwicklungszeiten.</p>
-    <p><strong>Was, wenn wir die Varianten erst beim Abruf berechnen?</strong> Die Grenze um die Erzeugung hilft. Sortierung und Druck brauchen weiterhin dieselben Texte. Den tatsächlichen Speicherbedarf müssen wir messen.</p>
-    <p><strong>Was, wenn Titel unter „der“ verschwinden sollen?</strong> Dann filtern wir die fertigen Einträge nach ihrem ersten Wort. Würden wir „der“ schon beim Einlesen löschen, ginge ein Teil des Titels verloren.</p>
-    <figure class="soc-filter">
-      <div><del>der lange weg</del><span>entfällt</span></div>
-      <div>lange weg <b>der</b><span>bleibt</span></div>
-      <div>weg <b>der</b> lange<span>bleibt</span></div>
-      <figcaption>Das Stoppwort bleibt im Kontext der anderen Stichwörter erhalten.</figcaption>
-    </figure>
-    <p class="aside"><strong>Meine Prüffrage</strong><br>Welche Entscheidung kann ich nach dieser Trennung ändern, ohne dass andere Teile des Programms wissen müssen, wie ich sie getroffen habe?</p>
-    <h2>KWIC im Experiment</h2>
-    <p>Ich habe drei Varianten in Python umgesetzt und an jeder sechs Änderungen ausprobiert. Beim Speicherformat und beim Stoppwortfilter haben sich unterschiedliche Modulgrenzen bewährt.</p>
+client = app.test_client()
+response = client.get(<u>"/shipping?subtotal=5500"</u>)
+<b>assert</b> response.json == {<u>"shipping_cents"</u>: 490}
+<b>assert</b> client.get(<u>"/shipping"</u>).status_code == 400</code></pre>
+    </div>
+    <p>Ändert sich der JSON-Schlüssel, bleiben die ersten zwei Tests gleich. Verschiebt sich die Freigrenze, gehört der Grenztest zur Änderung. Auch der API-Test kann dann betroffen sein, falls sein Warenkorb in den neuen Tarif fällt. Eine Modulgrenze hebt die fachliche Abhängigkeit der Antwort vom Tarif nicht auf.</p>
+    <h2>Welche Entscheidung bleibt verborgen?</h2>
+    <p>${cite("dijkstra", "Edsger Dijkstra")} beschreibt, wie man einen Aspekt gründlich betrachtet und die übrigen im Blick behält. Für die Korrektheit des Tarifs kann ich HTTP ausblenden. Bei der Frage, welche Fehler ein Client sieht, muss ich den Handler wieder einbeziehen.</p>
+    <p>${cite("parnas", "David Parnas")} überträgt die Frage auf Modulgrenzen. Exportiere ich nur <code>FREE_FROM = 6000</code>, müssen alle Aufrufer selbst entscheiden, ob exakt 60 Euro genügen. <code>shipping_fee</code> verbirgt auch diese Entscheidung. Was passiert, wenn zwei Aufrufer die Formel selbst pflegen, zeigt der Artikel über <a href="#/software-architecture/1/3">Coupling und Cohesion</a>.</p>
+    <h2>Wann lohnt sich die Trennung?</h2>
+    <p>Ein zusätzlicher <code>ShippingService</code>, der seine Argumente unverändert an <code>ShippingManager</code> weiterreicht, kostet einen Sprung im Editor. Welches Detail kann ich jetzt ausblenden? ${cite("ousterhout", "John Ousterhout")} nennt ein Modul tief, wenn es hinter einer kleinen Schnittstelle viel Arbeit übernimmt. Seine ${cite("ousterhout-modules", "Stanford-Vorlesung")} zeigt die Gegenfälle.</p>
+    <p>Die Forschung liefert keine ideale Anzahl von Funktionen. Bei ${cite("tempero-2023", "Tempero und Kollegen")} gelangen mehr Änderungen an der stärker modularisierten Fassung. Der Vorteil beim Verständnis blieb unklar. In einer ${cite("tempero-2024", "weiteren Untersuchung")} und einer ${cite("costa-2026", "Studie mit Java-Anfängern")} hing der Nutzen ausgelagerter Funktionen von der Aufgabe ab.</p>
+    <h2>Fallstudie aus der Literatur · KWIC</h2>
+    <p>Parnas verglich zwei Entwürfe für einen Stichwortindex. Damit ein Titel unter jedem Wort auffindbar ist, erzeugt das Programm zyklische Verschiebungen und sortiert sie. In einer Variante kennen Sortierung und Ausgabe die interne Speicherung, in der anderen fragen sie die Einträge über eine Schnittstelle ab.</p>
+    <p>Im <strong>KWIC-Experiment</strong> habe ich beim Wechsel des Speicherformats einmal vier Dateien und einmal nur eine geändert. Beim Stoppwortfilter war die bequeme Schnittstelle dagegen im Weg. Sie lieferte für ein einziges benötigtes Wort immer den ganzen Text. Auch das ${cite("sullivan-kwic", "Modell von Sullivan und Kollegen")} bewertet Modulgrenzen anhand der erwarteten Änderungen.</p>
     <a class="kwic-source soc-report" href="${kwicRoute}">${stamp(2)} Zum Versuchsbericht →</a>
-    <h2>Grundlagen</h2>
+    <h2>Grundlagen und Praxis</h2>
+    ${reference(0, "flask")}
     ${reference(0, "dijkstra")}
     ${reference(0, "parnas")}
     ${reference(0, "ousterhout")}
@@ -213,122 +160,75 @@ expected = [
 
 function abstraction() {
   return `
-    <p class="lede">Die Plätze 12A und 12B sind reserviert. Der Zugbegleiter druckt die Belegungsliste aus. Kurz darauf verkauft der Fahrkartenautomat Platz 12A ein zweites Mal. Im gesamten Druckmodul gibt es keinen einzigen Aufruf von <code>cancel()</code>. Wie konnte die Reservierung verschwinden?</p>
+    <p class="lede"><strong>Abstraktion</strong> legt fest, was eine Schnittstelle verspricht. <strong>Kapselung</strong> schützt die Regeln, die dieses Versprechen einhalten. Ein Getter kann die erste Aufgabe erfüllen und bei der zweiten scheitern.</p>
+    <div class="codebox"><div>Python · Eine öffentliche Abfrage mit Schreibzugriff</div>
+      <pre><code><b>class</b> Train:
+    <b>def</b> __init__(self):
+        self._reserved = {<u>"12A"</u>, <u>"12B"</u>}
 
-    <h2>Wenn Lesen den Zustand verändert</h2>
-    <p>Die Ursache steckt im Zusammenspiel zweier kurzer Funktionen. Das Buchungssystem verwaltet die belegten Plätze in einem Python-Set. Für den Ausdruck stellt es diese Menge über eine Abfrage bereit.</p>
-    <div class="codebox">
-      <div>Python · Abfrage im Buchungssystem</div>
-      <pre><code># In der Klasse Train
-<b>def</b> <i>reserved_seats</i>(<i>self</i>):
-    <b>return</b> <i>self</i>._reserved</code></pre>
+    <b>def</b> reserved_seats(self):
+        <b>return</b> self._reserved
+
+train = Train()
+seats = train.reserved_seats()
+seats.clear()
+<b>assert</b> train.reserved_seats() == set()</code></pre>
     </div>
-    <p>Das Druckmodul behandelt die zurückgegebene Menge wie einen Stapel offener Aufgaben. Es nimmt mit <code>pop()</code> jeweils einen Eintrag heraus und druckt ihn.</p>
-    <div class="codebox">
-      <div>Python · Die fehlerhafte Druckschleife</div>
-      <pre><code><b>def</b> <i>print_manifest</i>(train):
-    pending = train.reserved_seats()
-    <b>while</b> pending:
-        <i>print</i>(pending.pop())</code></pre>
+    <p>Der Aufrufer hat keine Stornierung angefordert und trotzdem alle Reservierungen gelöscht. <code>seats</code> und <code>self._reserved</code> zeigen auf dasselbe Objekt. Dieses <em>Aliasing</em> ist hier gefährlich, weil eine öffentliche Methode die interne Darstellung veränderbar nach außen gibt. Das MIT nennt den Fehler ${cite("mit-rep", "Representation Exposure")}.</p>
+    <h2>Was soll die Abfrage garantieren?</h2>
+    <p>Für eine Belegungsliste möchte ich den Stand zum Zeitpunkt des Abrufs. Spätere Buchungen dürfen einen laufenden Export nicht verändern. Das ist der Vertrag. Ob die Klasse intern ein Set oder eine Liste verwendet, kann offenbleiben. Diese Trennung von Verhalten und Darstellung ist der Kerngedanke ${cite("liskov-zilles", "abstrakter Datentypen")}.</p>
+    <div class="codebox"><div>Python · Änderungen laufen über reserve</div>
+      <pre><code><b>class</b> Train:
+    <b>def</b> __init__(self, seats):
+        self._plan = frozenset(seats)
+        self._reserved = set()
+
+    <b>def</b> reserve(self, seat):
+        <b>if</b> seat not <b>in</b> self._plan:
+            <b>raise</b> ValueError(<u>"unknown seat"</u>)
+        <b>if</b> seat <b>in</b> self._reserved:
+            <b>return</b> False
+        self._reserved.add(seat)
+        <b>return</b> True
+
+    <b>def</b> reserved_seats(self):
+        <b>return</b> frozenset(self._reserved)</code></pre>
     </div>
-    <p>Der Ausdruck stimmt. Auf dem Papier stehen beide Plätze. Genau deshalb kann der Fehler in einem Test, der nur die gedruckten Sitznummern prüft, unentdeckt bleiben.</p>
+    <p><code>frozenset</code> löst hier zwei Probleme. Der Aufrufer kann die zurückgegebene Menge nicht verändern. Außerdem übernimmt der Konstruktor eine Momentaufnahme des Sitzplans. Leert der Aufrufer später seine Eingabeliste, bleiben die Plätze gültig. ${cite("bloch-period", "Joshua Bloch")} erläutert solche defensiven Kopien an beiden Grenzen.</p>
+    <p class="aside">Die Sitznummern sind unveränderliche Strings. Enthielte die Abfrage veränderbare Objekte, könnte deren Inhalt trotz einer unveränderlichen äußeren Sammlung noch geändert werden.</p>
+    <h2>Schreibgeschützt oder eingefroren?</h2>
+    <div class="codebox"><div>Python · Ein Test für den Unterschied</div>
+      <pre><code>plan = [<u>"12A"</u>, <u>"12B"</u>, <u>"12C"</u>]
+train = Train(plan)
+plan.clear()
+
+<b>assert</b> train.reserve(<u>"12A"</u>)
+<b>assert</b> train.reserve(<u>"12B"</u>)
+before = train.reserved_seats()
+
+<b>assert</b> train.reserve(<u>"12C"</u>)
+<b>assert</b> before == {<u>"12A"</u>, <u>"12B"</u>}
+<b>assert</b> not train.reserve(<u>"12C"</u>)
+<b>assert</b> train.reserved_seats() == before | {<u>"12C"</u>}</code></pre>
+    </div>
     <figure>
-      <img class="article-sketch" src="site/sketches/ab-alias.svg" width="576" height="249"
-        alt="Die Namen train._reserved und pending verweisen auf dieselbe Menge mit 12A und 12B." />
-      <figcaption>Jeder Aufruf von <code>pop()</code> entfernt einen Eintrag aus der Menge, die auch der Automat für die nächste Buchung abfragt.</figcaption>
+      <img class="article-sketch" src="site/sketches/ab-snapshot.svg" width="576" height="302" alt="Nach einer weiteren Buchung zeigt die Live-Ansicht auch 12C. Die Momentaufnahme enthält weiterhin nur 12A und 12B.">
+      <figcaption>Eine schreibgeschützte Live-Ansicht kann sich ändern, obwohl der Aufrufer selbst keine Schreibrechte hat. Der Test für before erkennt den Unterschied.</figcaption>
     </figure>
-    <p>Zwei Namen verweisen auf dasselbe Objekt. Das heißt <strong>Aliasing</strong>. Hier hat die Abfrage dem Druckmodul damit auch die Möglichkeit gegeben, die Belegung zu ändern. Das MIT spricht von ${cite("mit-rep", "Representation Exposure")}. Der führende Unterstrich hilft wenig, denn der Druckcode hat ausschließlich die öffentliche Methode benutzt.</p>
-
-    <h2>Was muss der Drucker wissen?</h2>
-    <p>Für den Ausdruck genügt eine Momentaufnahme. Auf dem Blatt sollen alle Plätze stehen, die beim Abruf reserviert waren. Kommt kurz darauf eine Buchung für 12C hinzu, gehört sie auf den nächsten Ausdruck.</p>
-    <p>Das ist die <strong>Abstraktion</strong>. Wir beschreiben, was „Belegung zum Zeitpunkt des Abrufs“ bedeutet. Ob der Zug die Daten intern als Liste, Menge oder Sitzplan mit Markierungen führt, darf für den Drucker offenbleiben. Diese Trennung zwischen beobachtbarem Verhalten und interner Darstellung ist der Kerngedanke der ${cite("liskov-zilles", "abstrakten Datentypen von Liskov und Zilles")}.</p>
-    <p>Die <strong>Kapselung</strong> sorgt dafür, dass sich die Buchungsregeln über diese Abfrage nicht umgehen lassen. Für unsere Sitznummern aus unveränderlichen Strings genügt ein <code>frozenset</code>. Damit lässt sich die Menge durchlaufen. Der bisherige Aufruf von <code>pop()</code> würde sofort scheitern, also ändern wir auch die Schleife.</p>
-    <div class="codebox">
-      <div>Python · Momentaufnahme und Ausdruck</div>
-      <pre><code># In der Klasse Train
-<b>def</b> <i>reserved_seats</i>(<i>self</i>):
-    <b>return</b> <i>frozenset</i>(<i>self</i>._reserved)
-
-# Im Druckmodul
-<b>def</b> <i>print_manifest</i>(train):
-    <b>for</b> seat in <i>sorted</i>(train.reserved_seats()):
-        <i>print</i>(seat)</code></pre>
-    </div>
-    <figure>
-      <img class="article-sketch" src="site/sketches/ab-snapshot.svg" width="581" height="302"
-        alt="Beim Abruf sind 12A und 12B reserviert. Die spätere Buchung von 12C verändert nur die aktuelle Belegung." />
-      <figcaption>Eine schreibgeschützte Live-Ansicht würde 12C nachträglich zeigen. Eine Momentaufnahme behält den Stand vom Abruf.</figcaption>
-    </figure>
-    <p>Dasselbe Problem kann schon beim Erzeugen des Zuges auftreten. Speichert er die übergebene Sitzliste direkt, kann der Aufrufer sie später leeren. Joshua Bloch zeigt in ${cite("bloch-period", "Effective Java, Item 50")}, warum man veränderbare Daten an beiden Übergängen prüfen sollte. Für einen festen Sitzplan können wir mit <code>frozenset(seats)</code> eine eigene Momentaufnahme anlegen.</p>
-
-    <h2>Wem gehört die Reihenfolge?</h2>
-    <p>Im Druckmodul steht jetzt <code>sorted()</code>. Wäre es bequemer, wenn <code>reserved_seats()</code> die Plätze gleich sortiert liefern würde?</p>
-    <p>Für den Ausdruck vielleicht. Der Automat möchte aber lediglich wissen, ob 12A belegt ist. Und für die Anzeige im Wagen kann die räumliche Anordnung wichtiger sein als die alphabetische Reihenfolge. Bereits bei 2A und 12A unterscheiden sich Textsortierung und natürliche Reihenfolge der Sitzreihen.</p>
-    <p>Im ${cite("parnas", "KWIC-Beispiel von Parnas")} schränkt eine unnötig festgelegte Reihenfolge die möglichen Implementierungen ein. Für unseren Zug lassen wir die Reihenfolge der Abfrage offen. Der Drucker entscheidet, wie er die Plätze anordnet. Für den Automaten genügt eine gezielte Abfrage wie <code>is_reserved(&quot;12A&quot;)</code>.</p>
-    <p>Braucht die gemeinsame Methode später Schalter wie <code>for_print</code> und <code>for_display</code>, lohnt sich ein Blick auf ${cite("metz-wrong", "Sandi Metz’ <em>The Wrong Abstraction</em>")}. In diesem Fall können wir die Darstellung beim jeweiligen Aufrufer lassen. Beide brauchen dieselben Daten, aber jeder ordnet sie anders an.</p>
-    <table class="ab-concepts">
-      <thead>
-        <tr><th scope="col">Begriff</th>  <th scope="col">Frage beim Entwurf</th>  <th scope="col">Entscheidung im Beispiel</th></tr>
-      </thead>
-      <tbody>
-        <tr><th scope="row">Abstraktion</th>  <td>Was erhält der Drucker?</td>  <td>Die Belegung zum Zeitpunkt des Abrufs.</td></tr>
-        <tr><th scope="row">Kapselung</th>  <td>Wer darf die Belegung ändern?</td>  <td>Nur die dafür vorgesehenen Buchungsoperationen.</td></tr>
-        <tr><th scope="row">Information Hiding</th>  <td>Was können wir später austauschen?</td>  <td>Die interne Speicherung der Reservierungen.</td></tr>
-      </tbody>
-    </table>
-
-    <h2>Was darf sich bei einer Buchung ändern?</h2>
-    <p>Unser Zug hat drei Plätze. 12B ist bereits belegt. Eine Person bucht 12A und erhält eine Bestätigung. Danach meldet das System einen freien Platz. Ist damit alles in Ordnung?</p>
-    <p>Vielleicht hat der Automat versehentlich 12C statt 12A reserviert. Die Anzahl stimmt trotzdem. Selbst die Regel, dass alle reservierten Plätze existieren müssen, ist erfüllt.</p>
-    <p>Bertrand Meyer erklärt in ${cite("meyer-oosc", "<em>Object-Oriented Software Construction</em>, Kapitel 11")}, wie sich solche Fehler beschreiben lassen. Eine <strong>Invariante</strong> beschreibt, welche Zustände zulässig sind. Eine <strong>Nachbedingung</strong> beschreibt, welchen Zustand eine konkrete Operation hinterlassen muss.</p>
-    <p>Nehmen wir an, wir wechseln intern vom Set zu einer Liste. Dann müssen wir ausdrücklich dafür sorgen, dass jede Sitznummer höchstens einmal vorkommt. Beim Set ergab sich diese Eigenschaft bereits aus der Datenstruktur.</p>
-    <figure>
-      <img class="article-sketch" src="site/sketches/ab-rep.svg" width="571" height="346"
-        alt="Die Listen 12A, 12B und 12B, 12A stellen dieselbe Belegung dar. Die Liste mit zweimal 12A verletzt die gewählte Invariante." />
-      <figcaption>Die Abstraktionsfunktion ordnet jeder gültigen Liste die Menge der belegten Plätze zu. Die Repräsentationsinvariante schließt hier doppelte und unbekannte Sitznummern aus.</figcaption>
-    </figure>
-    <p>Für <code>try_reserve()</code> legen wir fest, dass eine erfolgreiche Buchung genau den angeforderten Platz hinzufügt. Ist er bereits belegt, bleibt die gesamte Belegung unverändert. Der folgende Test prüft beides und zum Schluss den Ausdruck. Währenddessen bucht niemand sonst.</p>
-    <div class="codebox">
-      <div>Python · Verhalten prüfen</div>
-      <pre><code>train = Train([<u>"12A"</u>, <u>"12B"</u>, <u>"12C"</u>])
-first = train.try_reserve(<u>"12B"</u>)
-<b>assert</b> first == Result.SUCCESS
-before = <i>frozenset</i>(train.reserved_seats())
-
-result = train.try_reserve(<u>"12A"</u>)
-<b>assert</b> result == Result.SUCCESS
-expected = before | {<u>"12A"</u>}
-<b>assert</b> train.reserved_seats() == expected
-
-again = train.try_reserve(<u>"12A"</u>)
-<b>assert</b> again == Result.ALREADY_RESERVED
-<b>assert</b> train.reserved_seats() == expected
-
-print_manifest(train)
-<b>assert</b> train.reserved_seats() == expected</code></pre>
-    </div>
-    <p>Der Test erkennt auch, wenn beim Buchen von 12A die Reservierung für 12B verschwindet. Er funktioniert mit beiden internen Darstellungen. Das ist eine praktische Probe für ${cite("mit-adt", "Repräsentationsunabhängigkeit")}.</p>
-
-    <h2>Wo die Abstraktion an ihre Grenze kommt</h2>
-    <p>Für den Ausdruck ist eine Momentaufnahme genau richtig. Beim Verkauf kann sie schon veraltet sein. Zeigt der Automat 12A als frei an, könnte jemand den Platz bis zum Bestätigen gebucht haben. Deshalb entscheidet die Buchungsoperation verbindlich über den Erfolg. Bei gleichzeitigen Anfragen muss das System Prüfung und Reservierung als einen unteilbaren Schritt ausführen. Unser Test mit aufeinanderfolgenden Aufrufen prüft diese Garantie noch nicht.</p>
-    <p>John Ousterhout beschreibt in ${cite("ousterhout-extract", "A Philosophy of Software Design")}, wie wichtig es ist, zu entscheiden, wer welches Detail kennen muss. Der Automat kann dem Buchungssystem die Koordination überlassen. Er muss aber wissen, dass eine Anzeige noch keine Zusage ist.</p>
-    <p>Läuft das Buchungssystem auf einem anderen Server, kann die Reservierung sogar dann erfolgreich sein, wenn der Automat keine Antwort erhält. Ein Timeout lässt den Ausgang offen. Das ist ein Beispiel für ${cite("spolsky-leaky", "Joel Spolskys Leaky Abstractions")}. Den Unterschied zwischen einer Ablehnung und einer fehlenden Bestätigung muss die Oberfläche erklären können.</p>
-
-    <h2>Der Drucktest</h2>
-    <p>Ich habe den Test mit drei Varianten ausgeführt. In allen drei Fällen standen 12A und 12B auf dem Ausdruck. Mit dem ursprünglichen <code>pop()</code> auf dem internen Set scheiterte die letzte Prüfung. Nach dem Druck war das Set leer.</p>
-    <p>Mit der Momentaufnahme und der neuen Druckschleife blieben beide Plätze belegt. Das galt auch, als ich intern das Set durch eine Liste ersetzte. Am Druckmodul musste ich dafür keine Zeile ändern.</p>
-    <p class="aside"><strong>Meine Prüffrage im Code-Review</strong><br>Kann ein Aufrufer über eine reine Abfrage versehentlich den Zustand verändern?</p>
-
-    <h2>Reservierungsexperiment</h2>
-    <p>Ich habe vier Varianten der Abfrage verglichen. Welche liefert dem Drucker einen stabilen Stand? Was kostet die Kopie? Und wie können zwei Automaten denselben Platz bestätigen, obwohl er nur einmal in der Belegung steht?</p>
+    <h2>Was muss nach einer Buchung stimmen?</h2>
+    <p>Die ${cite("mit-adt", "MIT-Unterlagen")} unterscheiden zwischen den Operationen eines Datentyps und seiner Implementierung. ${cite("meyer-oosc", "Bertrand Meyer")} liefert zwei präzise Begriffe für Tests. Eine <strong>Invariante</strong> verlangt hier, dass jeder reservierte Platz existiert. Eine <strong>Nachbedingung</strong> beschreibt, was ein Aufruf verändert hat. Bei Erfolg muss genau der angeforderte Platz hinzukommen. Eine Prüfung der Anzahl allein würde auch eine Buchung auf dem falschen Platz akzeptieren.</p>
+    <p>Ein Wechsel zur Liste wäre möglich, solange die Klasse selbst Duplikate verhindert. Dieses Verbergen einer veränderlichen Entscheidung beschreibt ${cite("parnas", "Parnas")} als Information Hiding.</p>
+    <h2>Wie groß sollte die Schnittstelle sein?</h2>
+    <p>Eine Belegungsliste braucht alle Plätze. Für eine einzelne Verfügbarkeitsabfrage reicht eine gezielte Methode. Die Kopie des ganzen Sets wäre dafür unnötig. ${cite("ousterhout-extract", "Ousterhout")} beschreibt, wie eine kleine Schnittstelle interne Arbeit verbergen kann. Sobald eine Methode Schalter für jeden Aufrufer braucht, lohnt sich ein Blick auf ${cite("metz-wrong", "Sandi Metz’ Kritik an voreiligen Abstraktionen")}.</p>
+    <p>Die Momentaufnahme garantiert keine spätere Buchung. Zwischen Lesen und Buchen kann ein anderer Aufrufer schneller sein. Das einfache Beispiel oben setzt aufeinanderfolgende Aufrufe voraus. Bei einem entfernten Dienst kommt hinzu, dass ein Timeout den Ausgang offenlassen kann. Diese Grenze der Abstraktion beschreibt ${cite("spolsky-leaky", "Joel Spolsky")}.</p>
+    <h2>Vier Varianten im Vergleich</h2>
+    <p>Die Fallstudie vergleicht direkte Rückgabe, Kopie, Live-Ansicht und Momentaufnahme. Für den Einstieg genügt der Vergleich der Abfragen. Kopierkosten und konkurrierende Buchungen sind getrennte Vertiefungen.</p>
     <a class="kwic-source soc-report" href="${reservationRoute}">${stamp(2)} Zum Versuchsbericht →</a>
-
     <h2>Grundlagen</h2>
     ${reference(0, "liskov-zilles")}
     ${reference(0, "parnas")}
     ${reference(0, "meyer-oosc")}
     ${reference(0, "ousterhout-extract")}
-
     <h2>Kursunterlagen, Code und Artikel</h2>
     ${reference(0, "mit-adt")}
     ${reference(0, "mit-rep")}

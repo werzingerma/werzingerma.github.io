@@ -118,7 +118,7 @@ function photoReport(d) {
     <article class="text photo-report">
       <div class="crumb"><a href="${theory}">← Dependency Injection</a></div>
       <h1>Fotoimport-Experiment</h1>
-      <p class="lede">Zwei Aufträge, sechs Fotos. Der Importer übernimmt wie erwartet vier Fotos. Trotzdem ist eins doppelt und ein anderes fehlt. Wie kann ein Test das übersehen?</p>
+      <p class="lede">Diese Fallstudie untersucht die Lebensdauer von Zustand. Ein gemeinsamer Speicher kann Daten zweier Aufträge vermischen, selbst wenn beide den Speicher per Konstruktor erhalten. Ein Vergleich mit getrennten Speichern macht den Unterschied sichtbar.</p>
       <a class="kwic-source" href="${photoRepo}" target="_blank" rel="noopener">Code und Messdaten auf GitHub ↗</a>
 
       <h2>Ein Fehler in sechs Schritten</h2>
