@@ -1,6 +1,24 @@
 # Max Werzinger
 
-[Portfolio](https://werzingerma.github.io/) · [Wissen](https://werzingerma.github.io/#wissen) · [Labor](https://werzingerma.github.io/#labor)
+[Portfolio](https://werzingerma.github.io/) · [Projekte](https://werzingerma.github.io/#projekte) · [Engineering Atlas](https://werzingerma.github.io/#baum)
+
+GitHub Pages veröffentlicht die statischen Dateien im Branch `main` mit Jekyll. Für die aktuelle Seite ist kein Angular-Build erforderlich. Die lokale Vorschau funktioniert direkt über `index.html`.
+
+- `index.html` enthält das Portfolio und die Navigation.
+- `site/catalog.js` enthält die acht Bereiche, Kapitel, Themen und Quellen. Die Reihenfolge der Themen bestimmt ihre Links. Neue Themen hinten anfügen, damit bestehende Links gültig bleiben.
+- `site/articles.js` enthält die Artikel. Einen neuen Beitrag als Funktion ergänzen und unter seinem Link in `articles` eintragen. Das Thema erscheint anschließend automatisch als verfügbar. `site/atlas.js` verwaltet die Navigation und die Bibliotheken.
+- `site/illustrations.js` zeichnet die Portfolio-Grafiken, `site/tree.js` den Skill Tree und die Kapitelbilder.
+- `site/portfolio.css` und `site/atlas.css` gestalten die jeweilige Ansicht.
+
+Für den Navigationstest nutzt `scripts/atlas-test.cjs` die vorhandene Playwright-Installation. Nach `npm ci` und `npx playwright install chromium` im Ordner `_engineering` im Projektstamm `node scripts/atlas-test.cjs` ausführen. Als optionales Argument kann eine veröffentlichte URL angegeben werden. Mit `CHROME_PATH` lässt sich ein vorhandener Chrome-Browser wählen.
+
+Die früheren Quellen bleiben im Repository. Die Ausschlüsse in `_config.yml` verhindern die Veröffentlichung der alten Seiten und des alten Bundles.
+
+---
+
+## Archiv der früheren Angular-Seite
+
+Die folgenden Hinweise gelten ausschließlich für die archivierte Version.
 
 Die Startseite ist eine statische Angular-Anwendung in `_engineering`. Jekyll schließt die alten Archive aus. Die Einträge in `redirects/` führen alte Links ins Wiki. Dazu kommen weder ein Backend noch ein API-Key auf GitHub Pages.
 

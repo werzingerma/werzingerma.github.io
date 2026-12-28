@@ -12,7 +12,7 @@ exclude:
   - README.md
   - vendor
   - node_modules
-  # Pause the public portfolio while keeping its sources intact.
+  # Keep the previous Angular site and archived content out of Pages.
   - index.md
   - redirects
   - assets

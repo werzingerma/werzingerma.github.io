@@ -1,5 +1,249 @@
 <!doctype html>
 <html lang="de">
-<head><meta charset="utf-8"><meta name="robots" content="noindex"><title></title></head>
-<body></body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Max Werzinger · Portfolio</title>
+
+    <meta
+      name="description"
+      content="Max Werzinger, Software Engineer &amp; AI Engineer. Projekte, Experimente und der Engineering Atlas mit Notizen, Codebeispielen und Quellen."
+    />
+    <meta name="theme-color" content="#0d1220" />
+    <link rel="icon" href="site/mw.svg" type="image/svg+xml" />
+    <style>
+      html {
+        background: #0d1220;
+        color-scheme: dark;
+        scrollbar-gutter: stable;
+      }
+      body {
+        margin: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+    <link id="portfolioCSS" rel="stylesheet" href="site/portfolio.css" />
+    <link id="wikiCSS" rel="stylesheet" href="site/atlas.css" media="not all" />
+    <script defer src="site/illustrations.js"></script>
+    <script defer src="site/catalog.js"></script>
+    <script defer src="site/articles.js"></script>
+    <script defer src="site/tree.js"></script>
+    <script defer src="site/atlas.js"></script>
+  </head>
+  <body>
+    <main id="start">
+      <noscript>Für den interaktiven Skill Tree bitte JavaScript aktivieren.</noscript>
+      <nav aria-label="Hauptnavigation">
+        <a class="logo" href="#start" aria-label="Max Werzinger, Startseite"
+          ><svg
+            viewBox="0 0 32 26"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.8"
+            stroke-linejoin="round"
+          >
+            <path d="M2 21V5L10 15L16 5V21L22 11L26 21L31 5" /></svg
+          ><span>Max Werzinger</span></a
+        ><a href="#projekte">Projekte</a><a href="#baum">Wiki</a
+        ><a href="https://github.com/werzingerma" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+      <section class="hero">
+        <canvas id="abend" aria-hidden="true"></canvas>
+        <div class="bio">
+          <div class="eyebrow">Software Engineer &amp; AI Engineer</div>
+          <h1>Hi, ich bin Max<span>.</span></h1>
+          <p>
+            Ich entwickle Software und beschäftige mich mit künstlicher Intelligenz. Hier zeige ich meine
+            Projekte und dokumentiere, was ich lerne, ausprobiere und hinterfrage.
+          </p>
+          <div class="cta">
+            <a class="primary" href="#projekte">Meine Projekte ↓</a
+            ><a class="secondary" href="#baum">Zum Wiki →</a>
+          </div>
+        </div>
+      </section>
+      <section class="items" id="projekte">
+        <div class="title">
+          <h2>Ausgewählte Projekte</h2>
+          <a href="https://github.com/werzingerma?tab=repositories" target="_blank" rel="noopener"
+            >Alle auf GitHub ↗</a
+          >
+        </div>
+        <article class="project readme">
+          <div class="copy">
+            <h3><canvas id="editor" aria-hidden="true"></canvas>Readmeo</h3>
+            <p>
+              Ich wollte mein GitHub-Profil umgestalten. Bei den Online-Editoren störte mich die Werbung
+              oder mir fehlten Funktionen.
+            </p>
+            <p>
+              Also habe ich einen lokalen Editor gebaut. Ich verschiebe Blöcke, sehe die Vorschau direkt
+              daneben und exportiere das Ergebnis als Markdown.
+            </p>
+            <div class="links">
+              <a href="https://github.com/werzingerma/readmeo" target="_blank" rel="noopener">GitHub ↗</a
+              ><a
+                href="#/software-architecture/1/1"
+                title="Separation of Concerns am Beispiel von Readmeo"
+                >Im Wiki lesen →</a
+              >
+            </div>
+          </div>
+          <figure>
+            <img
+              width="1400"
+              height="707"
+              src="site/readmeo.webp"
+              alt="Readmeo mit den verfügbaren Blöcken links, dem Editor in der Mitte und einer Vorschau des GitHub-Profils rechts"
+            />
+            <figcaption>Readmeo · Svelte 5, Tauri 2 und TypeScript</figcaption>
+          </figure>
+        </article>
+        <article class="project searchcase">
+          <div class="copy">
+            <h3><canvas id="lupe" aria-hidden="true"></canvas>Wiki Search</h3>
+            <p>
+              Ein einziges Wort entschied, ob meine alte Wiki-Suche die Notiz zu „Overfitting“ fand. Das
+              Wort war „Mein“.
+            </p>
+            <p>
+              Mit deutschen Suchanfragen teste ich seitdem, wann eine Wortsuche reicht und wann ein
+              lokales Embedding-Modell die Suche verbessert.
+            </p>
+            <div class="links">
+              <a href="https://github.com/werzingerma/wiki-search" target="_blank" rel="noopener"
+                >GitHub ↗</a
+              ><a href="#/ai-engineering/3/5" title="Hybrid Search im Engineering Atlas"
+                >Im Wiki lesen →</a
+              >
+            </div>
+          </div>
+          <figure>
+            <div class="results">
+              <div class="file">
+                <svg
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  aria-hidden="true"
+                >
+                  <circle cx="8" cy="8" r="5.6" />
+                  <path d="m12 12 5.5 5.5" /></svg
+                >Gesucht · Overfitting
+              </div>
+              <dl aria-label="Ergebnisse der ursprünglichen Wiki-Suche">
+                <div>
+                  <dt>Overfitting</dt>
+                  <dd>Gefunden</dd>
+                </div>
+                <div class="miss">
+                  <dt><mark>Mein</mark> Modell lernt auswendig</dt>
+                  <dd>Kein Treffer</dd>
+                </div>
+                <div>
+                  <dt>Modell lernt auswendig</dt>
+                  <dd>Gefunden</dd>
+                </div>
+              </dl>
+            </div>
+            <figcaption>Drei Anfragen an die ursprüngliche Wiki-Suche</figcaption>
+          </figure>
+        </article>
+        <article class="project pocket">
+          <div class="copy">
+            <h3><canvas id="arcade" aria-hidden="true"></canvas>Pocket Arcade</h3>
+            <p>
+              Kann ich im Flugmodus auf dem Handy Snake spielen, wenn das Spiel eigentlich eine Webseite
+              ist?
+            </p>
+            <p>
+              An einem Wochenende habe ich dafür eine kleine Spielesammlung gebaut. Ein Service Worker
+              speichert die Dateien beim ersten Besuch, damit die Spiele auch offline starten.
+            </p>
+            <div class="links">
+              <a href="https://github.com/werzingerma/pocket-arcade" target="_blank" rel="noopener"
+                >GitHub ↗</a
+              >
+            </div>
+          </div>
+          <figure>
+            <canvas
+              id="handheld"
+              width="216"
+              height="108"
+              role="img"
+              aria-label="Pixelillustration eines violetten Handhelds mit einem Snake-Spielfeld vor einer Berglandschaft"
+            ></canvas>
+            <figcaption>Pocket Arcade · Illustration zum Offline-Modus</figcaption>
+          </figure>
+        </article>
+      </section>
+      <a class="atlas" href="#baum"
+        ><div class="words">
+          <div class="eyebrow">Persönliches Wiki</div>
+          <h2>Engineering Atlas</h2>
+          <p>
+            Von Softwarearchitektur bis AI Engineering. Im Skill Tree findest du meine Notizen,
+            Codebeispiele und Quellen zu acht Bereichen.
+          </p>
+          <strong>Skill Tree öffnen →</strong>
+        </div>
+        <canvas id="mini" aria-hidden="true"></canvas
+      ></a>
+      <footer>
+        <span>Max Werzinger</span
+        ><a href="https://github.com/werzingerma" target="_blank" rel="noopener">GitHub ↗</a
+        ><a
+          href="https://www.linkedin.com/in/maximilian-werzinger-8b7939341"
+          target="_blank"
+          rel="noopener"
+          >LinkedIn ↗</a
+        >
+      </footer>
+    </main>
+    <main id="book" hidden>
+      <section id="atlas">
+        <div id="home">
+          <header>
+            <a class="portfolioLink" href="#start">← Portfolio</a>
+            <div class="nav">
+              <button id="tree" class="on">Skill Tree</button><button id="index">Register</button
+              ><a href="https://github.com/werzingerma" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </header>
+          <div class="bar">
+            <div>
+              <h1>Engineering Atlas</h1>
+              <small class="subtitle"
+                ><span id="areaCount"></span> Bereiche &nbsp;·&nbsp; <span id="topicCount"></span> Themen
+                &nbsp;·&nbsp; <span id="sourceCount"></span> Quellen</small
+              >
+            </div>
+            <div class="topbar">
+              <label class="search"
+                ><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <circle cx="8" cy="8" r="6" />
+                  <path d="m13 13 5 5" /></svg
+                ><input
+                  id="q"
+                  type="search"
+                  aria-label="Thema oder Quelle suchen"
+                  placeholder="Thema oder Quelle" /></label
+              ><button class="skyBtn" id="sky" aria-label="Tageslicht einschalten"></button>
+            </div>
+          </div>
+          <div id="map">
+            <div id="C">
+              <div class="stage"><div class="cam"></div></div>
+            </div>
+          </div>
+          <div id="list" hidden></div>
+        </div>
+        <div id="page" hidden></div>
+      </section>
+    </main>
+  </body>
 </html>
