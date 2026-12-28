@@ -1,7 +1,7 @@
 // The caller supplies an optional, validated retry count (0..10 or null).
 // This example only runs repeatable tasks. It has no production retry policy.
 function attemptLimit(options) {
-  return (options.retries || 3) + 1;
+  return (options.retries ?? 3) + 1;
 }
 
 export function describeJob(options) {

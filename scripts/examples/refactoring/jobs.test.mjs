@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { describeJob, runJob } from "./jobs.mjs";
 
-// Characterize what both public functions do before changing the implementation.
+// The first attempt always counts. Zero retries means no further attempts.
 for (const [options, expected] of [
   [{}, 4],
   [{ retries: null }, 4],
-  [{ retries: 0 }, 4],
+  [{ retries: 0 }, 1],
   [{ retries: 1 }, 2],
   [{ retries: 2 }, 3],
   [{ retries: 10 }, 11],
