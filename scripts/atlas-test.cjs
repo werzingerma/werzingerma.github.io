@@ -93,7 +93,9 @@ async function checkSketchPair(page, width) {
         assert.equal(await page.locator("#list .line").count(), 0);
       }
       await page.fill("#q", "KWIC");
-      assert.equal(await page.locator('#list .line[href="#/software-architecture/1/1/kwic"]').count(), 1);
+      const report = page.locator('#list .line[href="#/software-architecture/1/1/kwic"]');
+      assert.equal(await report.count(), 1);
+      assert.match(await report.textContent(), /^KWIC-Experiment/);
       await page.fill("#q", "Separation of Concerns");
       await click("#list .line");
       assert.equal(await page.textContent(".text h1"), "Separation of Concerns");
@@ -123,9 +125,11 @@ async function checkSketchPair(page, width) {
       );
       assert.deepEqual(samples, [[9, 20], [3, 20]]);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      assert.equal((await page.textContent(".text .kwic-source")).trim(), "Zum Versuchsbericht →");
       await click(".text .kwic-source");
       await page.reload({waitUntil:"load",timeout:30000});
-      assert.equal(await page.textContent(".kwic h1"), "Ein Index, drei Entwürfe");
+      assert.equal(await page.textContent(".kwic h1"), "KWIC-Experiment");
+      assert.equal(await page.locator(".kwic .lede + a.kwic-source").count(), 1);
       assert.equal(await page.locator(".kwic-matrix tbody tr").count(), 6);
       await checkSketchPair(page, width);
       assert.equal(await page.locator(".kwic img").count(), 3);
