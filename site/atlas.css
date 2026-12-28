@@ -1802,6 +1802,14 @@ a.node {
   .sketch-pair img + img { border-left: 0; border-top: 1px solid #2b3c4a; }
 }
 
+.shipping-matrix .files-3 { background: #95e3cc; color: #111923; }
+.shipping-matrix tfoot td { background: transparent; color: #99e6d1; }
+.shipping figure img { image-rendering: auto; }
+.shipping-matrix a { display: block; }
+@media (max-width: 640px) {
+  .shipping h1 { font-size: clamp(24px, 8.5vw, 36px); }
+}
+
 /* Reservierungsexperiment */
 .reservation figure img { image-rendering: auto; }
 .reservation h1 { overflow-wrap: anywhere; }

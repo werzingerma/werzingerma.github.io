@@ -39,6 +39,10 @@ const reports = new Map([
     title: "Reservierungsexperiment", keywords: "reservierung experiment sitzplatz fahrkartenautomat drucktest",
     topic: "Abstraktion und Kapselung", render: reservationReport,
   }],
+  [shippingRoute, {
+    title: "Versandexperiment", keywords: "versand experiment versandtarif versandkosten freigrenze shop filiale",
+    topic: "Coupling und Cohesion", render: shippingReport,
+  }],
 ]);
 
 function show() {
@@ -64,7 +68,8 @@ function show() {
     d.groups.forEach((g, j) => {
       if (g.name.toLowerCase().includes(term)) out += line(g.name, "Gruppe", route(i, j), d.name);
       g.topics.forEach((t, k) => {
-        if (t.toLowerCase().includes(term))
+        if (t.toLowerCase().includes(term) ||
+            (t === "Coupling und Cohesion" && "kopplung und kohäsion".includes(term)))
           out += line(t, "Thema", route(i, j, k), d.name + " / " + g.name);
       });
     });

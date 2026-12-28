@@ -100,6 +100,10 @@ async function checkSketchPair(page, width) {
       const reservation = '#list .line[href="#/software-architecture/1/2/reservierung"]';
       assert.equal(await page.locator(reservation).count(), 1);
       assert.match(await page.textContent(reservation), /^Reservierungsexperiment/);
+      await page.fill("#q", "Kohäsion");
+      assert.equal(await page.locator('#list .line[href="#/software-architecture/1/3"]').count(), 1);
+      await page.fill("#q", "Versandkosten");
+      assert.equal(await page.locator('#list .line[href="#/software-architecture/1/3/versand"]').count(), 1);
       await page.fill("#q", "Separation of Concerns");
       await click("#list .line");
       assert.equal(await page.textContent(".text h1"), "Separation of Concerns");
@@ -167,6 +171,25 @@ async function checkSketchPair(page, width) {
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await click(".reservation .crumb a");
       assert.equal(await page.textContent(".text h1"), "Abstraktion und Kapselung");
+      await click('.endlinks a[href="#/software-architecture/1/3"]');
+      assert.equal(await page.textContent(".text h1"), "Coupling und Cohesion");
+      assert.equal(await page.locator(".text .article-sketch").count(), 3);
+      await page.locator(".text img").evaluateAll((imgs) => Promise.all(imgs.map(img => img.decode())));
+      const bibliography = await page.locator(".text a.line").evaluateAll(els => els.map(el => el.href));
+      const cited = await page.locator(".text p a").evaluateAll(els => els.map(el => el.href));
+      assert.equal(new Set(bibliography).size, 8);
+      assert.deepEqual(new Set(cited), new Set(bibliography));
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await click(".text .soc-report");
+      await page.reload({waitUntil:"load",timeout:30000});
+      assert.equal(await page.textContent(".shipping h1"), "Versandexperiment");
+      assert.equal(await page.locator(".shipping-matrix tbody a").count(), 6);
+      assert.deepEqual(await page.locator(".shipping-matrix tfoot td").allTextContents(), ["11","10","10"]);
+      assert.equal(await page.locator(".shipping img").count(), 2);
+      await page.locator(".shipping img").evaluateAll((imgs) => Promise.all(imgs.map(img => img.decode())));
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await click(".shipping .crumb a");
+      assert.equal(await page.textContent(".text h1"), "Coupling und Cohesion");
       await click('.top a[href="#baum"]');
 
       let topics = 0,
