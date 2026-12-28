@@ -83,37 +83,78 @@ function separation() {
     return `<a href="${source.url}" target="_blank" rel="noopener">${label}</a>`;
   };
 
-  return `
-    <p class="lede">Ein Stichwortverzeichnis braucht zu viel Speicher. Du änderst, wie die Einträge gespeichert werden. Warum musst du plötzlich auch die Sortierung und die Druckausgabe anfassen?</p>
+  // Keep the word positions and their connecting paths in sync.
+  const title = ["sauberen", "code", "schreiben"];
+  const rotations = title.map((_, start) => {
+    const order = title.map((_, i) => (start + i) % title.length);
+    const words = order.map(i => `<span class="soc-word-${i}">${title[i]}</span>`).join("");
+    const paths = order.map((word, i) => {
+      const x = 50 + 100 * i;
+      const end = i === 0 ? 250 : x - 100;
+      return `<path class="soc-word-${word}" d="M${x} 0 C${x} 25 ${end} 15 ${end} 40"/>`;
+    });
+    return `<div class="soc-words" role="img" aria-label="${order.map(i => title[i]).join(" ")}">${words}</div>` +
+      (start === 2 ? "" : `<svg aria-hidden="true" viewBox="0 0 300 40" preserveAspectRatio="none">${paths.reverse().join("")}</svg>`);
+  }).join("");
 
-    <p>Vielleicht liegen alle drei Aufgaben bereits in eigenen Dateien. Trotzdem kann eine einzige Entscheidung alle drei verbinden. Wenn Sortierung und Ausgabe wissen müssen, an welcher Speicheradresse ein Eintrag beginnt, hängt ihr Code vom Speicherformat ab.</p>
-    <p><strong>Separation of Concerns</strong> bedeutet, die verschiedenen Anliegen eines Problems so auseinanderzuhalten, dass wir sie möglichst einzeln untersuchen und bearbeiten können. Ein <em>Concern</em> ist dabei eine Frage, die für das System eine Rolle spielt. Wie ein Eintrag aussieht, wie man ihn findet und wie er im Speicher liegt, sind drei solche Fragen.</p>
+  const cohort = (label, solved) => `
+    <div class="soc-cohort">
+      <div>${label} <strong>${solved} von 20</strong></div>
+      <div class="soc-dots" aria-hidden="true">${"<i></i>".repeat(solved)}${"<span></span>".repeat(20 - solved)}</div>
+    </div>`;
+
+  return `
+    <p class="lede">Du änderst das Speicherformat eines Stichwortverzeichnisses. Warum musst du plötzlich auch die Sortierung und die Druckausgabe anpassen?</p>
+    <p><strong>Separation of Concerns</strong> heißt, unterschiedliche Fragen möglichst unabhängig voneinander zu bearbeiten. Hier geht es darum, wie wir einen Eintrag speichern, wie wir ihn finden und wie wir ihn anzeigen.</p>
 
     <h2>Ein Titel unter drei Stichwörtern</h2>
-    <p>David Parnas untersucht in seinem ${cite("parnas", "Paper von 1972")} einen KWIC-Index. Die Abkürzung steht für <em>Key Word in Context</em>. Ein Titel soll sich unter jedem seiner Wörter finden lassen. Dazu wandert immer das erste Wort ans Ende, bis jedes Wort einmal vorne stand. Anschließend werden alle Varianten alphabetisch sortiert.</p>
-    <div class="codebox"><div>Aus „sauberen code schreiben“ wird</div><pre><code><b>code</b> schreiben sauberen
-<b>sauberen</b> code schreiben
-<b>schreiben</b> sauberen code</code></pre></div>
-    <p>Wer unter C nach „code“ sucht, findet den Titel und sieht die übrigen Wörter direkt daneben. Für dieses Beispiel genügen Kleinbuchstaben und einfache Leerzeichen.</p>
+    <p>David Parnas nutzt in seinem ${cite("parnas", "Paper von 1972")} einen KWIC-Index (<em>Key Word in Context</em>). Damit du einen Titel unter jedem seiner Wörter findest, wandert das erste Wort jeweils ans Ende.</p>
+    <figure class="soc-rotation">
+      <div class="soc-flow">
+        ${rotations}
+      </div>
+      <figcaption>Jede Zeile beginnt mit einem anderen Wort. Erst danach wird alphabetisch sortiert. Der Eintrag unter „code“ rückt dann ganz nach oben.</figcaption>
+    </figure>
 
-    <h2>Was heißt hier eigentlich „richtig“?</h2>
-    <p>In ${cite("dijkstra", "On the role of scientific thought")} beschreibt Edsger Dijkstra 1974, wie man einen Aspekt gründlich untersucht und die übrigen dabei im Blick behält. Auf unser Verzeichnis übertragen ergeben sich drei verschiedene Fragen.</p>
-    <p><strong>Korrektheit.</strong> Wäre „code sauberen schreiben“ ein gültiger Eintrag? Alle Wörter sind vorhanden. Trotzdem verletzt der Eintrag die Regel für die Verschiebung. Auf „code“ muss „schreiben“ folgen.</p>
-    <p><strong>Effizienz.</strong> Müssen alle Varianten als vollständige Texte im Speicher liegen? Wir könnten den Titel einmal ablegen und uns für jede Variante merken, bei welchem Wort sie beginnt.</p>
-    <p><strong>Nutzen.</strong> Soll „der lange weg“ auch unter „der“ erscheinen? Die bisherige Regel verlangt das. In einem Katalog mit tausenden Titeln könnte dieser Eintrag die Suche erschweren.</p>
-    <p>Das letzte Beispiel zeigt den praktischen Wert der Trennung. Fehlt „der“ trotz der vereinbarten Regel, suchen wir einen Fehler im Programm. Stört der korrekte Eintrag die Leser, müssen wir die Anforderung überdenken. Ein schnellerer Sortieralgorithmus hilft in keinem der beiden Fälle.</p>
+    <h2>Drei Fragen an dasselbe Programm</h2>
+    <p>In ${cite("dijkstra", "On the role of scientific thought")} beschreibt Edsger Dijkstra, wie wir einen Aspekt gründlich untersuchen und die anderen im Blick behalten. Probieren wir das am Index aus.</p>
+    <dl class="soc-lenses">
+      <dt><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7h2v2h2v2h1V9h2V7h2V5h2V3h2v4h-2v2h-2v2H9v2H5v-2H3V9H2z"/></svg>Korrektheit</dt>
+      <dd><p>Ist „code sauberen schreiben“ gültig? Alle Wörter sind da. Die Reihenfolge ist trotzdem falsch, denn auf „code“ muss „schreiben“ folgen.</p></dd>
+      <dt><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h6v2h-2v2H9v2h5v2h-2v2h-2v2H8v2H5v-3h1V9H2V7h2V5h1V3h2z"/></svg>Effizienz</dt>
+      <dd><p>Müssen wir alle drei Texte speichern? Wir könnten den Titel einmal ablegen und uns für jede Variante nur das Startwort merken.</p></dd>
+      <dt><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M1 2h2v12H1zM4 3h6v1h4v7h-4v-1H4zM4 14v1H0v-1z"/></svg>Nutzen</dt>
+      <dd><p>Hilft der Eintrag „der lange weg“ unter „der“ bei der Suche? In einem großen Katalog stehen dort vielleicht Tausende von Titeln.</p></dd>
+    </dl>
+    <p>Fehlt „der“ entgegen der vereinbarten Regel, suchen wir einen Fehler im Code. Stört der korrekte Eintrag die Leser, sollten wir die Regel überdenken.</p>
 
-    <h2>Wo gehört das Wissen über die Speicherung hin?</h2>
-    <p>Parnas entwirft für dieselbe Aufgabe zwei Systeme. Für ihn ist ein Modul eine zugewiesene Verantwortung. Was diese Verantwortung umfasst, entscheidet darüber, welche Teile bei einer Änderung zusammenarbeiten müssen.</p>
-    <p><strong>Im ersten Entwurf folgt die Aufteilung dem Ablauf.</strong> Ein Modul liest Zeilen ein, eines erzeugt Verschiebungen, eines sortiert und eines druckt. Ein weiteres steuert den Ablauf. Für jede Verschiebung wird ein Paar aus Zeilennummer und Startadresse abgelegt. Sortierung und Ausgabe müssen beide verstehen, wie sie aus diesem Paar und dem ursprünglichen Text die richtigen Zeichen lesen.</p>
-    <p>Angenommen, für kurze Kataloge wollen wir jede Variante fertig als Text speichern. Jetzt verlieren die Adressen ihre Bedeutung. Auch die Sortierung und die Ausgabe müssen wir anpassen, obwohl weder die alphabetische Reihenfolge noch das Druckbild geändert werden soll.</p>
-    <p><strong>Im zweiten Entwurf bleibt die Speicherentscheidung im zuständigen Modul.</strong> Die anderen Teile können beispielsweise ein bestimmtes Zeichen einer Verschiebung anfordern. Das Modul darf es aus einem fertigen Text lesen oder seine Position im Original berechnen. Solange die Antwort dem vereinbarten Verhalten entspricht, funktioniert die Sortierung in beiden Fällen.</p>
-    <p>Parnas nennt dieses Entwurfsprinzip <strong>Information Hiding</strong>. Die entscheidende Frage beim Aufteilen lautet für ihn, welche schwierige oder veränderliche Entscheidung ein Modul für den Rest des Systems übernehmen kann.</p>
+    <h2>Wer muss das Speicherformat kennen?</h2>
+    <p>Parnas vergleicht zwei Entwürfe für dasselbe Verzeichnis. Stell dir vor, du möchtest jedes Stichwort künftig als fertigen Text speichern. Entscheidend ist, wer bisher die Speicheradressen ausliest.</p>
+    <figure class="soc-designs">
+      <div class="soc-pair">
+        <div>
+          <strong>Geteiltes Speicherformat</strong>
+          <div class="soc-origin">${stamp(3)} Zeile + Adresse</div>
+          <div class="soc-branches"><span>Sortierung</span><span>Ausgabe</span></div>
+          <small>Beide lesen die Adresse.</small>
+        </div>
+        <div>
+          <strong>Information Hiding</strong>
+          <div class="soc-origin">${stamp(6)} Zeichen abfragen</div>
+          <div class="soc-branches"><span>Sortierung</span><span>Ausgabe</span></div>
+          <small>Beide nutzen die Abfrage.</small>
+        </div>
+      </div>
+      <figcaption>Im ersten Entwurf kennen drei Module das Speicherformat. Im zweiten kennt es nur das Modul, das die Zeichen liefert.</figcaption>
+    </figure>
+    <p><strong>Im ersten Entwurf</strong> folgt die Aufteilung dem Ablauf. Ein Modul liest Zeilen ein, eines erzeugt Verschiebungen, eines sortiert und eines druckt. Ein weiteres steuert den Ablauf. Für jede Verschiebung speichert das Programm die Zeilennummer und eine Startadresse. Sortierung und Druck müssen beide aus diesem Paar den Text rekonstruieren.</p>
+    <p><strong>Im zweiten Entwurf</strong> können die beiden Module ein Zeichen an einer bestimmten Position anfordern. Ob es aus einer fertigen Variante stammt oder aus dem Original berechnet wird, bleibt hinter der Abfrage verborgen.</p>
+    <p class="aside"><strong>Information Hiding</strong><br>Parnas empfiehlt, zuerst schwierige oder veränderliche Entscheidungen zu suchen. Welche davon kann ein Modul für alle anderen übernehmen?</p>
 
     <h2>Wie viel muss die Sortierung wissen?</h2>
-    <p>John Ousterhout nennt ein Modul <em>tief</em>, wenn es mit einer leicht verständlichen Schnittstelle viel Arbeit übernimmt. Zur Schnittstelle zählen auch Regeln, die in keiner Methodensignatur stehen. Muss ich eine bestimmte Reihenfolge einhalten? Darf ich dieselben Daten zweimal lesen? Welche Fehler können auftreten? Sein Buch ${cite("ousterhout", "A Philosophy of Software Design")} und seine ${cite("ousterhout-modules", "Stanford-Vorlesung")} erklären, wie solche Details den Aufwand für die Aufrufer bestimmen.</p>
-    <p>Ousterhout bezeichnet es als <strong>Information Leakage</strong>, wenn sich Wissen über ein internes Detail auf mehrere Module verteilt. Eine häufige Ursache nennt er <em>Temporal Decomposition</em>. Wir ziehen Grenzen entlang der zeitlichen Abfolge. Im ersten KWIC-Entwurf liegen Sortieren und Drucken zeitlich auseinander, beide kennen aber das Format derselben Adresstabelle.</p>
-    <p>Im KWIC-Beispiel genügt der Sortierung eine Folge von Texten. Der folgende Python-Code vereinfacht Parnas’ zeichenweisen Zugriff auf ganze Einträge. Für jedes Wort einer Zeile liefert die Funktion eine Verschiebung. In welcher Reihenfolge sie die Varianten liefert, bleibt offen.</p>
+    <p>John Ousterhout nennt ein Modul <em>tief</em>, wenn es mit einer leicht verständlichen Schnittstelle viel Arbeit übernimmt. Zum Vertrag gehören auch Regeln, die in keiner Methodensignatur stehen. Darf ich Daten zweimal lesen? In welcher Reihenfolge kommen die Einträge?</p>
+    <p>In ${cite("ousterhout", "A Philosophy of Software Design")} und seiner ${cite("ousterhout-modules", "Stanford-Vorlesung")} beschreibt er, wie internes Wissen in andere Module gelangt (<em>Information Leakage</em>). Eine Ursache ist die Aufteilung nach der zeitlichen Abfolge (<em>Temporal Decomposition</em>). Genau das passiert im ersten Entwurf. Sortieren und Drucken sind getrennte Schritte, teilen aber das Wissen über die Adresstabelle.</p>
+    <p>Im folgenden Python-Beispiel genügt der Sortierung eine Folge ganzer Texte. Das vereinfacht Parnas’ zeichenweisen Zugriff.</p>
     <div class="codebox"><div>Python · Einträge erzeugen und sortieren</div><pre><code><b>def</b> <i>shifts</i>(line):
     words = line.split()
     <b>for</b> i <b>in</b> range(len(words)):
@@ -141,26 +182,41 @@ expected = [
 
 <b>assert</b> sorted(shifts(title)) == expected
 <b>assert</b> kwic([title]) == expected</code></pre></div>
-    <p>Der erste Test sortiert vor dem Vergleich. Er prüft, ob alle Varianten in der richtigen Anzahl vorhanden sind, und lässt die Reihenfolge der Erzeugung offen. Der zweite Test prüft die tatsächliche Ausgabe. Hier würden wir einen Sortierfehler übersehen, wenn wir das Ergebnis vor dem Vergleich noch einmal sortierten.</p>
+    <dl class="soc-tests">
+      <dt><code>shifts</code></dt><dd>Alle Varianten müssen in der richtigen Anzahl vorkommen. Vor dem Vergleich darf der Test sie sortieren.</dd>
+      <dt><code>kwic</code></dt><dd>Die Ausgabe muss bereits sortiert sein. Würde der Test selbst sortieren, könnte er einen Fehler verdecken.</dd>
+    </dl>
 
     <h2>Wann erschwert eine Trennung das Verständnis?</h2>
-    <p>Wenn wir das Aufteilen der Wortliste und das Zusammenfügen in zwei weitere Funktionen auslagern, muss ein Leser möglicherweise zwischen drei Stellen wechseln, um die eine Verschiebungsregel zu verstehen. Ousterhout spricht von einem <em>flachen Modul</em>, wenn das Erlernen der Schnittstelle fast so viel Aufwand macht wie die Arbeit, die sie dem Aufrufer abnimmt.</p>
-    <p>Beim Lesen von Studien lohnt es sich, zwei Fragen getrennt zu betrachten. Wie gut kann jemand eine konkrete Änderung durchführen? Und wie gut versteht dieselbe Person den bestehenden Code?</p>
-    <p>In einem ${cite("tempero-2023", "Experiment von Tempero, Blincoe und Lottridge (2023)")} lösten 9 von 20 Studierenden die Änderungsaufgabe im stärker modularisierten Entwurf korrekt. In der anderen Gruppe waren es 3 von 20. Bei den Verständnisfragen schnitt die erste Gruppe im Mittel etwas schlechter ab. Dieser Unterschied war statistisch nicht eindeutig. Die Entwürfe unterschieden sich unter anderem auch in ihrer Vererbungshierarchie.</p>
-    <p>Eine ${cite("tempero-2024", "weitere Studie von 2024")} verglich für zwei Aufgaben jeweils eine einzelne Funktion mit mehreren Teilfunktionen. Bei der Verarbeitung von Wetterdaten schnitt die einzelne Funktion besser ab, bei der Datumsberechnung die aufgeteilte Variante. Ein allgemeiner Vorteil für die Verständlichkeit ließ sich daraus nicht ableiten.</p>
-    <p>${cite("costa-2026", "Silva da Costa und Kollegen (2026)")} beobachteten die Blickbewegungen von 32 Java-Anfängern. Bei zwei Aufgaben halfen ausgelagerte Methoden. Bei einfachen Berechnungen wie der Fläche eines Quadrats kostete das Wechseln zwischen Aufruf und Methode Zeit. Die Teilnehmenden bevorzugten oft den aufgeteilten Code, auch wenn sie damit länger brauchten.</p>
-    <p>Die beiden letzten Studien untersuchen das Auslagern von Funktionen. Sie geben uns keinen Grenzwert für die Größe einer Klasse und testen auch keine vollständige Systemarchitektur. Für ein Code-Review würde ich daher fragen, ob der Leser nach dem Auslagern ein Detail überspringen kann oder ihm jetzt in eine andere Datei folgen muss.</p>
+    <p>Lagern wir das Aufteilen und Zusammensetzen der Wörter in zwei weitere Funktionen aus, muss ein Leser womöglich zwischen drei Stellen wechseln, um die Verschiebung zu verstehen. Ousterhout spricht von einem <em>flachen Modul</em>, wenn das Erlernen der Schnittstelle fast so viel Aufwand macht wie die Arbeit, die sie abnimmt.</p>
+    <p>Was bedeutet das für eine konkrete Änderung? ${cite("tempero-2023", "Tempero, Blincoe und Lottridge (2023)")} ließen 40 Studierende eine Änderung am Code vornehmen und stellten ihnen Fragen zum Code.</p>
+    <figure class="soc-study">
+      <div>
+        <strong>Wer konnte den Code erfolgreich ändern?</strong>
+        ${cohort("Stärker modularisiert", 9)}
+        ${cohort("Weniger modularisiert", 3)}
+      </div>
+      <figcaption>Ein Feld steht für eine Person. Ausgefüllte Felder markieren Änderungen, die alle Tests bestanden.</figcaption>
+    </figure>
+    <p><strong>Haben die Studierenden den Code auch besser verstanden?</strong> Bei den Verständnisfragen schnitt die erste Gruppe im Mittel etwas schlechter ab. Der Unterschied war statistisch nicht eindeutig. Die beiden Entwürfe unterschieden sich unter anderem auch in ihrer Vererbungshierarchie.</p>
+    <p>Eine ${cite("tempero-2024", "weitere Studie von 2024")} verglich eine einzelne Funktion mit mehreren Teilfunktionen. Bei der Verarbeitung von Wetterdaten schnitt die einzelne Funktion besser ab, bei der Datumsberechnung die aufgeteilte Variante.</p>
+    <p>${cite("costa-2026", "Silva da Costa und Kollegen (2026)")} beobachteten die Blickbewegungen von 32 Java-Anfängern. Bei zwei Aufgaben halfen ausgelagerte Methoden. Bei einfachen Berechnungen wie der Fläche eines Quadrats kostete das Wechseln zwischen Aufruf und Methode Zeit.</p>
+    <p>Beide Studien untersuchen Funktionen. Aus ihnen lässt sich keine ideale Klassengröße ableiten. Im Code-Review frage ich mich deshalb, ob ich jetzt ein Detail überspringen kann oder ihm in eine andere Datei folgen muss.</p>
 
     <h2>Die Gegenprobe für den eigenen Entwurf</h2>
-    <p>${cite("sullivan-kwic", "Sullivan und Kollegen")} haben die beiden KWIC-Entwürfe bereits 2001 mit einem ökonomischen Modell verglichen. Unter ihren Annahmen hatte Parnas’ zweiter Entwurf den höheren Wert. Wie viel die gewonnene Flexibilität wert ist, hängt unter anderem davon ab, welche Änderungen im jeweiligen Einsatzgebiet zu erwarten sind. Die Arbeit modelliert diese Annahmen. Sie misst keine eingesparte Entwicklungszeit.</p>
-    <p>Bei einem kleinen Katalog würde ich deshalb zuerst zwei konkrete Änderungswünsche durchspielen.</p>
-    <p><strong>„Wir wollen Varianten erst beim Abruf berechnen.“</strong> Hier hilft eine Grenze um die Erzeugung. Sortierung und Druck brauchen weiterhin dieselben Texte. Ob der Speicher insgesamt reicht, prüfen wir mit realistischen Eingabedaten.</p>
-    <p><strong>„Unter Wörtern wie der, die und das soll kein Titel mehr auftauchen.“</strong> Jetzt ändert sich, welche Einträge wir überhaupt anzeigen. Eine Auswahlregel kann vor der Sortierung die unerwünschten Einträge herausfiltern. Für „der lange weg“ entfällt dann der Eintrag unter D. In „weg der lange“ bleibt das Wort „der“ erhalten. Würden wir es schon beim Einlesen löschen, ginge ein Teil des Titels verloren.</p>
+    <p>${cite("sullivan-kwic", "Sullivan und Kollegen")} verglichen die beiden KWIC-Entwürfe 2001 mit einem ökonomischen Modell. Unter ihren Annahmen hatte der zweite Entwurf den höheren Wert. Welche Modulgrenze sich lohnt, hängt davon ab, welche Änderungen wir erwarten. Das Modell liefert keine gemessenen Entwicklungszeiten.</p>
+    <p><strong>Was, wenn wir die Varianten erst beim Abruf berechnen?</strong> Die Grenze um die Erzeugung hilft. Sortierung und Druck brauchen weiterhin dieselben Texte. Den tatsächlichen Speicherbedarf müssen wir messen.</p>
+    <p><strong>Was, wenn Titel unter „der“ verschwinden sollen?</strong> Dann filtern wir die fertigen Einträge nach ihrem ersten Wort. Würden wir „der“ schon beim Einlesen löschen, ginge ein Teil des Titels verloren.</p>
+    <figure class="soc-filter">
+      <div><del>der lange weg</del><span>entfällt</span></div>
+      <div>lange weg <b>der</b><span>bleibt</span></div>
+      <div>weg <b>der</b> lange<span>bleibt</span></div>
+      <figcaption>Das Stoppwort bleibt im Kontext der anderen Stichwörter erhalten.</figcaption>
+    </figure>
     <p class="aside"><strong>Meine Prüffrage</strong><br>Welche Entscheidung kann ich nach dieser Trennung ändern, ohne dass andere Teile des Programms wissen müssen, wie ich sie getroffen habe?</p>
-
     <h2>KWIC im Experiment</h2>
-    <p>Was ändert sich tatsächlich, wenn wir die Speicherung austauschen? Ich habe dieselbe Aufgabe dreimal in Python umgesetzt und sechs Änderungen an jedem Entwurf ausprobiert.</p>
-    <a class="kwic-source" href="${kwicRoute}">Ein Index, drei Entwürfe · Zum Versuchsbericht →</a>
+    <p>Ich habe drei Varianten in Python umgesetzt und an jeder sechs Änderungen ausprobiert. Beim Speicherformat und beim Stoppwortfilter haben sich unterschiedliche Modulgrenzen bewährt.</p>
+    <a class="kwic-source soc-report" href="${kwicRoute}">${stamp(2)} Ein Index, drei Entwürfe · Zum Versuchsbericht →</a>
     <h2>Grundlagen</h2>
     ${reference(0, "dijkstra")}
     ${reference(0, "parnas")}
