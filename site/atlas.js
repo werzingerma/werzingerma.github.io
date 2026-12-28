@@ -30,6 +30,17 @@ function link(name, url, description = "") {
     (url ? "</a>" : "</div>")
   );
 }
+const reports = new Map([
+  [kwicRoute, {
+    title: "KWIC-Experiment", keywords: "kwic experiment ein index, drei entwürfe",
+    topic: "KWIC", render: kwicReport,
+  }],
+  [reservationRoute, {
+    title: "Reservierungsexperiment", keywords: "reservierung experiment sitzplatz fahrkartenautomat drucktest",
+    topic: "Abstraktion und Kapselung", render: reservationReport,
+  }],
+]);
+
 function show() {
   $("list").hidden = !mode;
   $("map").hidden = !!mode;
@@ -41,8 +52,12 @@ function show() {
   }
   let term = $("q").value.trim().toLowerCase(),
     out = "";
-  if (term && "kwic-experiment ein index, drei entwürfe".includes(term.replace("kwic ", "kwic-")))
-    out += line("KWIC-Experiment", "Experiment", kwicRoute, "Software Architecture · KWIC");
+  if (term) {
+    for (const [url, report] of reports) {
+      if (report.title.toLowerCase().includes(term) || report.keywords.includes(term))
+        out += line(report.title, "Experiment", url, "Software Architecture · " + report.topic);
+    }
+  }
   data.forEach((d, i) => {
     if (!term || d.name.toLowerCase().includes(term)) out += line(d.name, n(i) + " Themen", route(i));
     if (!term) return;
@@ -113,12 +128,12 @@ function loadPage(h = location.hash) {
     const d = data[i];
     let isArticle = !!d.groups[group]?.topics[topic],
       library = j === "quellen";
-    const experiment = h === kwicRoute;
+    const experiment = reports.get(h);
     document.title =
-      (experiment ? "KWIC-Experiment" : isArticle ? d.groups[group].topics[topic] : library ? "Quellen" : d.name) + " · Engineering Atlas";
+      (experiment ? experiment.title : isArticle ? d.groups[group].topics[topic] : library ? "Quellen" : d.name) + " · Engineering Atlas";
     $("page").className = isArticle || library ? "reader" : "agenda";
     $("page").style.setProperty("--chapter", palettes[group] || "var(--warm)");
-    $("page").innerHTML = experiment ? kwicReport(d) : isArticle ? article(d) : library ? libraryPage(d) : agenda(d);
+    $("page").innerHTML = experiment ? experiment.render(d) : isArticle ? article(d) : library ? libraryPage(d) : agenda(d);
     landscape();
   }
   window.scrollTo(0, 0);

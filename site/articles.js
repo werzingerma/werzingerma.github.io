@@ -315,6 +315,10 @@ print_manifest(train)
     <p>Mit der Momentaufnahme und der neuen Druckschleife blieben beide Plätze belegt. Das galt auch, als ich intern das Set durch eine Liste ersetzte. Am Druckmodul musste ich dafür keine Zeile ändern.</p>
     <p class="aside"><strong>Meine Prüffrage im Code-Review</strong><br>Kann ein Aufrufer über eine reine Abfrage versehentlich den Zustand verändern?</p>
 
+    <h2>Reservierungsexperiment</h2>
+    <p>Ich habe vier Varianten der Abfrage verglichen. Welche liefert dem Drucker einen stabilen Stand? Was kostet die Kopie? Und wie können zwei Automaten denselben Platz bestätigen, obwohl er nur einmal in der Belegung steht?</p>
+    <a class="kwic-source soc-report" href="${reservationRoute}">${stamp(2)} Zum Versuchsbericht →</a>
+
     <h2>Grundlagen</h2>
     ${reference(0, "liskov-zilles")}
     ${reference(0, "parnas")}

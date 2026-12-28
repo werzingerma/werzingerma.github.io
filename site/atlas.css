@@ -1802,6 +1802,36 @@ a.node {
   .sketch-pair img + img { border-left: 0; border-top: 1px solid #2b3c4a; }
 }
 
+/* Reservierungsexperiment */
+.reservation figure img { image-rendering: auto; }
+.reservation h1 { overflow-wrap: anywhere; }
+.reservation-grid {
+  width: 100%;
+  overflow-wrap: normal;
+  margin: 24px 0;
+  border-spacing: 3px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.reservation-grid caption {
+  text-align: left;
+  color: #aab8bc;
+  font: 14px/1.5 Consolas, monospace;
+  margin-bottom: 6px;
+}
+.reservation-grid :is(th, td) { padding: 10px 6px; text-align: center; }
+.reservation-grid th:first-child { text-align: left; }
+.reservation-grid tbody th { font-weight: 500; color: #d3dee6; }
+.reservation-grid tbody td { white-space: nowrap; background: #203442; border-radius: 4px; }
+.reservation-grid .hit { color: #9ce8d3; background: #1d403b; font-weight: 600; }
+.reservation-grid .warning { color: #ffbfab; background: #4a2d2b; font-weight: 600; }
+.reservation-grid tfoot { color: #99e6d1; font-weight: 600; }
+@media (max-width: 640px) {
+  .reservation h1 { font-size: clamp(22px, 7.5vw, 36px); }
+  .reservation-grid { font-size: clamp(13px, 3.65vw, 16px); border-spacing: 2px; }
+  .reservation-grid :is(th, td) { padding: 9px 3px; }
+}
+
 /* Abstraktion und Kapselung */
 .ab-concepts {
   width: 100%;

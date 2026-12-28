@@ -96,6 +96,10 @@ async function checkSketchPair(page, width) {
       const report = page.locator('#list .line[href="#/software-architecture/1/1/kwic"]');
       assert.equal(await report.count(), 1);
       assert.match(await report.textContent(), /^KWIC-Experiment/);
+      await page.fill("#q", "Reservierung");
+      const reservation = '#list .line[href="#/software-architecture/1/2/reservierung"]';
+      assert.equal(await page.locator(reservation).count(), 1);
+      assert.match(await page.textContent(reservation), /^Reservierungsexperiment/);
       await page.fill("#q", "Separation of Concerns");
       await click("#list .line");
       assert.equal(await page.textContent(".text h1"), "Separation of Concerns");
@@ -152,6 +156,17 @@ async function checkSketchPair(page, width) {
       assert.equal(new Set(sources).size, 9);
       assert.deepEqual(new Set(inline), new Set(sources));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await click(".text .soc-report");
+      await page.reload({waitUntil:"load",timeout:30000});
+      assert.equal(await page.textContent(".reservation h1"), "Reservierungsexperiment");
+      assert.equal(await page.locator(".reservation .faults tbody tr").count(), 6);
+      assert.deepEqual(await page.locator(".faults tfoot td").allTextContents(), ["3 / 6", "5 / 6", "6 / 6"]);
+      assert.equal(await page.locator(".reservation .article-sketch").count(), 3);
+      await page.locator(".reservation img").evaluateAll((imgs) => Promise.all(imgs.map(img => img.decode())));
+      await checkSketchPair(page, width);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await click(".reservation .crumb a");
+      assert.equal(await page.textContent(".text h1"), "Abstraktion und Kapselung");
       await click('.top a[href="#baum"]');
 
       let topics = 0,
