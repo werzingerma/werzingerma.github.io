@@ -51,7 +51,16 @@ const reports = new Map([
     title: "Trefferexperiment", keywords: "treffer experiment schadensberechnung rüstung reihenfolge",
     topic: "Design Patterns und Anti-Patterns", render: hitReport,
   }],
+  [photoRoute, {
+    title: "Fotoimport-Experiment", keywords: "fotoimport experiment duplikate sqlite speicher",
+    topic: "Dependency Injection", render: photoReport,
+  }],
 ]);
+
+const injectionTerms = [
+  "di", "ioc", "inversion of control", "constructor injection", "konstruktorinjektion",
+  "service locator", "composition root", "captive dependency", "lebensdauer", "scope",
+];
 
 const patternTerms = [
   "entwurfsmuster", "antipattern", "strategy", "decorator", "observer",
@@ -90,6 +99,7 @@ function show() {
         if (t.toLowerCase().includes(term) ||
             (t === "Coupling und Cohesion" && "kopplung und kohäsion".includes(term)) ||
             (t === "Design Patterns und Anti-Patterns" && patternTerms.some(name => name.startsWith(term))) ||
+            (t === "Dependency Injection" && injectionTerms.some(name => name.startsWith(term))) ||
             (t === "SOLID, DRY, KISS, YAGNI" && principleTerms.some(name => name.startsWith(term))))
           out += line(t, "Thema", route(i, j, k), d.name + " / " + g.name);
       });

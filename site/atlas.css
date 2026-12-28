@@ -1818,8 +1818,11 @@ a.node {
   border-radius: 6px;
   font: bold 18px/30px Consolas, monospace;
 }
-.hit-report figure img, .ci-report figure img { image-rendering: auto; }
-.hit-report pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.photo-report figure img, .hit-report figure img, .ci-report figure img { image-rendering: auto; }
+.photo-report pre, .hit-report pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.photo-matrix td { width: 23%; white-space: nowrap; }
+.photo-matrix .correct { color: #a4e9d8; background: #193b36; }
+.photo-matrix th small { display: block; }
 .hit-matrix thead th, .hit-matrix td { white-space: nowrap; }
 .hit-matrix td { width: 18%; }
 .hit-matrix tbody tr:first-child td { color: #a4e9d8; background: #193b36; }
@@ -1830,7 +1833,7 @@ a.node {
 .shipping figure img { image-rendering: auto; }
 .shipping-matrix a { display: block; }
 @media (max-width: 640px) {
-  .shipping h1, .ci-report h1, .hit-report h1 { font-size: clamp(24px, 8.5vw, 36px); }
+  .shipping h1, .ci-report h1, .hit-report h1, .photo-report h1 { font-size: clamp(24px, 8.5vw, 36px); }
 }
 
 /* Reservierungsexperiment */

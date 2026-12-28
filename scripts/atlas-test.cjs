@@ -114,6 +114,12 @@ async function checkSketchPair(page, width) {
       }
       await page.fill("#q", "Rüstung");
       assert.equal(await page.locator('#list .line[href="#/software-architecture/1/5/treffer"]').count(), 1);
+      for (const term of ["Service Locator", "Composition Root", "Lebensdauer"]) {
+        await page.fill("#q", term);
+        assert.equal(await page.locator('#list .line[href="#/software-architecture/1/6"]').count(), 1);
+      }
+      await page.fill("#q", "Fotoimport");
+      assert.equal(await page.locator('#list .line[href="#/software-architecture/1/6/fotoimport"]').count(), 1);
       await page.fill("#q", "Separation of Concerns");
       await click("#list .line");
       assert.equal(await page.textContent(".text h1"), "Separation of Concerns");
@@ -239,6 +245,25 @@ async function checkSketchPair(page, width) {
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await click(".hit-report .crumb a");
       assert.equal(await page.textContent(".text h1"), "Design Patterns und Anti-Patterns");
+      await click('.endlinks a[href="#/software-architecture/1/6"]');
+      assert.equal(await page.textContent(".text h1"), "Dependency Injection");
+      const diSources = await page.locator(".text a.line").evaluateAll(els => els.map(el => el.href));
+      const diCitations = await page.locator(".text p a").evaluateAll(els => els.map(el => el.href));
+      assert.equal(new Set(diSources).size, 9);
+      assert.deepEqual(new Set(diCitations), new Set(diSources));
+      assert.equal(await page.locator(".text img").count(), 3);
+      await page.locator(".text img").evaluateAll(imgs => Promise.all(imgs.map(img => img.decode())));
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await click(".text .soc-report");
+      await page.reload({waitUntil:"load",timeout:30000});
+      assert.equal(await page.textContent(".photo-report h1"), "Fotoimport-Experiment");
+      assert.deepEqual(await page.locator(".photo-matrix tbody td").allTextContents(),
+        ["0", "0", "0", "13.860", "13.740", "13.740", "9.336", "0"]);
+      assert.equal(await page.locator(".photo-report img").count(), 2);
+      await page.locator(".photo-report img").evaluateAll(imgs => Promise.all(imgs.map(img => img.decode())));
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await click(".photo-report .crumb a");
+      assert.equal(await page.textContent(".text h1"), "Dependency Injection");
       await click('.top a[href="#baum"]');
 
       let topics = 0,

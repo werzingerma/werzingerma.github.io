@@ -50,6 +50,7 @@ const articles = {
   "#/software-architecture/1/3": coupling,
   "#/software-architecture/1/4": principles,
   "#/software-architecture/1/5": designPatterns,
+  "#/software-architecture/1/6": dependencyInjection,
   "#/security-engineering/1/1": () => introduction(1, 3),
   "#/site-reliability/1/1": () => introduction(2, 2),
   "#/performance/1/1": () => introduction(3, 5),
