@@ -1,5 +1,4 @@
-﻿const { readFileSync } = require("node:fs");
-const { createRequire } = require("node:module");
+﻿const { createRequire } = require("node:module");
 const { chromium } = createRequire(
   require("node:path").resolve(__dirname, "../_engineering/package.json"),
 )("playwright");
@@ -61,6 +60,17 @@ async function checkSketchPair(page, width) {
       assert.equal(await page.textContent(".text h1"), "Hybrid Search");
       await page.reload({ waitUntil: "load", timeout: 30000 });
       assert.equal(await page.textContent(".text h1"), "Hybrid Search");
+      const shortPages = await page.evaluate(() =>
+        Object.keys(articles).filter(url => shortArticles.has(articles[url])));
+      assert.equal(shortPages.length, 8);
+      for (const hash of shortPages) {
+        await page.goto(target.split("#")[0] + hash);
+        await page.waitForFunction(url => document.querySelector(".text h1")?.textContent ===
+          data[area].groups[group]?.topics[topic] && route(area, group, topic) === url, hash);
+        assert.equal(await page.textContent(".short-label"), "Kurzbeitrag");
+        assert(await page.locator('.text a.line[href^="https://"]').count() > 0);
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      }
       await click(".top .portfolioLink");
       await click(".secondary");
       assert.equal(await page.locator(".node").count(), 8);
@@ -92,6 +102,8 @@ async function checkSketchPair(page, width) {
         await page.fill("#q", term);
         assert.equal(await page.locator("#list .line").count(), 0);
       }
+      await page.fill("#q", "RRF");
+      assert.equal(await page.locator('#list .line[href="#/ai-engineering/3/5"]').count(), 1);
       await page.fill("#q", "KWIC");
       const report = page.locator('#list .line[href="#/software-architecture/1/1/kwic"]');
       assert.equal(await report.count(), 1);
@@ -126,28 +138,12 @@ async function checkSketchPair(page, width) {
       assert.match(await page.textContent(".text"), /Dijkstra/);
       assert.match(await page.textContent(".text"), /Parnas/);
       const links = await page.locator(".text a.line").evaluateAll((els) => els.map((el) => el.href));
-      assert.equal(new Set(links).size, 8);
-      const citations = await page.locator(".text p a").evaluateAll((els) => els.map((el) => el.href));
+      assert.equal(new Set(links).size, 9);
+      const citations = await page.locator('.text p a[href^="https://"]').evaluateAll((els) => els.map((el) => el.href));
       assert.deepEqual(new Set(citations), new Set(links));
-      assert.equal(await page.locator(".text .codebox").count(), 2);
-      const flow = page.locator("img.soc-flow");
-      await flow.evaluate((img) => img.decode());
-      const rotations = [
-        "sauberen code schreiben",
-        "code schreiben sauberen",
-        "schreiben sauberen code",
-      ];
-      assert.equal(await flow.getAttribute("alt"), rotations.join(" → "));
-      const sketch = "site/sketches/soc-rotations.svg";
-      assert.equal(await flow.getAttribute("src"), sketch);
-      const source = readFileSync(path.resolve(__dirname, "..", sketch), "utf8");
-      const words = Array.from(source.matchAll(/<text\b[^>]*>([^<]+)<\/text>/g), (match) => match[1]);
-      assert.deepEqual(words, rotations.flatMap((row) => row.split(" ")));
-      await checkSketchPair(page, width);
-      const samples = await page.locator(".soc-dots").evaluateAll((cohorts) =>
-        cohorts.map((row) => [row.querySelectorAll("i").length, row.children.length]),
-      );
-      assert.deepEqual(samples, [[9, 20], [3, 20]]);
+      assert.equal(await page.locator(".text .codebox").count(), 3);
+      assert.match(await page.textContent(".text pre"), /shipping/);
+      await page.locator('img[src$="soc-http.svg"]').evaluate(img => img.decode());
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.equal((await page.textContent(".text .kwic-source")).trim(), "Zum Versuchsbericht →");
       await click(".text .kwic-source");
@@ -164,15 +160,14 @@ async function checkSketchPair(page, width) {
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await click('.endlinks a[href="#/software-architecture/1/2"]');
       assert.equal(await page.textContent(".text h1"), "Abstraktion und Kapselung");
-      assert.equal(await page.locator(".text .codebox").count(), 4);
-      assert.match(await page.textContent(".text"), /Der Drucktest/);
+      assert.equal(await page.locator(".text .codebox").count(), 3);
+      assert.match(await page.textContent(".text"), /seats.clear/);
       const sketches = page.locator(".text figure img");
-      assert.equal(await sketches.count(), 3);
+      assert.equal(await sketches.count(), 1);
       await sketches.evaluateAll((imgs) => Promise.all(imgs.map((img) => img.decode())));
       assert(await sketches.evaluateAll((imgs) => imgs.every((img) => img.alt && img.width > 0)));
-      assert.equal(await page.locator(".ab-concepts tbody tr").count(), 3);
       const sources = await page.locator(".text a.line").evaluateAll((els) => els.map((el) => el.href));
-      const inline = await page.locator(".text p a").evaluateAll((els) => els.map((el) => el.href));
+      const inline = await page.locator('.text p a[href^="https://"]').evaluateAll((els) => els.map((el) => el.href));
       assert.equal(new Set(sources).size, 9);
       assert.deepEqual(new Set(inline), new Set(sources));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -192,7 +187,7 @@ async function checkSketchPair(page, width) {
       assert.equal(await page.locator(".text .article-sketch").count(), 3);
       await page.locator(".text img").evaluateAll((imgs) => Promise.all(imgs.map(img => img.decode())));
       const bibliography = await page.locator(".text a.line").evaluateAll(els => els.map(el => el.href));
-      const cited = await page.locator(".text p a").evaluateAll(els => els.map(el => el.href));
+      const cited = await page.locator('.text p a[href^="https://"]').evaluateAll(els => els.map(el => el.href));
       assert.equal(new Set(bibliography).size, 8);
       assert.deepEqual(new Set(cited), new Set(bibliography));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -210,13 +205,13 @@ async function checkSketchPair(page, width) {
       assert.equal(await page.textContent(".text h1"), "SOLID, DRY, KISS, YAGNI");
       assert.equal((await page.locator(".principle span").allTextContents()).join(""), "SOLID");
       const readings = await page.locator(".text a.line").evaluateAll(els => els.map(el => el.href));
-      const mentions = await page.locator(".text p a").evaluateAll(els => els.map(el => el.href));
+      const mentions = await page.locator('.text p a[href^="https://"]').evaluateAll(els => els.map(el => el.href));
       assert.equal(new Set(readings).size, 9);
       assert.deepEqual(new Set(mentions), new Set(readings));
-      assert.equal(await page.locator(".text img").count(), 3);
+      assert.equal(await page.locator(".text img").count(), 2);
       await page.locator(".text img").evaluateAll(imgs => Promise.all(imgs.map(img => img.decode())));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      await click(".text .soc-report");
+      await click('.text p a[href="#/software-architecture/1/4/testbericht"]');
       await page.reload({waitUntil:"load",timeout:30000});
       assert.equal(await page.textContent(".ci-report h1"), "Testbericht-Experiment");
       assert.equal(await page.locator(".ci-matrix tbody a").count(), 4);
@@ -229,13 +224,13 @@ async function checkSketchPair(page, width) {
       await click('.endlinks a[href="#/software-architecture/1/5"]');
       assert.equal(await page.textContent(".text h1"), "Design Patterns und Anti-Patterns");
       const patternBooks = await page.locator(".text a.line").evaluateAll(els => els.map(el => el.href));
-      const patternCitations = await page.locator(".text p a").evaluateAll(els => els.map(el => el.href));
-      assert.equal(new Set(patternBooks).size, 11);
+      const patternCitations = await page.locator('.text p a[href^="https://"]').evaluateAll(els => els.map(el => el.href));
+      assert.equal(new Set(patternBooks).size, 13);
       assert.deepEqual(new Set(patternCitations), new Set(patternBooks));
-      assert.equal(await page.locator(".text img").count(), 3);
+      assert.equal(await page.locator(".text img").count(), 1);
       await page.locator(".text img").evaluateAll(imgs => Promise.all(imgs.map(img => img.decode())));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      await click(".text .soc-report");
+      await click('.text p a[href="#/software-architecture/1/5/treffer"]');
       await page.reload({waitUntil:"load",timeout:30000});
       assert.equal(await page.textContent(".hit-report h1"), "Trefferexperiment");
       assert.equal(await page.locator(".hit-matrix tbody tr").count(), 6);
@@ -247,14 +242,16 @@ async function checkSketchPair(page, width) {
       assert.equal(await page.textContent(".text h1"), "Design Patterns und Anti-Patterns");
       await click('.endlinks a[href="#/software-architecture/1/6"]');
       assert.equal(await page.textContent(".text h1"), "Dependency Injection");
+      assert.match(await page.textContent(".text"), /Clock.fixed/);
+      assert.match(await page.textContent(".text"), /@Bean/);
       const diSources = await page.locator(".text a.line").evaluateAll(els => els.map(el => el.href));
-      const diCitations = await page.locator(".text p a").evaluateAll(els => els.map(el => el.href));
-      assert.equal(new Set(diSources).size, 9);
+      const diCitations = await page.locator('.text p a[href^="https://"]').evaluateAll(els => els.map(el => el.href));
+      assert.equal(new Set(diSources).size, 12);
       assert.deepEqual(new Set(diCitations), new Set(diSources));
-      assert.equal(await page.locator(".text img").count(), 3);
+      assert.equal(await page.locator(".text img").count(), 1);
       await page.locator(".text img").evaluateAll(imgs => Promise.all(imgs.map(img => img.decode())));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      await click(".text .soc-report");
+      await click('.text p a[href="#/software-architecture/1/6/fotoimport"]');
       await page.reload({waitUntil:"load",timeout:30000});
       assert.equal(await page.textContent(".photo-report h1"), "Fotoimport-Experiment");
       assert.deepEqual(await page.locator(".photo-matrix tbody td").allTextContents(),
