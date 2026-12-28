@@ -41,6 +41,8 @@ function show() {
   }
   let term = $("q").value.trim().toLowerCase(),
     out = "";
+  if (term && "kwic-experiment ein index, drei entwürfe".includes(term.replace("kwic ", "kwic-")))
+    out += line("Ein Index, drei Entwürfe", "Experiment", kwicRoute, "Software Architecture · KWIC");
   data.forEach((d, i) => {
     if (!term || d.name.toLowerCase().includes(term)) out += line(d.name, n(i) + " Themen", route(i));
     if (!term) return;
@@ -111,11 +113,12 @@ function loadPage(h = location.hash) {
     const d = data[i];
     let isArticle = !!d.groups[group]?.topics[topic],
       library = j === "quellen";
+    const experiment = h === kwicRoute;
     document.title =
-      (isArticle ? d.groups[group].topics[topic] : library ? "Quellen" : d.name) + " · Engineering Atlas";
+      (experiment ? "KWIC-Experiment" : isArticle ? d.groups[group].topics[topic] : library ? "Quellen" : d.name) + " · Engineering Atlas";
     $("page").className = isArticle || library ? "reader" : "agenda";
     $("page").style.setProperty("--chapter", palettes[group] || "var(--warm)");
-    $("page").innerHTML = isArticle ? article(d) : library ? libraryPage(d) : agenda(d);
+    $("page").innerHTML = experiment ? kwicReport(d) : isArticle ? article(d) : library ? libraryPage(d) : agenda(d);
     landscape();
   }
   window.scrollTo(0, 0);

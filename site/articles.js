@@ -158,6 +158,9 @@ expected = [
     <p><strong>„Unter Wörtern wie der, die und das soll kein Titel mehr auftauchen.“</strong> Jetzt ändert sich, welche Einträge wir überhaupt anzeigen. Eine Auswahlregel kann vor der Sortierung die unerwünschten Einträge herausfiltern. Für „der lange weg“ entfällt dann der Eintrag unter D. In „weg der lange“ bleibt das Wort „der“ erhalten. Würden wir es schon beim Einlesen löschen, ginge ein Teil des Titels verloren.</p>
     <p class="aside"><strong>Meine Prüffrage</strong><br>Welche Entscheidung kann ich nach dieser Trennung ändern, ohne dass andere Teile des Programms wissen müssen, wie ich sie getroffen habe?</p>
 
+    <h2>KWIC im Experiment</h2>
+    <p>Was ändert sich tatsächlich, wenn wir die Speicherung austauschen? Ich habe dieselbe Aufgabe dreimal in Python umgesetzt und sechs Änderungen an jedem Entwurf ausprobiert.</p>
+    <a class="kwic-source" href="${kwicRoute}">Ein Index, drei Entwürfe · Zum Versuchsbericht →</a>
     <h2>Grundlagen</h2>
     ${reference(0, "dijkstra")}
     ${reference(0, "parnas")}

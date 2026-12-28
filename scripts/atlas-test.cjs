@@ -79,6 +79,8 @@ const target = process.argv[2] || pathToFileURL(path.resolve(__dirname, "../inde
         await page.fill("#q", term);
         assert.equal(await page.locator("#list .line").count(), 0);
       }
+      await page.fill("#q", "KWIC");
+      assert.equal(await page.locator('#list .line[href="#/software-architecture/1/1/kwic"]').count(), 1);
       await page.fill("#q", "Separation of Concerns");
       await click("#list .line");
       assert.equal(await page.textContent(".text h1"), "Separation of Concerns");
@@ -89,6 +91,15 @@ const target = process.argv[2] || pathToFileURL(path.resolve(__dirname, "../inde
       const citations = await page.locator(".text p a").evaluateAll((els) => els.map((el) => el.href));
       assert.deepEqual(new Set(citations), new Set(links));
       assert.equal(await page.locator(".text .codebox").count(), 3);
+      await click(".text .kwic-source");
+      await page.reload({waitUntil:"load",timeout:30000});
+      assert.equal(await page.textContent(".kwic h1"), "Ein Index, drei Entwürfe");
+      assert.equal(await page.locator(".kwic-matrix tbody tr").count(), 6);
+      assert.equal(await page.locator(".kwic img").count(), 2);
+      assert(await page.locator(".kwic img").evaluateAll((imgs) => imgs.every((img) => img.naturalWidth > 0)));
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await click(".kwic .crumb a");
+      assert.equal(await page.textContent(".text h1"), "Separation of Concerns");
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await click('.top a[href="#baum"]');
 
