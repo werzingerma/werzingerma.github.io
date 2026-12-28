@@ -61,8 +61,6 @@ function show() {
 
 const slugs = data.map((d) => d.slug);
 let home = true;
-const base = "https://github.com/werzingerma/readmeo";
-const src = base + "/blob/160935af2fc78036935064e051a911b9d79220cd/src/lib/";
 const videos = [180, 34, 81, 130, 212];
 const videoLink = (i) => "https://www.youtube.com/watch?v=NAiYZyhL9Gs&t=" + videos[i] + "s";
 function route(i, j = -1, k = -1) {
@@ -154,9 +152,7 @@ function topNav(d, inside = false, lib = false) {
     (inside
       ? '<a class="trail" href="' + route(area) + '">' + d.name + "</a>"
       : '<span class="trail">Engineering Atlas</span>') +
-    '<a class="portfolioLink" href="' +
-    (inside ? "#projekte" : "#start") +
-    '">Portfolio</a>' +
+    '<a class="portfolioLink" href="#start">Portfolio</a>' +
     (lib
       ? ""
       : '<a class="lastlink"  href="' +
@@ -350,9 +346,6 @@ function agenda(d) {
     '">Alle Quellen →</a></footer>'
   );
 }
-function external(url, name) {
-  return '<a target="_blank" rel="noopener" href="' + url + '">' + name + " ↗</a>";
-}
 const formats = {
   book: ["Bücher", "#f6c887", "M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"],
   article: ["Fachartikel", "#a2e8d0", "M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6 M9 16h6"],
@@ -369,20 +362,6 @@ function sources(d, i) {
       name: "Programming skills you should bet on for 2027",
       url: videoLink(i),
       tag: "bigboxSWE · Einstieg bei " + Math.floor(videos[i] / 60) + ":" + pad(videos[i] % 60),
-    });
-  if (i === 0)
-    entries.push({
-      kind: "repo",
-      name: "werzingerma/readmeo",
-      url: base,
-      tag: "Block-Editor für GitHub-Profile · Svelte und TypeScript",
-    });
-  if (i === 4)
-    entries.push({
-      kind: "repo",
-      name: "werzingerma/wiki-search",
-      url: "https://github.com/werzingerma/wiki-search",
-      tag: "Versuchsberichte zur hybriden Suche",
     });
   return entries;
 }

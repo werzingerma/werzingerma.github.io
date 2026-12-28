@@ -38,11 +38,13 @@ const target = process.argv[2] || pathToFileURL(path.resolve(__dirname, "../inde
       }));
 
       await click(".primary");
-      await click(".readme .links a+a");
-      assert.equal(await page.textContent(".text h1"), "Separation of Concerns");
-      await page.waitForFunction(() => document.querySelector(".text img").naturalWidth > 0);
-      await click(".top .portfolioLink");
-      await click(".searchcase .links a+a");
+      assert.equal(await page.locator('.project a[href^="#/"]').count(), 0);
+      assert.equal(await page.locator('.project a[href^="https://github.com/werzingerma/"]').count(), 3);
+      const project = /readmeo|wiki[- ]search|pocket[- ]arcade|github\.com\/werzingerma\//i;
+      for (const html of await page.evaluate(() => Object.values(articles).map((render) => render()))) {
+        assert.doesNotMatch(html, project);
+      }
+      await page.goto(target.split("#")[0] + "#/ai-engineering/3/5");
       assert.equal(await page.textContent(".text h1"), "Hybrid Search");
       await page.reload({ waitUntil: "load", timeout: 30000 });
       assert.equal(await page.textContent(".text h1"), "Hybrid Search");
@@ -73,9 +75,21 @@ const target = process.argv[2] || pathToFileURL(path.resolve(__dirname, "../inde
       assert.equal(await page.locator("#list .line").count(), 8);
       await page.fill("#q", "Anthropic");
       assert.equal(await page.locator("#list .line").count(), 2);
+      for (const term of ["Readmeo", "wiki-search", "Pocket Arcade"]) {
+        await page.fill("#q", term);
+        assert.equal(await page.locator("#list .line").count(), 0);
+      }
       await page.fill("#q", "Separation of Concerns");
       await click("#list .line");
       assert.equal(await page.textContent(".text h1"), "Separation of Concerns");
+      assert.match(await page.textContent(".text"), /Dijkstra/);
+      assert.match(await page.textContent(".text"), /Parnas/);
+      const links = await page.locator(".text a.line").evaluateAll((els) => els.map((el) => el.href));
+      assert.equal(new Set(links).size, 8);
+      const citations = await page.locator(".text p a").evaluateAll((els) => els.map((el) => el.href));
+      assert.deepEqual(new Set(citations), new Set(links));
+      assert.equal(await page.locator(".text .codebox").count(), 3);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await click('.top a[href="#baum"]');
 
       let topics = 0,
@@ -103,6 +117,7 @@ const target = process.argv[2] || pathToFileURL(path.resolve(__dirname, "../inde
         assert.equal(await page.textContent(".sceneText .eyeline"), "Bibliothek");
         const count = await page.locator(".shelf .line").count();
         assert(count > 0);
+        assert.doesNotMatch(await page.innerHTML(".library"), project);
         references += count;
         await click(".crumb a");
         if (await page.locator(".sprigs .planned").count()) {
