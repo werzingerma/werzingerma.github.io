@@ -138,6 +138,20 @@ async function checkSketchPair(page, width) {
       await click(".kwic .crumb a");
       assert.equal(await page.textContent(".text h1"), "Separation of Concerns");
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await click('.endlinks a[href="#/software-architecture/1/2"]');
+      assert.equal(await page.textContent(".text h1"), "Abstraktion und Kapselung");
+      assert.equal(await page.locator(".text .codebox").count(), 4);
+      assert.match(await page.textContent(".text"), /Der Drucktest/);
+      const sketches = page.locator(".text figure img");
+      assert.equal(await sketches.count(), 3);
+      await sketches.evaluateAll((imgs) => Promise.all(imgs.map((img) => img.decode())));
+      assert(await sketches.evaluateAll((imgs) => imgs.every((img) => img.alt && img.width > 0)));
+      assert.equal(await page.locator(".ab-concepts tbody tr").count(), 3);
+      const sources = await page.locator(".text a.line").evaluateAll((els) => els.map((el) => el.href));
+      const inline = await page.locator(".text p a").evaluateAll((els) => els.map((el) => el.href));
+      assert.equal(new Set(sources).size, 9);
+      assert.deepEqual(new Set(inline), new Set(sources));
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await click('.top a[href="#baum"]');
 
       let topics = 0,

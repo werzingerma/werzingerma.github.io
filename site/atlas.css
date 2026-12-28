@@ -1780,7 +1780,7 @@ a.node {
 }
 
 /* Shared Excalidraw comparisons in the article and experiment report */
-.sketch-pair, .soc-flow, .soc-study > div, .soc-filter > div {
+.sketch-pair, .soc-flow, .article-sketch, .soc-study > div, .soc-filter > div {
   background: #101923;
   border: 1px solid #293747;
   border-radius: 12px;
@@ -1793,13 +1793,51 @@ a.node {
 }
 .text .sketch-pair img { border-radius: 0; }
 .sketch-pair img + img { border-left: 1px solid #2b3c4a; }
-.text .soc-flow {
+.text .soc-flow, .text .article-sketch {
   max-width: 585px;
   margin-inline: auto;
 }
 @media (max-width: 640px) {
   .sketch-pair { grid-template-columns: 1fr; }
   .sketch-pair img + img { border-left: 0; border-top: 1px solid #2b3c4a; }
+}
+
+/* Abstraktion und Kapselung */
+.ab-concepts {
+  width: 100%;
+  margin: 24px 0;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: #d8e1eb;
+}
+.ab-concepts :is(th, td) {
+  padding: 12px;
+  vertical-align: top;
+  border-bottom: 1px solid #2f373a;
+}
+.ab-concepts thead {
+  background: #101923;
+  color: #acbac7;
+}
+.ab-concepts tbody th { color: #99e6d1; }
+@media (max-width: 640px) {
+  .ab-concepts thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .ab-concepts tbody tr {
+    display: grid;
+    gap: 4px;
+    border-block-start: 1px solid #2f373a;
+    padding: 14px 0;
+  }
+  .ab-concepts :is(th, td) { padding: 0; border: 0; }
+  .ab-concepts td:first-of-type { color: #acbac7; }
 }
 
 /* Separation of Concerns */

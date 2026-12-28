@@ -77,12 +77,12 @@ function reference(index, id) {
   return link(item.name, item.url, item.tag);
 }
 
-function separation() {
-  const cite = (id, label) => {
-    const source = data[0].books.find((item) => item.id === id);
-    return `<a href="${source.url}" target="_blank" rel="noopener">${label}</a>`;
-  };
+function cite(id, label) {
+  const source = data[0].books.find((item) => item.id === id);
+  return `<a href="${source.url}" target="_blank" rel="noopener">${label}</a>`;
+}
 
+function separation() {
   const cohort = (label, solved) => `
     <div class="soc-cohort">
       <div>${label} <strong>${solved} von 20</strong></div>
@@ -209,14 +209,124 @@ expected = [
 
 function abstraction() {
   return `
-    <p class="lede">Ein Fahrkartenautomat zeigt an, wie viele Plätze in einem Zug noch frei sind. Welche Details muss die Anzeige kennen, um diese Zahl darzustellen?</p>
-    <h2>Abstraktion</h2>
-    <p>Die Abfrage <code>freiePlaetze(zug)</code> gibt die Zahl der noch buchbaren Plätze zurück. Die Anzeige kann damit arbeiten, egal ob das Buchungssystem freie Sitze zählt oder belegte Plätze von der Kapazität abzieht.</p>
-    <h2>Kapselung</h2>
-    <p>Nur das Buchungssystem darf Reservierungen ändern. Es prüft bei der Buchung, ob der gewählte Platz noch frei ist. Würde die Anzeige direkt in eine gemeinsame Sitzliste schreiben, könnte sie diese Prüfung umgehen.</p>
-    <p class="aside">Eine angezeigte Zahl ist eine Momentaufnahme. Wer einen Platz sicher haben will, braucht eine bestätigte Buchung. Diese Grenze gehört zur Beschreibung der Schnittstelle.</p>
-    <h2>Zum Weiterlesen</h2>
-    ${link("A Philosophy of Software Design", data[0].books[1].url, "John Ousterhout · Kapitel 4 und 5")}
+    <p class="lede">Die Plätze 12A und 12B sind reserviert. Der Zugbegleiter druckt die Belegungsliste aus. Kurz darauf verkauft der Fahrkartenautomat Platz 12A ein zweites Mal. Im gesamten Druckmodul gibt es keinen einzigen Aufruf von <code>cancel()</code>. Wie konnte die Reservierung verschwinden?</p>
+
+    <h2>Wenn Lesen den Zustand verändert</h2>
+    <p>Die Ursache steckt im Zusammenspiel zweier kurzer Funktionen. Das Buchungssystem verwaltet die belegten Plätze in einem Python-Set. Für den Ausdruck stellt es diese Menge über eine Abfrage bereit.</p>
+    <div class="codebox">
+      <div>Python · Abfrage im Buchungssystem</div>
+      <pre><code># In der Klasse Train
+<b>def</b> <i>reserved_seats</i>(<i>self</i>):
+    <b>return</b> <i>self</i>._reserved</code></pre>
+    </div>
+    <p>Das Druckmodul behandelt die zurückgegebene Menge wie einen Stapel offener Aufgaben. Es nimmt mit <code>pop()</code> jeweils einen Eintrag heraus und druckt ihn.</p>
+    <div class="codebox">
+      <div>Python · Die fehlerhafte Druckschleife</div>
+      <pre><code><b>def</b> <i>print_manifest</i>(train):
+    pending = train.reserved_seats()
+    <b>while</b> pending:
+        <i>print</i>(pending.pop())</code></pre>
+    </div>
+    <p>Der Ausdruck stimmt. Auf dem Papier stehen beide Plätze. Genau deshalb kann der Fehler in einem Test, der nur die gedruckten Sitznummern prüft, unentdeckt bleiben.</p>
+    <figure>
+      <img class="article-sketch" src="site/sketches/ab-alias.svg" width="576" height="249"
+        alt="Die Namen train._reserved und pending verweisen auf dieselbe Menge mit 12A und 12B." />
+      <figcaption>Jeder Aufruf von <code>pop()</code> entfernt einen Eintrag aus der Menge, die auch der Automat für die nächste Buchung abfragt.</figcaption>
+    </figure>
+    <p>Zwei Namen verweisen auf dasselbe Objekt. Das heißt <strong>Aliasing</strong>. Hier hat die Abfrage dem Druckmodul damit auch die Möglichkeit gegeben, die Belegung zu ändern. Das MIT spricht von ${cite("mit-rep", "Representation Exposure")}. Der führende Unterstrich hilft wenig, denn der Druckcode hat ausschließlich die öffentliche Methode benutzt.</p>
+
+    <h2>Was muss der Drucker wissen?</h2>
+    <p>Für den Ausdruck genügt eine Momentaufnahme. Auf dem Blatt sollen alle Plätze stehen, die beim Abruf reserviert waren. Kommt kurz darauf eine Buchung für 12C hinzu, gehört sie auf den nächsten Ausdruck.</p>
+    <p>Das ist die <strong>Abstraktion</strong>. Wir beschreiben, was „Belegung zum Zeitpunkt des Abrufs“ bedeutet. Ob der Zug die Daten intern als Liste, Menge oder Sitzplan mit Markierungen führt, darf für den Drucker offenbleiben. Diese Trennung zwischen beobachtbarem Verhalten und interner Darstellung ist der Kerngedanke der ${cite("liskov-zilles", "abstrakten Datentypen von Liskov und Zilles")}.</p>
+    <p>Die <strong>Kapselung</strong> sorgt dafür, dass sich die Buchungsregeln über diese Abfrage nicht umgehen lassen. Für unsere Sitznummern aus unveränderlichen Strings genügt ein <code>frozenset</code>. Damit lässt sich die Menge durchlaufen. Der bisherige Aufruf von <code>pop()</code> würde sofort scheitern, also ändern wir auch die Schleife.</p>
+    <div class="codebox">
+      <div>Python · Momentaufnahme und Ausdruck</div>
+      <pre><code># In der Klasse Train
+<b>def</b> <i>reserved_seats</i>(<i>self</i>):
+    <b>return</b> <i>frozenset</i>(<i>self</i>._reserved)
+
+# Im Druckmodul
+<b>def</b> <i>print_manifest</i>(train):
+    <b>for</b> seat in <i>sorted</i>(train.reserved_seats()):
+        <i>print</i>(seat)</code></pre>
+    </div>
+    <figure>
+      <img class="article-sketch" src="site/sketches/ab-snapshot.svg" width="581" height="302"
+        alt="Beim Abruf sind 12A und 12B reserviert. Die spätere Buchung von 12C verändert nur die aktuelle Belegung." />
+      <figcaption>Eine schreibgeschützte Live-Ansicht würde 12C nachträglich zeigen. Eine Momentaufnahme behält den Stand vom Abruf.</figcaption>
+    </figure>
+    <p>Dasselbe Problem kann schon beim Erzeugen des Zuges auftreten. Speichert er die übergebene Sitzliste direkt, kann der Aufrufer sie später leeren. Joshua Bloch zeigt in ${cite("bloch-period", "Effective Java, Item 50")}, warum man veränderbare Daten an beiden Übergängen prüfen sollte. Für einen festen Sitzplan können wir mit <code>frozenset(seats)</code> eine eigene Momentaufnahme anlegen.</p>
+
+    <h2>Wem gehört die Reihenfolge?</h2>
+    <p>Im Druckmodul steht jetzt <code>sorted()</code>. Wäre es bequemer, wenn <code>reserved_seats()</code> die Plätze gleich sortiert liefern würde?</p>
+    <p>Für den Ausdruck vielleicht. Der Automat möchte aber lediglich wissen, ob 12A belegt ist. Und für die Anzeige im Wagen kann die räumliche Anordnung wichtiger sein als die alphabetische Reihenfolge. Bereits bei 2A und 12A unterscheiden sich Textsortierung und natürliche Reihenfolge der Sitzreihen.</p>
+    <p>Im ${cite("parnas", "KWIC-Beispiel von Parnas")} schränkt eine unnötig festgelegte Reihenfolge die möglichen Implementierungen ein. Für unseren Zug lassen wir die Reihenfolge der Abfrage offen. Der Drucker entscheidet, wie er die Plätze anordnet. Für den Automaten genügt eine gezielte Abfrage wie <code>is_reserved(&quot;12A&quot;)</code>.</p>
+    <p>Braucht die gemeinsame Methode später Schalter wie <code>for_print</code> und <code>for_display</code>, lohnt sich ein Blick auf ${cite("metz-wrong", "Sandi Metz’ <em>The Wrong Abstraction</em>")}. In diesem Fall können wir die Darstellung beim jeweiligen Aufrufer lassen. Beide brauchen dieselben Daten, aber jeder ordnet sie anders an.</p>
+    <table class="ab-concepts">
+      <thead>
+        <tr><th scope="col">Begriff</th>  <th scope="col">Frage beim Entwurf</th>  <th scope="col">Entscheidung im Beispiel</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Abstraktion</th>  <td>Was erhält der Drucker?</td>  <td>Die Belegung zum Zeitpunkt des Abrufs.</td></tr>
+        <tr><th scope="row">Kapselung</th>  <td>Wer darf die Belegung ändern?</td>  <td>Nur die dafür vorgesehenen Buchungsoperationen.</td></tr>
+        <tr><th scope="row">Information Hiding</th>  <td>Was können wir später austauschen?</td>  <td>Die interne Speicherung der Reservierungen.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Was darf sich bei einer Buchung ändern?</h2>
+    <p>Unser Zug hat drei Plätze. 12B ist bereits belegt. Eine Person bucht 12A und erhält eine Bestätigung. Danach meldet das System einen freien Platz. Ist damit alles in Ordnung?</p>
+    <p>Vielleicht hat der Automat versehentlich 12C statt 12A reserviert. Die Anzahl stimmt trotzdem. Selbst die Regel, dass alle reservierten Plätze existieren müssen, ist erfüllt.</p>
+    <p>Bertrand Meyer erklärt in ${cite("meyer-oosc", "<em>Object-Oriented Software Construction</em>, Kapitel 11")}, wie sich solche Fehler beschreiben lassen. Eine <strong>Invariante</strong> beschreibt, welche Zustände zulässig sind. Eine <strong>Nachbedingung</strong> beschreibt, welchen Zustand eine konkrete Operation hinterlassen muss.</p>
+    <p>Nehmen wir an, wir wechseln intern vom Set zu einer Liste. Dann müssen wir ausdrücklich dafür sorgen, dass jede Sitznummer höchstens einmal vorkommt. Beim Set ergab sich diese Eigenschaft bereits aus der Datenstruktur.</p>
+    <figure>
+      <img class="article-sketch" src="site/sketches/ab-rep.svg" width="571" height="346"
+        alt="Die Listen 12A, 12B und 12B, 12A stellen dieselbe Belegung dar. Die Liste mit zweimal 12A verletzt die gewählte Invariante." />
+      <figcaption>Die Abstraktionsfunktion ordnet jeder gültigen Liste die Menge der belegten Plätze zu. Die Repräsentationsinvariante schließt hier doppelte und unbekannte Sitznummern aus.</figcaption>
+    </figure>
+    <p>Für <code>try_reserve()</code> legen wir fest, dass eine erfolgreiche Buchung genau den angeforderten Platz hinzufügt. Ist er bereits belegt, bleibt die gesamte Belegung unverändert. Der folgende Test prüft beides und zum Schluss den Ausdruck. Währenddessen bucht niemand sonst.</p>
+    <div class="codebox">
+      <div>Python · Verhalten prüfen</div>
+      <pre><code>train = Train([<u>"12A"</u>, <u>"12B"</u>, <u>"12C"</u>])
+first = train.try_reserve(<u>"12B"</u>)
+<b>assert</b> first == Result.SUCCESS
+before = <i>frozenset</i>(train.reserved_seats())
+
+result = train.try_reserve(<u>"12A"</u>)
+<b>assert</b> result == Result.SUCCESS
+expected = before | {<u>"12A"</u>}
+<b>assert</b> train.reserved_seats() == expected
+
+again = train.try_reserve(<u>"12A"</u>)
+<b>assert</b> again == Result.ALREADY_RESERVED
+<b>assert</b> train.reserved_seats() == expected
+
+print_manifest(train)
+<b>assert</b> train.reserved_seats() == expected</code></pre>
+    </div>
+    <p>Der Test erkennt auch, wenn beim Buchen von 12A die Reservierung für 12B verschwindet. Er funktioniert mit beiden internen Darstellungen. Das ist eine praktische Probe für ${cite("mit-adt", "Repräsentationsunabhängigkeit")}.</p>
+
+    <h2>Wo die Abstraktion an ihre Grenze kommt</h2>
+    <p>Für den Ausdruck ist eine Momentaufnahme genau richtig. Beim Verkauf kann sie schon veraltet sein. Zeigt der Automat 12A als frei an, könnte jemand den Platz bis zum Bestätigen gebucht haben. Deshalb entscheidet die Buchungsoperation verbindlich über den Erfolg. Bei gleichzeitigen Anfragen muss das System Prüfung und Reservierung als einen unteilbaren Schritt ausführen. Unser Test mit aufeinanderfolgenden Aufrufen prüft diese Garantie noch nicht.</p>
+    <p>John Ousterhout beschreibt in ${cite("ousterhout-extract", "A Philosophy of Software Design")}, wie wichtig es ist, zu entscheiden, wer welches Detail kennen muss. Der Automat kann dem Buchungssystem die Koordination überlassen. Er muss aber wissen, dass eine Anzeige noch keine Zusage ist.</p>
+    <p>Läuft das Buchungssystem auf einem anderen Server, kann die Reservierung sogar dann erfolgreich sein, wenn der Automat keine Antwort erhält. Ein Timeout lässt den Ausgang offen. Das ist ein Beispiel für ${cite("spolsky-leaky", "Joel Spolskys Leaky Abstractions")}. Den Unterschied zwischen einer Ablehnung und einer fehlenden Bestätigung muss die Oberfläche erklären können.</p>
+
+    <h2>Der Drucktest</h2>
+    <p>Ich habe den Test mit drei Varianten ausgeführt. In allen drei Fällen standen 12A und 12B auf dem Ausdruck. Mit dem ursprünglichen <code>pop()</code> auf dem internen Set scheiterte die letzte Prüfung. Nach dem Druck war das Set leer.</p>
+    <p>Mit der Momentaufnahme und der neuen Druckschleife blieben beide Plätze belegt. Das galt auch, als ich intern das Set durch eine Liste ersetzte. Am Druckmodul musste ich dafür keine Zeile ändern.</p>
+    <p class="aside"><strong>Meine Prüffrage im Code-Review</strong><br>Kann ein Aufrufer über eine reine Abfrage versehentlich den Zustand verändern?</p>
+
+    <h2>Grundlagen</h2>
+    ${reference(0, "liskov-zilles")}
+    ${reference(0, "parnas")}
+    ${reference(0, "meyer-oosc")}
+    ${reference(0, "ousterhout-extract")}
+
+    <h2>Kursunterlagen, Code und Artikel</h2>
+    ${reference(0, "mit-adt")}
+    ${reference(0, "mit-rep")}
+    ${reference(0, "bloch-period")}
+    ${reference(0, "metz-wrong")}
+    ${reference(0, "spolsky-leaky")}
   `;
 }
 
