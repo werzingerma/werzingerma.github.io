@@ -7,6 +7,7 @@ GitHub Pages veröffentlicht die statischen Dateien im Branch `main` mit Jekyll.
 - `index.html` enthält das Portfolio und die Navigation.
 - `site/catalog.js` enthält die acht Bereiche, Kapitel, Themen und Quellen. Die Reihenfolge der Themen bestimmt ihre Links. Neue Themen hinten anfügen, damit bestehende Links gültig bleiben.
 - `site/articles.js` enthält die Artikel. Einen neuen Beitrag als Funktion ergänzen und unter seinem Link in `articles` eintragen. Das Thema erscheint anschließend automatisch als verfügbar. `site/atlas.js` verwaltet die Navigation und die Bibliotheken.
+- In `site/sketches/` liegen die Architektur- und Ablaufdiagramme als SVGs mit eingebetteter Excalidraw-Szene. Zum Bearbeiten die SVG in [Excalidraw](https://excalidraw.com/) öffnen. Beim SVG-Export die Szene wieder einbetten, den Hintergrund `#101923` beibehalten und den Alternativtext im Artikel prüfen.
 - `site/illustrations.js` zeichnet die Portfolio-Grafiken, `site/tree.js` den Skill Tree und die Kapitelbilder.
 - `site/portfolio.css` und `site/atlas.css` gestalten die jeweilige Ansicht.
 
