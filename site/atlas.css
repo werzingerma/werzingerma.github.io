@@ -1708,3 +1708,78 @@ a.node {
     grid-column: 2;
   }
 }
+
+.kwic-meta {
+  margin: 20px 0 6px;
+  color: #b7c7cf;
+  font: 14px/1.5 Consolas, monospace;
+}
+.kwic-source {
+  display: inline-block;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+.kwic-designs {
+  margin: 26px 0;
+  line-height: 1.65;
+}
+.kwic-designs dt {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 1.08em;
+  font-weight: 600;
+}
+.kwic-designs dt span {
+  width: 30px;
+  text-align: center;
+  color: var(--chapter);
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  font: bold 16px/28px Consolas, monospace;
+}
+.kwic-designs dd {
+  margin: 5px 0 22px 42px;
+  color: #d0d6d8;
+}
+.kwic-matrix {
+  width: 100%;
+  margin: 20px 0;
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.kwic-matrix caption {
+  text-align: left;
+  color: #aab8bc;
+  font: 13px/1.4 Consolas, monospace;
+}
+.kwic-matrix th, .kwic-matrix td {
+  padding: 9px 5px;
+  text-align: center;
+}
+.kwic-matrix th:first-child {
+  text-align: left;
+  font-weight: 500;
+}
+.kwic-matrix th small {
+  display: inline-block;
+  min-width: 46px;
+  font-family: Consolas, monospace;
+  color: #aab8bc;
+}
+.kwic-matrix a:hover, .kwic-source:hover { text-decoration: underline; }
+.kwic-matrix td {
+  width: 14%;
+  border-radius: 4px;
+  background: #203442;
+  font-weight: 600;
+}
+.kwic-matrix .files-2 { background: #2f5860; }
+.kwic-matrix .files-4 { background: #95e3cc; color: #111923; }
+.kwic figure img { image-rendering: auto; }
+@media (max-width: 520px) {
+  .kwic-matrix { font-size: 14px; }
+  .kwic-matrix th small { display: block; }
+  .kwic-matrix td { width: 12%; }
+}
