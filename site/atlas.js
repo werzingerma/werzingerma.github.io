@@ -43,7 +43,17 @@ const reports = new Map([
     title: "Versandexperiment", keywords: "versand experiment versandtarif versandkosten freigrenze shop filiale",
     topic: "Coupling und Cohesion", render: shippingReport,
   }],
+  [testReportRoute, {
+    title: "Testbericht-Experiment", keywords: "testbericht experiment ci-testbericht formatierer freigabe",
+    topic: "SOLID, DRY, KISS, YAGNI", render: testReportExperiment,
+  }],
 ]);
+
+const principleTerms = [
+  "single responsibility", "open/closed", "open closed", "liskov substitution",
+  "interface segregation", "dependency inversion", "don't repeat yourself",
+  "keep it simple", "you aren't gonna need it", "srp", "ocp", "lsp", "isp", "dip",
+];
 
 function show() {
   $("list").hidden = !mode;
@@ -69,7 +79,8 @@ function show() {
       if (g.name.toLowerCase().includes(term)) out += line(g.name, "Gruppe", route(i, j), d.name);
       g.topics.forEach((t, k) => {
         if (t.toLowerCase().includes(term) ||
-            (t === "Coupling und Cohesion" && "kopplung und kohäsion".includes(term)))
+            (t === "Coupling und Cohesion" && "kopplung und kohäsion".includes(term)) ||
+            (t === "SOLID, DRY, KISS, YAGNI" && principleTerms.some(name => name.startsWith(term))))
           out += line(t, "Thema", route(i, j, k), d.name + " / " + g.name);
       });
     });

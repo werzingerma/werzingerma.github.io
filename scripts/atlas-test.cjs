@@ -104,6 +104,10 @@ async function checkSketchPair(page, width) {
       assert.equal(await page.locator('#list .line[href="#/software-architecture/1/3"]').count(), 1);
       await page.fill("#q", "Versandkosten");
       assert.equal(await page.locator('#list .line[href="#/software-architecture/1/3/versand"]').count(), 1);
+      await page.fill("#q", "Liskov Substitution");
+      assert.equal(await page.locator('#list .line[href="#/software-architecture/1/4"]').count(), 1);
+      await page.fill("#q", "Testbericht");
+      assert.equal(await page.locator('#list .line[href="#/software-architecture/1/4/testbericht"]').count(), 1);
       await page.fill("#q", "Separation of Concerns");
       await click("#list .line");
       assert.equal(await page.textContent(".text h1"), "Separation of Concerns");
@@ -190,6 +194,26 @@ async function checkSketchPair(page, width) {
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await click(".shipping .crumb a");
       assert.equal(await page.textContent(".text h1"), "Coupling und Cohesion");
+      await click('.endlinks a[href="#/software-architecture/1/4"]');
+      assert.equal(await page.textContent(".text h1"), "SOLID, DRY, KISS, YAGNI");
+      assert.equal((await page.locator(".principle span").allTextContents()).join(""), "SOLID");
+      const readings = await page.locator(".text a.line").evaluateAll(els => els.map(el => el.href));
+      const mentions = await page.locator(".text p a").evaluateAll(els => els.map(el => el.href));
+      assert.equal(new Set(readings).size, 9);
+      assert.deepEqual(new Set(mentions), new Set(readings));
+      assert.equal(await page.locator(".text img").count(), 3);
+      await page.locator(".text img").evaluateAll(imgs => Promise.all(imgs.map(img => img.decode())));
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await click(".text .soc-report");
+      await page.reload({waitUntil:"load",timeout:30000});
+      assert.equal(await page.textContent(".ci-report h1"), "Testbericht-Experiment");
+      assert.equal(await page.locator(".ci-matrix tbody a").count(), 4);
+      assert.deepEqual(await page.locator(".ci-matrix tbody tr:last-child td").allTextContents(), ["1","0","0"]);
+      assert.equal(await page.locator(".ci-report img").count(), 2);
+      await page.locator(".ci-report img").evaluateAll(imgs => Promise.all(imgs.map(img => img.decode())));
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await click(".ci-report .crumb a");
+      assert.equal(await page.textContent(".text h1"), "SOLID, DRY, KISS, YAGNI");
       await click('.top a[href="#baum"]');
 
       let topics = 0,

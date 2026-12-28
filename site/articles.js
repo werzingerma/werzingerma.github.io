@@ -48,6 +48,7 @@ const articles = {
   "#/software-architecture/1/1": separation,
   "#/software-architecture/1/2": abstraction,
   "#/software-architecture/1/3": coupling,
+  "#/software-architecture/1/4": principles,
   "#/security-engineering/1/1": () => introduction(1, 3),
   "#/site-reliability/1/1": () => introduction(2, 2),
   "#/performance/1/1": () => introduction(3, 5),
