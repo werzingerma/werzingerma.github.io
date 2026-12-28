@@ -3,81 +3,98 @@ const photoRepo = "https://github.com/werzingerma/dependency-injection-experimen
 
 function dependencyInjection() {
   return `
-    <p class="lede">Ich importiere drei Fotos in ein leeres Album. Nur eins kommt an. Die beiden anderen habe ich gestern schon in ein anderes Album importiert. Woher weiß der neue Import davon?</p>
-    <p>Taucht eine Foto-ID im selben Auftrag mehrfach auf, will ich nur das erste Vorkommen behalten. Jeder neue Auftrag soll mit einem leeren Speicher beginnen.</p>
-    <figure>
-      <img class="article-sketch" src="site/sketches/di-missing.svg" width="576" height="314"
-        alt="A übernimmt aus 1, 2, 1 die Fotos 1 und 2. B übernimmt aus 1, 3, 2 nur die 3, weil der Speicher die anderen IDs noch von A kennt.">
-      <figcaption>Beide Importe fragen denselben Speicher, ob er die ID schon kennt. Für Auftrag B gibt er zwei richtige Antworten auf die falsche Frage.</figcaption>
-    </figure>
-
-    <h2>Wer besorgt den Speicher?</h2>
-    <p>Ein Importer braucht etwas, das sich die bisherigen IDs merkt. Das ist seine <strong>Abhängigkeit</strong>. Er kann selbst ein Objekt dafür anlegen, es in einem Verzeichnis suchen oder es vom Aufrufer bekommen. Der dritte Weg heißt <strong>Dependency Injection</strong>, kurz DI.</p>
-    <figure>
-      <img class="article-sketch" src="site/sketches/di-wiring.svg" width="576" height="465"
-        alt="Oben erzeugt der Importer Memory selbst. In der Mitte fragt er eine Registry nach seen. Unten übergibt der Aufrufer den Speicher an den Importer.">
-      <figcaption>In allen drei Varianten kann dieselbe Klasse <code>Memory</code> zum Einsatz kommen. Die Auswahl der konkreten Instanz findet an unterschiedlichen Stellen statt.</figcaption>
-    </figure>
-    <p>${cite("di-fowler", "Martin Fowler")} trennt die Konfiguration eines Dienstes von seiner Verwendung. Die Kontrolle darüber, welches Objekt zum Einsatz kommt, wandert aus dem Importer heraus. Das ist ein Beispiel für das allgemeinere Prinzip <em>Inversion of Control</em>.</p>
-    <div class="codebox">
-      <div>Python · Der Speicher ist ein Pflichtargument</div>
-      <pre><code><b>class</b> <i>Importer</i>:
-    <b>def</b> __init__(self, seen: Seen):
-        self.seen = seen
-
-    <b>def</b> accept(self, nr):
-        <b>return</b> self.seen.first(nr)
-
-job = Importer(Memory())
-job.accept(1)    <i># True</i>
-job.accept(1)    <i># False</i></code></pre>
+    <p class="lede">Bei <strong>Dependency Injection</strong> bekommt eine Klasse ihre Abhängigkeiten von außen. Wie viel das ausmacht, sieht man an einem Test, der genau den Ablaufzeitpunkt eines Cache-Eintrags treffen soll.</p>
+    <div class="codebox"><div>Java 17 · Die Systemzeit steckt in der Methode</div>
+      <pre><code><b>final</b> <b>class</b> CachePolicy {
+    <b>boolean</b> isExpired(Instant expiresAt) {
+        <b>return</b> !Instant.now().isBefore(expiresAt);
+    }
+}</code></pre>
     </div>
-    <p><code>Seen</code> ist ein Python-Protokoll mit einer Methode. <code>first</code> merkt sich die ID und liefert genau beim ersten Mal <code>True</code>. Der Importer muss dafür weder ein Set verwalten noch SQL schreiben. Im Beispiel ist er absichtlich klein. Für ein Skript, das bloß doppelte IDs aus einer Liste entfernt, würde mir ein lokales Set genügen.</p>
+    <p>Ein Eintrag gilt ab seiner Ablaufzeit als veraltet. Die Methode braucht dafür zwei Zeitpunkte. Die Ablaufzeit steht in der Signatur. Die aktuelle Uhrzeit holt sie sich selbst.</p>
+    <p>Rufe ich im Test <code>policy.isExpired(Instant.now())</code> auf, wird die Uhr zweimal gelesen. Beim zweiten Aufruf kann die Frist bereits verstrichen sein. So kann selbst eine fehlerhafte Implementierung den Test bestehen.</p>
+    <h2>Die Uhr über den Konstruktor übergeben</h2>
+    <div class="codebox"><div>Java · Clock und Instant aus java.time</div>
+      <pre><code><b>final</b> <b>class</b> CachePolicy {
+    <b>private</b> <b>final</b> Clock clock;
 
-    <h2>Was sehe ich am Konstruktor?</h2>
-    <p>Ohne Speicher kann der Importer keine einzige Entscheidung treffen. Daher gebe ich ihn beim Erzeugen mit. Auch das ${cite("di-spring", "Spring-Team")} empfiehlt Konstruktoren für notwendige Abhängigkeiten. Ein Setter eignet sich eher für eine optionale Ergänzung, etwa eine Fortschrittsanzeige, wenn der Import auch ohne sie funktioniert.</p>
-    <p>Beim <strong>Service Locator</strong> übergebe ich stattdessen ein Verzeichnis. Erst beim ersten Foto sucht der Importer darin nach <code>services["seen"]</code>. Das Verzeichnis selbst wurde injiziert. Dass es einen Eintrag namens <code>seen</code> enthalten muss, erfahre ich erst im Methodenrumpf.</p>
-    <p>Fowler hält beide Wege je nach Einsatz für brauchbar. ${cite("di-locator", "Mark Seemann")} wertet die versteckten Voraussetzungen als Anti-Pattern. Den Unterschied kann ich direkt ausprobieren. <code>Lookup({})</code> lässt sich anlegen und scheitert beim ersten Zugriff. Bereits <code>Importer()</code> meldet das fehlende Argument. Übergebe ich ausdrücklich <code>None</code>, fällt der Fehler auch hier erst beim Aufruf von <code>first</code> auf. Python prüft die Typangabe zur Laufzeit nicht automatisch.</p>
-    <p>${cite("di-study", "Laigner und Kollegen")} untersuchten einen verwandten Fall in Java. In allen vier untersuchten Open-Source-Projekten meldete ihr Analysewerkzeug direkte Aufrufe des DI-Containers. Die Fundstellen zeigen, wo man im Review nachsehen kann. Ob ein Aufruf dort schadet, hängt unter anderem davon ab, ob er im Anwendungskern oder beim Start steht.</p>
+    CachePolicy(Clock clock) {
+        this.clock = clock;
+    }
 
-    <h2>Wo setze ich die Objekte zusammen?</h2>
-    <p>Den Ort dafür nennt Seemann ${cite("di-root", "Composition Root")}. Er liegt möglichst nah am Einstieg der Anwendung. Dort kann ich festlegen, wie jeder neue Import seinen Speicher bekommt. Eine kleine Funktion reicht dafür aus.</p>
-    <div class="codebox">
-      <div>Python · Der Start jedes Auftrags erzeugt einen neuen Speicher</div>
-      <pre><code><b>def</b> <i>start_import</i>():
-    <b>return</b> Importer(Memory())
-
-a = start_import()
-b = start_import()</code></pre>
+    <b>boolean</b> isExpired(Instant expiresAt) {
+        <b>return</b> !clock.instant().isBefore(expiresAt);
+    }
+}</code></pre>
     </div>
-    <p>Ein DI-Container kann diesen Zusammenbau automatisieren. Wie das mit und ohne Container funktioniert, beschreiben ${cite("di-book", "Steven van Deursen und Mark Seemann")} in ihrem Buch. Für zwei Objekte bleibt die Funktion übersichtlicher.</p>
-    <p>Und wo ist der Unterschied zum <strong>Dependency Inversion Principle</strong> aus ${cite("solid-martin", "SOLID")}? DI beschreibt, wie der Speicher zum Importer kommt. Dependency Inversion fragt, wer den Vertrag vorgibt. Ich könnte eine konkrete SQLite-Verbindung injizieren und alle SQL-Befehle im Importer schreiben. Dann hätte ich DI, aber meine Importregel wäre an Datenbankdetails gebunden. Mit <code>Seen</code> gibt der Importer vor, was der Speicher können muss.</p>
-
-    <h2>Wie lange darf sich ein Import erinnern?</h2>
+    <p>Das ist <strong>Constructor Injection</strong>. Der Aufrufer wählt die Uhr. Der Dienst liest sie bei jeder Prüfung neu ab. Würde der Konstruktor stattdessen den aktuellen Zeitpunkt speichern, bliebe die Zeit für diese Instanz stehen.</p>
     <figure>
-      <img class="article-sketch" src="site/sketches/di-scope.svg" width="576" height="497"
-        alt="Zwei Importer teilen sich oben ein Memory-Objekt. Unten hat jeder Importer ein eigenes. Beide Varianten verwenden Konstruktorinjektion.">
-      <figcaption>Auch <code>Importer(store)</code> zweimal aufzurufen erzeugt zwei Importer. Wenn beide Aufrufe denselben Speicher bekommen, bleibt der Fehler bestehen.</figcaption>
+      <img class="article-sketch" src="site/sketches/cache-clock.svg" width="576" height="321" alt="Der Dienst übergibt die Systemuhr, der Test eine feste Uhr. CachePolicy fragt beide über instant() ab.">
+      <figcaption>Die Java-Standardbibliothek liefert beide Implementierungen. Ein eigenes Interface wäre hier überflüssig.</figcaption>
     </figure>
-    <p>Die ${cite("di-net", ".NET-Dokumentation")} unterscheidet drei Lebensdauern. <strong>Transient</strong> erzeugt beim Anfordern aus dem Container eine neue Instanz. <strong>Scoped</strong> verwendet dieselbe Instanz innerhalb eines festgelegten Bereichs. <strong>Singleton</strong> teilt eine Instanz über den Container hinweg.</p>
-    <p>Für meine IDs ist ein Auftrag die passende Grenze. Ich könnte dafür einen Scope pro Auftrag öffnen. Auch ein einmal beim Start des Auftrags angeforderter transienter Speicher funktioniert. Er bleibt derselbe, solange der Importer ihn festhält.</p>
-    <p>Genau das kann schiefgehen. Hält ein langlebiger Dienst den Speicher des ersten Auftrags für alle weiteren fest, lebt er länger als vorgesehen. Seemann nennt das ${cite("di-captive", "Captive Dependency")}.</p>
-    <p class="aside"><strong>Meine Prüffrage im Code-Review</strong><br>Welche beiden Aufrufe müssen dieselbe Instanz sehen, und welche dürfen auf keinen Fall denselben Zustand teilen?</p>
+    <h2>Ein reproduzierbarer Grenzfall</h2>
+    <p>Mit ${cite("clock-java", "Clock.fixed")} kann ich die Zeit anhalten. Der folgende ${cite("junit", "JUnit-Test")} prüft die Sekunde vor Ablauf, die Grenze selbst und die Sekunde danach.</p>
+    <div class="codebox"><div>JUnit Jupiter · Festes Jetzt, drei Ablaufzeiten</div>
+      <pre><code>@Test
+<b>void</b> expiresExactlyAtTheDeadline() {
+    Instant now = Instant.parse(<u>"2026-03-01T12:00:00Z"</u>);
+    Clock fixed = Clock.fixed(now, ZoneOffset.UTC);
+    CachePolicy policy = <b>new</b> CachePolicy(fixed);
 
-    <h2>Fotoimport-Experiment</h2>
-    <p>Was passiert, wenn ich den gemeinsamen Speicher zu Beginn jedes Auftrags einfach leere? Bei zwei aufeinanderfolgenden Importen funktioniert das. Sechs abwechselnd verarbeitete Fotos zeigen, wie der vermeintliche Fix gleich zwei Fehler verursacht.</p>
-    <a class="kwic-source soc-report" href="${photoRoute}">${stamp(2)} Zum Versuchsbericht →</a>
-    <h2>Grundlagen</h2>
+    assertFalse(policy.isExpired(now.plusSeconds(1)));
+    assertTrue(policy.isExpired(now));
+    assertTrue(policy.isExpired(now.minusSeconds(1)));
+}</code></pre>
+    </div>
+    <p>Ändere ich die Bedingung zu <code>clock.instant().isAfter(expiresAt)</code>, scheitert die mittlere Prüfung. Bei identischen Zeitpunkten ergibt <code>isAfter</code> den Wert <code>false</code>. Genau diesen Unterschied hätte ein Test mit gestern und morgen übersehen.</p>
+    <h2>Was übernimmt Spring?</h2>
+    <p>Ohne Framework genügt <code>new CachePolicy(Clock.systemUTC())</code>. Sind viele Objekte zusammenzusetzen, bündele ich diese Entscheidungen am Einstieg der Anwendung. ${cite("di-root", "Mark Seemann")} nennt diesen Ort <em>Composition Root</em>.</p>
+    <div class="codebox"><div>Spring · Konfiguration einer Anwendung</div>
+      <pre><code>@Configuration
+<b>class</b> CacheConfig {
+    @Bean
+    Clock clock() {
+        <b>return</b> Clock.systemUTC();
+    }
+
+    @Bean
+    CachePolicy cachePolicy(Clock clock) {
+        <b>return</b> <b>new</b> CachePolicy(clock);
+    }
+}</code></pre>
+    </div>
+    <p>Lädt Spring diese Konfiguration, sucht der Container für den Parameter der zweiten ${cite("spring-bean", "Bean-Methode")} eine passende Uhr. Die Klasse <code>CachePolicy</code> lässt sich weiterhin direkt im Unit-Test erzeugen. Das ${cite("di-spring", "Spring-Team")} empfiehlt den Konstruktor für erforderliche Abhängigkeiten. Ein Setter eignet sich für optionale Ergänzungen, wenn die Klasse schon ohne sie sinnvoll arbeitet.</p>
+    <h2>Was ist der Unterschied zu IoC, Service Locator und DIP?</h2>
+    <p>Bei <strong>Inversion of Control</strong> gibt ein Baustein Kontrolle an eine andere Stelle ab. Hier entscheidet die Konfiguration, welche Uhr der Dienst verwendet. DI ist eine konkrete Art, diese Entscheidung nach außen zu verlagern.</p>
+    <p>Ein <strong>Service Locator</strong> sähe im Dienst etwa so aus.</p>
+    <div class="codebox"><div>Java · Die Klasse sucht selbst nach der Uhr</div>
+      <pre><code>Clock clock = context.getBean(Clock.<b>class</b>);</code></pre>
+    </div>
+    <p>Jetzt muss die Klasse den Anwendungskontext kennen. Welche Dienste sie dort erwartet, sehe ich erst beim Lesen der Methoden. ${cite("di-fowler", "Martin Fowler")} vergleicht beide Wege. ${cite("di-locator", "Seemann")} kritisiert die versteckten Voraussetzungen. ${cite("di-study", "Laigner und Kollegen")} fanden direkte Containeraufrufe in vier untersuchten Open-Source-Projekten. Im Review würde ich zuerst prüfen, ob der Aufruf zur Startkonfiguration gehört oder mitten in der Fachlogik steckt.</p>
+    <p>Das <strong>Dependency Inversion Principle</strong> aus ${cite("solid-martin", "SOLID")} betrifft die Richtung der Abhängigkeiten im Code. Auch eine konkrete SQL-Verbindung lässt sich injizieren. Schreibt die Fachlogik dann selbst SQL, hängt sie weiterhin von Datenbankdetails ab. Ein Vertrag wie <code>CacheStore.find(key)</code> kann diese Details hinter dem Adapter halten.</p>
+    <h2>Wann reicht ein Parameter?</h2>
+    <div class="codebox"><div>Java · Alle Einträge gegen denselben Stichtag prüfen</div>
+      <pre><code><b>static</b> <b>boolean</b> isExpired(Instant expiresAt, Instant now) {
+    <b>return</b> !now.isBefore(expiresAt);
+}</code></pre>
+    </div>
+    <p>Kennt der Aufrufer den Stichtag schon, würde ich diese Funktion wählen. Ein Batch kann damit tausend Einträge gegen dasselbe <code>now</code> prüfen. Für einen langlebigen Dienst, der bei jedem Aufruf die aktuelle Zeit ermitteln soll, passt die injizierte Uhr.</p>
+    <h2>Wie lange lebt eine Abhängigkeit?</h2>
+    <p>Eine Systemuhr können viele Aufrufer gemeinsam nutzen. Bei veränderlichem Zustand ist die Grenze entscheidend. ${cite("di-net", "Microsoft")} unterscheidet im .NET-Container eine neue Instanz bei jeder Auflösung (Transient), je Gültigkeitsbereich (Scoped) oder für den gesamten Container (Singleton). Hält ein langlebiger Dienst eine kurzlebige Abhängigkeit über ihren vorgesehenen Bereich hinaus fest, spricht Seemann von einer ${cite("di-captive", "Captive Dependency")}.</p>
+    <p>Wie sich solche Entscheidungen ohne und mit Container treffen lassen, vertiefen ${cite("di-book", "van Deursen und Seemann")}. Die <a href="${photoRoute}">Fallstudie zu geteiltem Zustand</a> zeigt einen Fehler, der auch bei korrekt übergebenen Konstruktorargumenten auftreten kann.</p>
+    <h2>Java und Spring</h2>
+    ${reference(0, "clock-java")}
+    ${reference(0, "junit")}
+    ${reference(0, "spring-bean")}
+    ${reference(0, "di-spring")}
+    <h2>Entwurf und Praxis</h2>
     ${reference(0, "di-book")}
     ${reference(0, "di-fowler")}
-    ${reference(0, "solid-martin")}
-    <h2>Praxis und Dokumentation</h2>
     ${reference(0, "di-root")}
     ${reference(0, "di-locator")}
-    ${reference(0, "di-captive")}
-    ${reference(0, "di-spring")}
+    ${reference(0, "solid-martin")}
     ${reference(0, "di-net")}
-    <h2>Forschung</h2>
+    ${reference(0, "di-captive")}
     ${reference(0, "di-study")}
   `;
 }

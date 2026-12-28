@@ -3,76 +3,95 @@ const hitRepo = "https://github.com/werzingerma/damage-patterns-experiment";
 
 function designPatterns() {
   return `
-    <p class="lede">Über dem Gegner schwebt eine rote 24. Sein Lebensbalken sinkt um 16 Punkte. In der Statistik stehen ebenfalls 16. Woher hat die Anzeige ihre Zahl?</p>
-    <p>Der Angriff hat 12 Punkte Grundschaden. Ein kritischer Treffer verdoppelt ihn auf 24. Die Rüstung fängt 5 Punkte ab. Von den übrigen 19 kommen höchstens 16 durch. Die Anzeige hat einen Zwischenstand erwischt.</p>
-    <figure>
-      <img class="article-sketch" src="site/sketches/patterns-early.svg" width="577" height="284"
-        alt="Die Anzeige liest 24 direkt nach der Verdopplung. Erst nach Rüstung und Limit liest die Statistik den Endwert 16.">
-      <figcaption>Alle fünf Funktionen tun einzeln, was sie sollen. Der Fehler steckt darin, wann die Anzeige zum Zug kommt.</figcaption>
-    </figure>
+    <p class="lede">Ein Entwurfsmuster beschreibt eine wiederkehrende Entwurfsentscheidung. Wenn im Review jemand „Strategy“ vorschlägt, sollte klar sein, welchen Algorithmus wir austauschen wollen und welcher Code dabei stabil bleibt.</p>
+    <p>Die ${cite("gof-patterns", "Gang of Four")} unterscheidet Verhaltens-, Struktur- und Erzeugungsmuster. In der Praxis begegnen sie einem schon beim Sortieren einer Liste oder Lesen einer Datei.</p>
+    <h2>Strategy · Wie soll die Liste sortiert werden?</h2>
+    <p>Ein Dashboard zeigt Builds nach Laufzeit oder alphabetisch nach Projekt an. Eine erste Lösung könnte für jede Ansicht eine eigene Sortierschleife enthalten. In Java 17 kann ich stattdessen die Ordnung als Wert übergeben.</p>
+    <div class="codebox"><div>Java · Zwei Strategien für dieselbe Liste</div>
+      <pre><code><b>record</b> Build(String project, long seconds) {}
 
-    <h2>Wofür braucht ein Entwurf einen Namen?</h2>
-    <p>Ich möchte eine Statistik hinzufügen können, ohne die Schadensberechnung anzufassen. Für dieses Problem gibt es ein bekanntes Entwurfsmuster. Mit dem Namen <strong>Observer</strong> kann ich einem anderen Entwickler sagen, wie die Teile zusammenarbeiten sollen. Eine Frage bleibt offen. Was genau darf der Beobachter als abgeschlossen betrachten?</p>
-    <p>Die „Gang of Four“ beschreibt in ${cite("gof-patterns", "Design Patterns")} 23 wiederkehrende Entwurfsprobleme mit Lösungswegen und ihren Konsequenzen. Die drei Gruppen lassen sich an diesem Spiel unterscheiden.</p>
-    <p><strong>Erzeugungsmuster</strong> regeln, wie Objekte entstehen. Bei einer ${cite("guru-factory", "Factory Method")} könnte eine Basisklasse den Ablauf für das Erzeugen eines Gegners vorgeben. Unterklassen entscheiden über eine überschreibbare Methode, welchen Gegnertyp sie liefern. Für unsere Rechnung genügt ein Zahlenwert für die Rüstung. Eine eigene Klassenhierarchie würde hier wenig helfen.</p>
+<b>var</b> byName = Comparator.comparing(Build::project);
+<b>var</b> byDuration = Comparator.comparingLong(Build::seconds)
+    .reversed()
+    .thenComparing(byName);
 
-    <h2>Welche Teile der Rechnung variieren?</h2>
-    <p>Ein normaler Angriff übernimmt den Grundschaden. Ein kritischer verdoppelt ihn. Ich kann die passende Funktion auswählen und den restlichen Ablauf beibehalten. Das ist die Idee des <strong>Verhaltensmusters</strong> ${cite("guru-strategy", "Strategy")}. In Python kann eine Funktion die Rolle der Strategie übernehmen.</p>
-    <div class="codebox">
-      <div>Python · Zwei Angriffsarten, dieselben Schutzregeln</div>
-      <pre><code><b>def</b> <i>normal</i>(hit):
-    <b>return</b> hit.base
-
-<b>def</b> <i>critical</i>(hit):
-    <b>return</b> 2 * hit.base
-
-<b>def</b> <i>compose</i>(strike):
-    <b>return</b> capped(armored(strike))</code></pre>
+builds.sort(byDuration);</code></pre>
     </div>
-    <p>Die beiden Hüllen folgen dem <strong>Strukturmuster</strong> ${cite("guru-decorator", "Decorator")}. Jede nimmt eine Funktion entgegen und liefert wieder eine Funktion, die aus einem Treffer eine Zahl macht. <code>armored</code> zieht vom inneren Ergebnis die Rüstung ab und setzt negative Werte auf null. <code>capped</code> begrenzt das Ergebnis nach oben.</p>
+    <p><code>builds</code> ist eine veränderbare Liste. Die längsten Builds stehen zuerst. Bei gleicher Dauer entscheidet der Projektname. Für die alphabetische Ansicht reicht <code>builds.sort(byName)</code>.</p>
+    <p>Das Verhaltensmuster ${cite("guru-strategy", "Strategy")} trennt die Auswahl eines Verfahrens von dessen Nutzung. ${cite("comparator", "Comparator")} ist der Vertrag. Für zwei einfache Ordnungen genügen Methodenreferenzen. Eine eigene Klasse lohnt sich eher, wenn die Strategie selbst Konfiguration benötigt.</p>
+    <h2>Decorator · Eine Fähigkeit ergänzen</h2>
+    <p>Eine Funktion verarbeitet einen <code>InputStream</code>. Sie soll jetzt gepufferte Daten aus einer komprimierten Datei lesen. Ihre Signatur kann gleich bleiben.</p>
+    <div class="codebox"><div>Java · Dateien lesen mit java.io und java.util.zip</div>
+      <pre><code><b>try</b> (<b>var</b> file = Files.newInputStream(path);
+     <b>var</b> buffer = <b>new</b> BufferedInputStream(file);
+     <b>var</b> gzip = <b>new</b> GZIPInputStream(buffer)) {
+    parse(gzip);
+}</code></pre>
+    </div>
+    <p><code>parse</code> liest entpackte Bytes. <code>gzip</code> liest komprimierte Bytes aus dem Puffer, der wiederum aus der Datei liest. Die Hüllen bieten dieselbe grundlegende Schnittstelle wie der ursprüngliche Stream. Java nutzt dieses Strukturmuster in der ${cite("filter-stream", "FilterInputStream-Familie")}.</p>
+    <p>Bei einem ${cite("guru-decorator", "Decorator")} zählt die Reihenfolge. Liegt der Puffer außen, hält er entpackte Bytes vor. Ob eine zusätzliche Pufferschicht die Laufzeit verbessert, müsste ich für die konkrete Leseweise messen.</p>
+    <h2>Observer · Wer braucht das fertige Ergebnis?</h2>
+    <p>Ein Build ist abgeschlossen. Das Dashboard soll seinen Status aktualisieren, eine Statistik die Dauer erfassen. Bei ${cite("nystrom-observer", "Observer")} melden sich die Empfänger an. Der Absender kennt nur den gemeinsamen Aufruf.</p>
+    <div class="codebox"><div>Python · Ein synchroner Verteiler</div>
+      <pre><code><b>class</b> BuildEvents:
+    <b>def</b> __init__(self):
+        self.listeners = []
+
+    <b>def</b> subscribe(self, listener):
+        self.listeners.append(listener)
+
+    <b>def</b> publish(self, event):
+        <b>for</b> listener <b>in</b> tuple(self.listeners):
+            listener(event)
+
+events = BuildEvents()
+durations = []
+events.subscribe(lambda event: durations.append(event[<u>"seconds"</u>]))
+events.publish({<u>"seconds"</u>: 42})
+<b>assert</b> durations == [42]</code></pre>
+    </div>
     <figure>
-      <img class="article-sketch" src="site/sketches/patterns-order.svg" width="577" height="405"
-        alt="Erst Rüstung, dann Limit ergibt 16. Erst Limit, dann Rüstung ergibt 11. Beide Varianten verdoppeln zuerst 12 auf 24.">
-      <figcaption>Die äußere Hülle verarbeitet das Ergebnis zuletzt. Beide Varianten passen zur Schnittstelle. Nur die obere passt zu den Spielregeln.</figcaption>
+      <img class="article-sketch" src="site/sketches/build-events.svg" width="576" height="268" alt="Nach dem Speichern des Build-Status erhalten Dashboard und Statistik das Ereignis BuildFinished.">
+      <figcaption>Der Status steht fest, bevor der erste Empfänger reagiert.</figcaption>
     </figure>
-    <p>Wenn die Reihenfolge ohnehin feststeht, würde ich mit einer direkten Rechnung anfangen. Die Hüllen lohnen sich für mich, sobald ich einzelne Regeln in mehreren Kombinationen brauche.</p>
+    <p>Im Beispiel blockiert jeder Empfänger den nächsten. Wirft einer eine Ausnahme, werden die späteren Empfänger übersprungen. Müssen zwei Schritte zwingend in einer bestimmten Reihenfolge gelingen, würde ich sie direkt aufrufen. ${cite("fowler-events", "Martin Fowler")} beschreibt, wie ein Pflichtablauf sonst hinter Benachrichtigungen verschwinden kann.</p>
+    <p>Eine <a href="${hitRoute}">Fallstudie zur Reihenfolge von Listenern</a> zeigt, wie ein Empfänger einen Zwischenstand erwischt, obwohl der Rückgabewert stimmt.</p>
+    <h2>Factory Method · Wer entscheidet über die Erzeugung?</h2>
+    <p>Ein Import-Framework kann die Reihenfolge von Einlesen und Speichern vorgeben. Unterklassen wählen den Parser und das Ziel. Das ist die Rolle der ${cite("guru-factory", "Factory Method")}.</p>
+    <div class="codebox"><div>Java · Der Ablauf bleibt in der Basisklasse</div>
+      <pre><code>abstract <b>class</b> ImportJob {
+    abstract Parser createParser();
 
-    <h2>Wann ist ein Treffer fertig?</h2>
-    <p>${cite("nystrom-observer", "Robert Nystrom")} erklärt Observer am Beispiel eines Spiels. Ein Objekt meldet ein Ereignis an angemeldete Empfänger. So kann später etwa ein Erfolgssystem hinzukommen. Bei synchronen Aufrufen wartet der Absender allerdings auf jeden Empfänger.</p>
-    <p>In meiner fehlerhaften Version registriere ich auch die Rüstung und das Limit als Empfänger. Damit hängt das Ergebnis davon ab, wer sich zuerst anmeldet. ${cite("fowler-events", "Martin Fowler")} beschreibt, wie solche Benachrichtigungen einen zwingenden Ablauf im Code verstecken können.</p>
-    <figure>
-      <img class="article-sketch" src="site/sketches/patterns-after.svg" width="576" height="345"
-        alt="Die Berechnung führt Angriff, Rüstung und Limit in fester Reihenfolge aus. Danach erhalten Anzeige und Statistik dasselbe unveränderliche Ergebnis.">
-      <figcaption>Jetzt bedeutet die Nachricht „16 Schaden sind entstanden“. Keiner der beiden Empfänger muss wissen, wie der Wert zustande kam.</figcaption>
-    </figure>
+    <b>final</b> <b>void</b> run(Path path) {
+        <b>var</b> rows = createParser().read(path);
+        validateAndSave(rows);
+    }
 
-    <h2>Wann wird daraus ein Anti-Pattern?</h2>
-    <p>Eine zu früh aufgerufene Anzeige ist erst einmal ein Bug. Für ein <strong>Anti-Pattern</strong> beschreibt ${cite("fowler-anti", "Fowler")} eine wiederkehrende, zunächst plausible Lösung, ihre schädlichen Folgen und einen besseren Ausweg.</p>
-    <p>${cite("brown-antipatterns", "Brown und Kollegen")} nennen es <strong>Golden Hammer</strong>, wenn ein vertrautes Werkzeug für praktisch jede Aufgabe herhalten muss. Bei mir wäre das die Regel „Jede neue Spielfunktion meldet sich als Observer an“. Für die Statistik ist das bequem. Für die Rüstung wird aus einer Spielregel eine Abhängigkeit von der Startreihenfolge. Ich lasse die Berechnung die Pflichtschritte selbst aufrufen und melde anschließend das fertige Ergebnis.</p>
-    <p>Auch das andere Extrem hat einen Namen. Ein <strong>Blob</strong> entsteht, wenn etwa eine einzige Spielklasse Kampf, Darstellung und Statistik steuert und den übrigen Objekten fast nur die Datenhaltung bleibt. Hier könnte ich zuerst die Schadensberechnung mit einem eigenen Test herauslösen.</p>
-
-    <h2>Ist der Code damit leichter zu warten?</h2>
-    <p>Bei einer Wartungsaufgabe mit einem einfachen Börsenticker erschwerte Observer die Arbeit in der Studie von ${cite("prechelt-patterns", "Prechelt und Kollegen")}. Bei der ${cite("vokac-replication", "Replikation von Vokáč und Kollegen")} mit 44 Fachleuten schnitt die Observer-Variante bei der Korrektheit besser ab. Der Name des Musters allein sagt mir also wenig über die nächste Änderung.</p>
-    <p>${cite("politowski-blob", "Politowski und Kollegen")} untersuchten, wie gut Teilnehmende Code mit Blob oder Spaghetti Code verstanden. Ein einzelnes Vorkommen hatte in ihren Aufgaben wenig Einfluss. Bei zwei Vorkommen desselben Typs fiel das Verständnis schlechter aus. Daraus lässt sich keine allgemeine Grenze von zwei ableiten.</p>
-    <p class="aside"><strong>Meine Prüffrage im Code-Review</strong><br>Wenn ich die Anzeige vor der Rüstung registriere, zeigt sie dann immer noch den endgültigen Schaden an? Wo im Code ist das garantiert?</p>
-
-    <h2>Trefferexperiment</h2>
-    <p>Ich habe alle 120 Reihenfolgen der fünf Funktionen ausprobiert. Wer nur den Endschaden prüft, übersieht bei 18 davon einen Fehler. Im Versuch zeige ich, wie ein einziger gut gewählter Treffer diese Fälle sichtbar macht.</p>
-    <a class="kwic-source soc-report" href="${hitRoute}">${stamp(2)} Zum Versuchsbericht →</a>
-    <h2>Bücher</h2>
+    abstract <b>void</b> validateAndSave(List&lt;String&gt; rows);
+}</code></pre>
+    </div>
+    <p>Im Ausschnitt ist <code>Parser</code> der Vertrag für das Einlesen einer Datei als Zeilenliste. Eine Unterklasse kann in <code>createParser()</code> einen CSV-Parser erzeugen. Gibt es bereits einen fertigen Parser und keinen Grund für Unterklassen, würde ich ihn <a href="#/software-architecture/1/6">über den Konstruktor übergeben</a>.</p>
+    <h2>Wann ist ein Muster ein Anti-Pattern?</h2>
+    <p>Ein <strong>Anti-Pattern</strong> ist eine attraktive, wiederkehrende Lösung mit typischen schädlichen Folgen und einem besseren Ausweg. ${cite("fowler-anti", "Fowler")} betont dabei den Kontext. ${cite("brown-antipatterns", "Brown und Kollegen")} geben zwei nützliche Namen für Probleme im Review.</p>
+    <p><strong>Golden Hammer.</strong> Jeder neue Verarbeitungsschritt wird als Listener registriert. Plötzlich hängt das Speichern von der Reihenfolge der Anmeldung ab. Pflichtschritte gehören in den sichtbaren Ablauf. Die Benachrichtigung kann danach folgen.</p>
+    <p><strong>Blob.</strong> Eine Klasse liest Dateien, entscheidet über die Gültigkeit, speichert Daten und baut HTML. Die erste sinnvolle Trennung könnte ein Parser sein, dessen Ausgabe sich ohne Datenbank und Browser testen lässt.</p>
+    <h2>Was sagt die Forschung?</h2>
+    <p>Bei einer Wartungsaufgabe mit einem Börsenticker erschwerte Observer die Arbeit bei ${cite("prechelt-patterns", "Prechelt und Kollegen")}. In der ${cite("vokac-replication", "Replikation von Vokáč und Kollegen")} schnitt die Observer-Variante bei der Korrektheit besser ab. Auch ${cite("politowski-blob", "Politowski und Kollegen")} fanden beim Codeverständnis Unterschiede je nach Häufigkeit von Blob und Spaghetti Code. Für den eigenen Entwurf bleibt entscheidend, welche Änderung ein Muster tatsächlich vereinfacht.</p>
+    <h2>Bücher und Forschung</h2>
     ${reference(0, "gof-patterns")}
-    ${reference(0, "brown-antipatterns")}
     ${reference(0, "nystrom-observer")}
-    <h2>Leitfäden und Fachartikel</h2>
-    ${reference(0, "guru-factory")}
-    ${reference(0, "guru-strategy")}
-    ${reference(0, "guru-decorator")}
-    ${reference(0, "fowler-events")}
-    ${reference(0, "fowler-anti")}
-    <h2>Forschung</h2>
+    ${reference(0, "brown-antipatterns")}
     ${reference(0, "prechelt-patterns")}
     ${reference(0, "vokac-replication")}
     ${reference(0, "politowski-blob")}
+    <h2>Bibliotheken und Praxis</h2>
+    ${reference(0, "comparator")}
+    ${reference(0, "filter-stream")}
+    ${reference(0, "guru-strategy")}
+    ${reference(0, "guru-decorator")}
+    ${reference(0, "guru-factory")}
+    ${reference(0, "fowler-events")}
+    ${reference(0, "fowler-anti")}
   `;
 }
 
