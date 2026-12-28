@@ -12,3 +12,10 @@ exclude:
   - README.md
   - vendor
   - node_modules
+  # Pause the public portfolio while keeping its sources intact.
+  - index.md
+  - redirects
+  - assets
+  - LICENSE
+  - _engineering
+  - _site
