@@ -42,7 +42,7 @@ function show() {
   let term = $("q").value.trim().toLowerCase(),
     out = "";
   if (term && "kwic-experiment ein index, drei entwürfe".includes(term.replace("kwic ", "kwic-")))
-    out += line("Ein Index, drei Entwürfe", "Experiment", kwicRoute, "Software Architecture · KWIC");
+    out += line("KWIC-Experiment", "Experiment", kwicRoute, "Software Architecture · KWIC");
   data.forEach((d, i) => {
     if (!term || d.name.toLowerCase().includes(term)) out += line(d.name, n(i) + " Themen", route(i));
     if (!term) return;

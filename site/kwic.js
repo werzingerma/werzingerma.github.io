@@ -20,9 +20,8 @@ function kwicReport(d) {
   return topNav(d, true) + banner("Software Design", { tag: "h2" }) + `
     <article class="text kwic">
       <div class="crumb"><a href="${theory}">← Separation of Concerns</a></div>
-      <h1>Ein Index, drei Entwürfe</h1>
+      <h1>KWIC-Experiment</h1>
       <p class="lede">Für einen Wechsel des Speicherformats musste ich in einem Entwurf vier Dateien ändern, in einem anderen nur eine. Dann wollte ich ein einziges Wort aus dem Index herausfiltern. Jetzt war dieselbe Modulgrenze im Weg.</p>
-      <div class="kwic-meta">KWIC-Experiment · 28. Dezember 2026</div>
       <a class="kwic-source" href="${kwicRepo}" target="_blank" rel="noopener">Code und Messdaten auf GitHub ↗</a>
 
       <h2>Welche Teile müssen von der Änderung wissen?</h2>

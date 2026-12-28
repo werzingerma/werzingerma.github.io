@@ -193,7 +193,7 @@ expected = [
     <p class="aside"><strong>Meine Prüffrage</strong><br>Welche Entscheidung kann ich nach dieser Trennung ändern, ohne dass andere Teile des Programms wissen müssen, wie ich sie getroffen habe?</p>
     <h2>KWIC im Experiment</h2>
     <p>Ich habe drei Varianten in Python umgesetzt und an jeder sechs Änderungen ausprobiert. Beim Speicherformat und beim Stoppwortfilter haben sich unterschiedliche Modulgrenzen bewährt.</p>
-    <a class="kwic-source soc-report" href="${kwicRoute}">${stamp(2)} Ein Index, drei Entwürfe · Zum Versuchsbericht →</a>
+    <a class="kwic-source soc-report" href="${kwicRoute}">${stamp(2)} Zum Versuchsbericht →</a>
     <h2>Grundlagen</h2>
     ${reference(0, "dijkstra")}
     ${reference(0, "parnas")}

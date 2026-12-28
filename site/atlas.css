@@ -1709,11 +1709,6 @@ a.node {
   }
 }
 
-.kwic-meta {
-  margin: 20px 0 6px;
-  color: #b7c7cf;
-  font: 14px/1.5 Consolas, monospace;
-}
 .kwic-source {
   display: inline-block;
   margin-bottom: 5px;
