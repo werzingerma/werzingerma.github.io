@@ -1,0 +1,12 @@
+{
+  "name": "portfolio-and-atlas",
+  "private": true,
+  "scripts": {
+    "test": "npm run test:examples && npm run test:site",
+    "test:examples": "node --test \"scripts/examples/**/*.test.mjs\"",
+    "test:site": "node scripts/atlas-test.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

@@ -36,6 +36,10 @@
 ehthumbs.db
 Thumbs.db
 
+# Portfolio and Atlas tests
+/node_modules/
+/_ci_site/
+
 # Jekyll build artefacts
 _site
 .jekyll-cache

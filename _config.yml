@@ -12,6 +12,8 @@ exclude:
   - README.md
   - vendor
   - node_modules
+  - package.json
+  - package-lock.json
   # Keep the previous Angular site and archived content out of Pages.
   - index.md
   - redirects

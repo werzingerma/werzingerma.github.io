@@ -1,11 +1,42 @@
-﻿const { createRequire } = require("node:module");
-const { chromium } = createRequire(
-  require("node:path").resolve(__dirname, "../_engineering/package.json"),
-)("playwright");
+const { chromium } = require("playwright");
 const { pathToFileURL } = require("node:url");
 const path = require("node:path");
 const assert = require("node:assert/strict");
-const target = process.argv[2] || pathToFileURL(path.resolve(__dirname, "../index.html")).href;
+const target = process.argv[2]?.split("#")[0] || pathToFileURL(path.resolve(__dirname, "../index.html")).href;
+
+async function checkPublishedPages(page) {
+  // Discover new articles and reports even before they have a dedicated interaction test.
+  const { pages, shortCount } = await page.evaluate(() => ({
+    pages: [
+      ...Object.keys(articles).map(hash => ({ hash, short: shortArticles.has(articles[hash]) })),
+      ...Array.from(reports, ([hash, report]) => ({ hash, title: report.title })),
+    ],
+    shortCount: shortArticles.size,
+  }));
+  assert.equal(pages.filter(p => p.short).length, shortCount);
+  for (const { hash, short, title } of pages) {
+    await page.goto(target + hash);
+    await page.waitForFunction(({ hash, title }) => {
+      const expected = title ?? data[area].groups[group]?.topics[topic];
+      if (!title && route(area, group, topic) !== hash) return false;
+      return location.hash === hash && expected && document.querySelector(".text h1")?.textContent === expected;
+    }, { hash, title });
+    if (short) {
+      assert.equal(await page.textContent(".short-label"), "Kurzbeitrag");
+      assert(await page.locator('.text a.line[href^="https://"]').count() > 0, hash);
+    }
+    await page.locator(".text img").evaluateAll(images => Promise.all(images.map(async img => {
+      try {
+        await img.decode();
+      } catch {
+        throw new Error(`Bild fehlt oder ist beschädigt: ${img.getAttribute("src")} (${location.hash})`);
+      }
+    })));
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), hash);
+  }
+  console.log(pages.length, "Artikel und Versuchsberichte geprüft");
+}
+
 async function checkSketchPair(page, width) {
   const images = page.locator(".sketch-pair img");
   await images.evaluateAll((imgs) => Promise.all(imgs.map((img) => img.decode())));
@@ -57,21 +88,11 @@ async function checkSketchPair(page, width) {
       for (const html of await page.evaluate(() => Object.values(articles).map((render) => render()))) {
         assert.doesNotMatch(html, project);
       }
-      await page.goto(target.split("#")[0] + "#/ai-engineering/3/5");
+      await page.goto(target + "#/ai-engineering/3/5");
       assert.equal(await page.textContent(".text h1"), "Hybrid Search");
       await page.reload({ waitUntil: "load", timeout: 30000 });
       assert.equal(await page.textContent(".text h1"), "Hybrid Search");
-      const shortPages = await page.evaluate(() =>
-        Object.keys(articles).filter(url => shortArticles.has(articles[url])));
-      assert.equal(shortPages.length, 8);
-      for (const hash of shortPages) {
-        await page.goto(target.split("#")[0] + hash);
-        await page.waitForFunction(url => document.querySelector(".text h1")?.textContent ===
-          data[area].groups[group]?.topics[topic] && route(area, group, topic) === url, hash);
-        assert.equal(await page.textContent(".short-label"), "Kurzbeitrag");
-        assert(await page.locator('.text a.line[href^="https://"]').count() > 0);
-        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      }
+      await checkPublishedPages(page);
       await click(".top .portfolioLink");
       await click(".secondary");
       assert.equal(await page.locator(".node").count(), 8);
