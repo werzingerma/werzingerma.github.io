@@ -11,9 +11,27 @@ GitHub Pages veröffentlicht die statischen Dateien im Branch `main` mit Jekyll.
 - `site/illustrations.js` zeichnet die Portfolio-Grafiken, `site/tree.js` den Skill Tree und die Kapitelbilder.
 - `site/portfolio.css` und `site/atlas.css` gestalten die jeweilige Ansicht.
 
-Für den Navigationstest nutzt `scripts/atlas-test.cjs` die vorhandene Playwright-Installation. Nach `npm ci` und `npx playwright install chromium` im Ordner `_engineering` im Projektstamm `node scripts/atlas-test.cjs` ausführen. Als optionales Argument kann eine veröffentlichte URL angegeben werden. Mit `CHROME_PATH` lässt sich ein vorhandener Chrome-Browser wählen.
+## Portfolio und Atlas testen
 
-Die früheren Quellen bleiben im Repository. Die Ausschlüsse in `_config.yml` verhindern die Veröffentlichung der alten Seiten und des alten Bundles.
+Im Projektstamm mit Node.js 26 ausführen.
+
+```sh
+npm ci --ignore-scripts
+npx playwright install --only-shell chromium
+npm test
+```
+
+`npm run test:examples` prüft die ausführbaren Beispiele unter `scripts/examples/`. `npm run test:site` öffnet die lokale `index.html` in Chromium und prüft das Portfolio, den Skill Tree, Suche, Bibliotheken, Artikel und Versuchsberichte bei 375, 1280 und 2560 Pixeln Breite. Wer bereits Chrome installiert hat, kann statt des Chromium-Downloads die Umgebungsvariable `CHROME_PATH` auf die Programmdatei setzen.
+
+Für einen Test der veröffentlichten Seite genügt nach der Installation folgender Aufruf.
+
+```sh
+npm run test:site -- https://werzingerma.github.io/
+```
+
+[Portfolio tests](.github/workflows/portfolio.yml) läuft bei Pushes und Pull Requests sowie auf manuellen Aufruf. Der Workflow baut die Seite mit der Jekyll-Action von GitHub Pages im separaten Ordner `_ci_site`. Er vergleicht die statischen Dateien mit den Quellen, prüft die Ausschlüsse aus `_config.yml` und führt den Browsertest auf dem Build aus. GitHub Pages veröffentlicht `main` weiterhin unabhängig von diesem Testlauf.
+
+[Angular archive](.github/workflows/angular-archive.yml) prüft die frühere Version nur bei Änderungen unter `_engineering/`, `assets/engineering/` oder an `_layouts/engineering.html` sowie auf manuellen Aufruf. Die archivierte App ist vom aktuellen Pages-Build ausgeschlossen.
 
 ---
 
@@ -71,4 +89,4 @@ In der Projektansicht „Lokale LLMs vergleichen“ die JSON-Datei auswählen. D
 
 ## Veröffentlichen
 
-`npm run pages` baut Angular, prüft die Notizen und Rechenbeispiele, startet die Browsertests und exportiert das geprüfte Bundle nach `assets/engineering/` und `_layouts/engineering.html`. Die Datei `_engineering/preview.html` ist die lokale Vorschau. Die erzeugten öffentlichen Dateien zusammen mit dem Quellcode committen. GitHub Pages veröffentlicht den Stand von main mit Jekyll. Der zusätzliche Workflow prüft Pull Requests und Pushes unabhängig vom Pages-Build. Nur synthetische oder ausdrücklich freigegebene Beispiele verwenden.
+`npm run pages` baut Angular, prüft die Notizen und Rechenbeispiele, startet die Browsertests und exportiert das geprüfte Bundle nach `assets/engineering/` und `_layouts/engineering.html`. Die Datei `_engineering/preview.html` ist die lokale Vorschau. Bei Änderungen am Archiv die erzeugten Dateien zusammen mit dem Quellcode committen. Nur synthetische oder ausdrücklich freigegebene Beispiele verwenden.
