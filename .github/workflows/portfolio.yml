@@ -1,25 +1,39 @@
 name: Portfolio tests
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
   portfolio:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: _engineering
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 22.15.0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
           cache: npm
-          cache-dependency-path: _engineering/package-lock.json
-      - run: npm ci
-      - run: npm run build
-      - run: npm test
-      - run: python3 -m unittest discover -s experiments
-      - run: npx playwright install --with-deps chromium
-      - run: node scripts/browser.mjs
-      - run: npm run test:search
-      - run: node scripts/jekyll.mjs && git diff --exit-code -- ../assets/engineering/app.js ../assets/engineering/app.css ../assets/engineering/search ../_layouts/engineering.html
+          cache-dependency-path: package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: Test article examples
+        run: npm run test:examples
+      - name: Build with the GitHub Pages Jekyll action
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          # _site contains tracked files from a previous site.
+          destination: ./_ci_site
+      - name: Check published files
+        run: |
+          test -s _ci_site/404.html
+          cmp index.html _ci_site/index.html
+          diff -qr site _ci_site/site
+          for path in _engineering assets/engineering scripts node_modules package.json package-lock.json; do
+            if [[ -e "_ci_site/$path" ]]; then
+              echo "::error::Unexpected file or directory in Pages build: $path"
+              exit 1
+            fi
+          done
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Test portfolio and Engineering Atlas in Chromium
+        run: npm run test:site -- "file://$GITHUB_WORKSPACE/_ci_site/index.html"
