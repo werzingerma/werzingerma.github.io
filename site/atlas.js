@@ -78,6 +78,11 @@ const refactoringTerms = [
   "charakterisierungstest", "characterization test", "retry", "retries", "nullish coalescing",
 ];
 
+const monolithTerms = [
+  "modular monolith", "monolithic architecture", "spring modulith", "modulgrenzen",
+  "architekturtest", "packwerk", "shopify", "mengenrabatt",
+];
+
 function show() {
   $("list").hidden = !mode;
   $("map").hidden = !!mode;
@@ -107,6 +112,7 @@ function show() {
             (t === "Design Patterns und Anti-Patterns" && patternTerms.some(name => name.startsWith(term))) ||
             (t === "Dependency Injection" && injectionTerms.some(name => name.startsWith(term))) ||
             (t === "Refactoring und technische Schulden" && refactoringTerms.some(name => name.startsWith(term))) ||
+            (t === "Monolithen und modulare Monolithen" && monolithTerms.some(name => name.startsWith(term))) ||
             (t === "SOLID, DRY, KISS, YAGNI" && principleTerms.some(name => name.startsWith(term))))
           out += line(t, shortArticles.has(articles[route(i, j, k)]) ? "Kurzbeitrag" : "Thema",
             route(i, j, k), d.name + " / " + g.name);

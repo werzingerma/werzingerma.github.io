@@ -83,8 +83,8 @@ async function checkSketchPair(page, width) {
       await click(".primary");
       assert.equal(await page.locator('.project a[href^="#/"]').count(), 0);
       assert.equal(await page.locator('.project a[href^="https://github.com/werzingerma/"]').count(), 3);
-      // The walkthrough links directly to the commits for its own example.
-      const project = /readmeo|wiki[- ]search|pocket[- ]arcade|github\.com\/werzingerma\/(?!werzingerma\.github\.io\/commit\/[a-f0-9]{40}")/i;
+      // Allow only pinned examples in this repository, not portfolio projects.
+      const project = /readmeo|wiki[- ]search|pocket[- ]arcade|github\.com\/werzingerma\/(?!werzingerma\.github\.io\/(?:commit\/[a-f0-9]{40}|tree\/[a-f0-9]{40}\/scripts\/examples\/monolith)")/i;
       for (const html of await page.evaluate(() => Object.values(articles).map((render) => render()))) {
         assert.doesNotMatch(html, project);
       }
@@ -157,6 +157,10 @@ async function checkSketchPair(page, width) {
       for (const term of ["technical debt", "Extract Function", "Retry"]) {
         await page.fill("#q", term);
         assert.equal(await page.locator('#list .line[href="#/software-architecture/1/7"]').count(), 1);
+      }
+      for (const term of ["Modular Monolith", "Spring Modulith", "Packwerk"]) {
+        await page.fill("#q", term);
+        assert.equal(await page.locator('#list .line[href="#/software-architecture/2/1"]').count(), 1);
       }
       await page.fill("#q", "Separation of Concerns");
       await click("#list .line");
@@ -303,7 +307,20 @@ async function checkSketchPair(page, width) {
       assert.deepEqual(await page.locator(".guide-table tbody tr:nth-child(2) td").allTextContents(), ["4","4","1"]);
       await page.locator("img.retry-rule").evaluate(img => img.decode());
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await click('.endlinks a[href="#/software-architecture/2/1"]');
+      await page.reload({waitUntil:"load",timeout:30000});
+      assert.equal(await page.textContent(".text h1"), "Monolithen und modulare Monolithen");
+      assert.equal(await page.textContent(".sceneText h2"), "System Architecture");
+      await checkSketchPair(page, width);
+      assert.match(await page.textContent(".text"), /ApplicationModules\.of\("shop"\)\.verify\(\)/);
+      assert.deepEqual(await page.locator(".guide-table tbody tr:nth-child(2) td").allTextContents(), ["90 €","verletzt"]);
+      assert.equal(await page.locator('.text a[href$="/scripts/examples/monolith"]').count(), 1);
+      const shopSources = await page.locator(".text a.line").evaluateAll(els => els.map(el => el.href));
+      const shopCitations = await page.locator('.text p a[href^="https://"]:not([href*="/scripts/examples/"])').evaluateAll(els => els.map(el => el.href));
+      assert.equal(new Set(shopSources).size, 6);
+      assert.deepEqual(new Set(shopCitations), new Set(shopSources));
       await click(".text .crumb a");
+      assert.equal(await page.locator('.sprigs a[href="#/software-architecture/2/1"]:not(.planned)').count(), 1);
       assert.equal(await page.locator(".branchGroup").first().locator(".sprigs .planned").count(), 0);
       await click('.top a[href="#baum"]');
 
