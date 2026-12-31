@@ -37,6 +37,14 @@ async function checkPublishedPages(page) {
   console.log(pages.length, "Artikel und Versuchsberichte geprüft");
 }
 
+async function checkArticleSources(page, expectedCount) {
+  const sources = await page.locator(".text a.line").evaluateAll(els => els.map(el => el.href));
+  const citations = await page.locator('.text p a[href^="https://"]:not([href*="/scripts/examples/"])')
+    .evaluateAll(els => els.map(el => el.href));
+  assert.equal(new Set(sources).size, expectedCount);
+  assert.deepEqual(new Set(citations), new Set(sources));
+}
+
 async function checkSketchPair(page, width) {
   const images = page.locator(".sketch-pair img");
   await images.evaluateAll((imgs) => Promise.all(imgs.map((img) => img.decode())));
@@ -84,7 +92,7 @@ async function checkSketchPair(page, width) {
       assert.equal(await page.locator('.project a[href^="#/"]').count(), 0);
       assert.equal(await page.locator('.project a[href^="https://github.com/werzingerma/"]').count(), 3);
       // Allow only pinned examples in this repository, not portfolio projects.
-      const project = /readmeo|wiki[- ]search|pocket[- ]arcade|github\.com\/werzingerma\/(?!werzingerma\.github\.io\/(?:commit\/[a-f0-9]{40}|tree\/[a-f0-9]{40}\/scripts\/examples\/(?:monolith|microservices|events))")/i;
+      const project = /readmeo|wiki[- ]search|pocket[- ]arcade|github\.com\/werzingerma\/(?!werzingerma\.github\.io\/(?:commit\/[a-f0-9]{40}|tree\/[a-f0-9]{40}\/scripts\/examples\/(?:monolith|microservices|events|hexagonal))")/i;
       for (const html of await page.evaluate(() => Object.values(articles).map((render) => render()))) {
         assert.doesNotMatch(html, project);
       }
@@ -169,6 +177,10 @@ async function checkSketchPair(page, width) {
       for (const term of ["EDA", "Outbox", "Pub/Sub", "RabbitMQ"]) {
         await page.fill("#q", term);
         assert.equal(await page.locator('#list .line[href="#/software-architecture/2/3"]').count(), 1);
+      }
+      for (const term of ["Ports and Adapters", "Stornierung", "Cockburn", "Vertragstest"]) {
+        await page.fill("#q", term);
+        assert.equal(await page.locator('#list .line[href="#/software-architecture/2/4"]').count(), 1);
       }
       await page.fill("#q", "Separation of Concerns");
       await click("#list .line");
@@ -323,10 +335,7 @@ async function checkSketchPair(page, width) {
       assert.match(await page.textContent(".text"), /ApplicationModules\.of\("shop"\)\.verify\(\)/);
       assert.deepEqual(await page.locator(".guide-table tbody tr:nth-child(2) td").allTextContents(), ["90 €","verletzt"]);
       assert.equal(await page.locator('.text a[href$="/scripts/examples/monolith"]').count(), 1);
-      const shopSources = await page.locator(".text a.line").evaluateAll(els => els.map(el => el.href));
-      const shopCitations = await page.locator('.text p a[href^="https://"]:not([href*="/scripts/examples/"])').evaluateAll(els => els.map(el => el.href));
-      assert.equal(new Set(shopSources).size, 6);
-      assert.deepEqual(new Set(shopCitations), new Set(shopSources));
+      await checkArticleSources(page, 6);
       await click('.endlinks a[href="#/software-architecture/2/2"]');
       await page.reload({waitUntil:"load",timeout:30000});
       assert.equal(await page.textContent(".text h1"), "Microservices");
@@ -336,10 +345,7 @@ async function checkSketchPair(page, width) {
       assert.equal(await page.locator('.text p a[href="#/software-architecture/2/1"]').count(), 1);
       assert.equal(await page.locator('.text a[href$="/scripts/examples/microservices"]').count(), 1);
       assert.deepEqual(await page.locator(".guide-table tbody tr:last-child td").allTextContents(), ["200","Fehler 502"]);
-      const serviceSources = await page.locator(".text a.line").evaluateAll(els => els.map(el => el.href));
-      const serviceCitations = await page.locator('.text p a[href^="https://"]:not([href*="/scripts/examples/"])').evaluateAll(els => els.map(el => el.href));
-      assert.equal(new Set(serviceSources).size, 8);
-      assert.deepEqual(new Set(serviceCitations), new Set(serviceSources));
+      await checkArticleSources(page, 8);
       await click('.endlinks a[href="#/software-architecture/2/3"]');
       await page.reload({waitUntil:"load",timeout:30000});
       assert.equal(await page.textContent(".text h1"), "Event-driven Architecture");
@@ -349,11 +355,18 @@ async function checkSketchPair(page, width) {
       assert.equal(await page.locator('.text p a[href="#/software-architecture/2/2"]').count(), 1);
       assert.equal(await page.locator('.text a[href$="/scripts/examples/events"]').count(), 1);
       assert.deepEqual(await page.locator(".guide-table tbody tr:last-child td").allTextContents(), ["180 €","90 €"]);
-      const eventSources = await page.locator(".text a.line").evaluateAll(els => els.map(el => el.href));
-      const eventCitations = await page.locator('.text p a[href^="https://"]:not([href*="/scripts/examples/"])').evaluateAll(els => els.map(el => el.href));
-      assert.equal(new Set(eventSources).size, 8);
-      assert.deepEqual(new Set(eventCitations), new Set(eventSources));
+      await checkArticleSources(page, 8);
+      await click('.endlinks a[href="#/software-architecture/2/4"]');
+      await page.reload({waitUntil:"load",timeout:30000});
+      assert.equal(await page.textContent(".text h1"), "Hexagonal Architecture");
+      assert.equal(await page.textContent(".sceneText h2"), "System Architecture");
+      await checkSketchPair(page, width);
+      await page.locator('img[src$="/hex-ports.svg"]').evaluate(img => img.decode());
+      assert.equal(await page.locator('.text a[href$="/scripts/examples/hexagonal"]').count(), 1);
+      assert.deepEqual(await page.locator(".guide-table tbody tr:last-child td").allTextContents(), ["409","3"]);
+      await checkArticleSources(page, 6);
       await click(".text .crumb a");
+      assert.equal(await page.locator('.sprigs a[href="#/software-architecture/2/4"]:not(.planned)').count(), 1);
       assert.equal(await page.locator('.sprigs a[href="#/software-architecture/2/3"]:not(.planned)').count(), 1);
       assert.equal(await page.locator('.sprigs a[href="#/software-architecture/2/2"]:not(.planned)').count(), 1);
       assert.equal(await page.locator('.sprigs a[href="#/software-architecture/2/1"]:not(.planned)').count(), 1);

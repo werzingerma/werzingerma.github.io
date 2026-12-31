@@ -95,6 +95,12 @@ const eventTerms = [
   "at least once", "idempotent consumer", "eventual consistency", "orderplaced", "webhooks",
 ];
 
+const hexagonalTerms = [
+  "hexagonale architektur", "ports and adapters", "ports & adapters", "ports und adapter",
+  "eingangsport", "ausgangsport", "driving adapter", "driven adapter", "stornierung",
+  "cockburn", "vertragstest", "contract test", "fake", "sqlite", "hexagonal architecture",
+];
+
 function show() {
   $("list").hidden = !mode;
   $("map").hidden = !!mode;
@@ -127,6 +133,7 @@ function show() {
             (t === "Monolithen und modulare Monolithen" && monolithTerms.some(name => name.startsWith(term))) ||
             (t === "Microservices" && microserviceTerms.some(name => name.startsWith(term))) ||
             (t === "Event-driven Architecture" && eventTerms.some(name => name.startsWith(term))) ||
+            (t === "Hexagonal Architecture" && hexagonalTerms.some(name => name.startsWith(term))) ||
             (t === "SOLID, DRY, KISS, YAGNI" && principleTerms.some(name => name.startsWith(term))))
           out += line(t, shortArticles.has(articles[route(i, j, k)]) ? "Kurzbeitrag" : "Thema",
             route(i, j, k), d.name + " / " + g.name);
