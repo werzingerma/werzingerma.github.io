@@ -89,6 +89,12 @@ const microserviceTerms = [
   "database per service", "uber", "unabhängige deployments",
 ];
 
+const eventTerms = [
+  "eda", "event driven architecture", "ereignisgesteuerte architektur", "event sourcing",
+  "pub/sub", "publish/subscribe", "rabbitmq", "transactional outbox", "outbox",
+  "at least once", "idempotent consumer", "eventual consistency", "orderplaced", "webhooks",
+];
+
 function show() {
   $("list").hidden = !mode;
   $("map").hidden = !!mode;
@@ -120,6 +126,7 @@ function show() {
             (t === "Refactoring und technische Schulden" && refactoringTerms.some(name => name.startsWith(term))) ||
             (t === "Monolithen und modulare Monolithen" && monolithTerms.some(name => name.startsWith(term))) ||
             (t === "Microservices" && microserviceTerms.some(name => name.startsWith(term))) ||
+            (t === "Event-driven Architecture" && eventTerms.some(name => name.startsWith(term))) ||
             (t === "SOLID, DRY, KISS, YAGNI" && principleTerms.some(name => name.startsWith(term))))
           out += line(t, shortArticles.has(articles[route(i, j, k)]) ? "Kurzbeitrag" : "Thema",
             route(i, j, k), d.name + " / " + g.name);

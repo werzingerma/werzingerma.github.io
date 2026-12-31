@@ -9,6 +9,7 @@ const articles = {
   "#/software-architecture/1/7": refactoring,
   "#/software-architecture/2/1": monolith,
   "#/software-architecture/2/2": microservices,
+  "#/software-architecture/2/3": eventDrivenArchitecture,
   "#/security-engineering/1/1": protection,
   "#/site-reliability/1/1": linuxBasics,
   "#/performance/1/1": lookupCost,
