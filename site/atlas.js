@@ -83,6 +83,12 @@ const monolithTerms = [
   "architekturtest", "packwerk", "shopify", "mengenrabatt",
 ];
 
+const microserviceTerms = [
+  "micro services", "micro-services", "verteilter monolith", "distributed monolith",
+  "servicegrenzen", "preisservice", "timeout", "abortsignal", "api-kompatibilität",
+  "database per service", "uber", "unabhängige deployments",
+];
+
 function show() {
   $("list").hidden = !mode;
   $("map").hidden = !!mode;
@@ -113,6 +119,7 @@ function show() {
             (t === "Dependency Injection" && injectionTerms.some(name => name.startsWith(term))) ||
             (t === "Refactoring und technische Schulden" && refactoringTerms.some(name => name.startsWith(term))) ||
             (t === "Monolithen und modulare Monolithen" && monolithTerms.some(name => name.startsWith(term))) ||
+            (t === "Microservices" && microserviceTerms.some(name => name.startsWith(term))) ||
             (t === "SOLID, DRY, KISS, YAGNI" && principleTerms.some(name => name.startsWith(term))))
           out += line(t, shortArticles.has(articles[route(i, j, k)]) ? "Kurzbeitrag" : "Thema",
             route(i, j, k), d.name + " / " + g.name);

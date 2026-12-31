@@ -84,7 +84,7 @@ async function checkSketchPair(page, width) {
       assert.equal(await page.locator('.project a[href^="#/"]').count(), 0);
       assert.equal(await page.locator('.project a[href^="https://github.com/werzingerma/"]').count(), 3);
       // Allow only pinned examples in this repository, not portfolio projects.
-      const project = /readmeo|wiki[- ]search|pocket[- ]arcade|github\.com\/werzingerma\/(?!werzingerma\.github\.io\/(?:commit\/[a-f0-9]{40}|tree\/[a-f0-9]{40}\/scripts\/examples\/monolith)")/i;
+      const project = /readmeo|wiki[- ]search|pocket[- ]arcade|github\.com\/werzingerma\/(?!werzingerma\.github\.io\/(?:commit\/[a-f0-9]{40}|tree\/[a-f0-9]{40}\/scripts\/examples\/(?:monolith|microservices))")/i;
       for (const html of await page.evaluate(() => Object.values(articles).map((render) => render()))) {
         assert.doesNotMatch(html, project);
       }
@@ -161,6 +161,10 @@ async function checkSketchPair(page, width) {
       for (const term of ["Modular Monolith", "Spring Modulith", "Packwerk"]) {
         await page.fill("#q", term);
         assert.equal(await page.locator('#list .line[href="#/software-architecture/2/1"]').count(), 1);
+      }
+      for (const term of ["Preisservice", "Timeout", "Verteilter Monolith"]) {
+        await page.fill("#q", term);
+        assert.equal(await page.locator('#list .line[href="#/software-architecture/2/2"]').count(), 1);
       }
       await page.fill("#q", "Separation of Concerns");
       await click("#list .line");
@@ -319,7 +323,21 @@ async function checkSketchPair(page, width) {
       const shopCitations = await page.locator('.text p a[href^="https://"]:not([href*="/scripts/examples/"])').evaluateAll(els => els.map(el => el.href));
       assert.equal(new Set(shopSources).size, 6);
       assert.deepEqual(new Set(shopCitations), new Set(shopSources));
+      await click('.endlinks a[href="#/software-architecture/2/2"]');
+      await page.reload({waitUntil:"load",timeout:30000});
+      assert.equal(await page.textContent(".text h1"), "Microservices");
+      assert.equal(await page.textContent(".sceneText h2"), "System Architecture");
+      await checkSketchPair(page, width);
+      await page.locator('img[src$="/service-timeout.svg"]').evaluate(img => img.decode());
+      assert.equal(await page.locator('.text p a[href="#/software-architecture/2/1"]').count(), 1);
+      assert.equal(await page.locator('.text a[href$="/scripts/examples/microservices"]').count(), 1);
+      assert.deepEqual(await page.locator(".guide-table tbody tr:last-child td").allTextContents(), ["200","Fehler 502"]);
+      const serviceSources = await page.locator(".text a.line").evaluateAll(els => els.map(el => el.href));
+      const serviceCitations = await page.locator('.text p a[href^="https://"]:not([href*="/scripts/examples/"])').evaluateAll(els => els.map(el => el.href));
+      assert.equal(new Set(serviceSources).size, 8);
+      assert.deepEqual(new Set(serviceCitations), new Set(serviceSources));
       await click(".text .crumb a");
+      assert.equal(await page.locator('.sprigs a[href="#/software-architecture/2/2"]:not(.planned)').count(), 1);
       assert.equal(await page.locator('.sprigs a[href="#/software-architecture/2/1"]:not(.planned)').count(), 1);
       assert.equal(await page.locator(".branchGroup").first().locator(".sprigs .planned").count(), 0);
       await click('.top a[href="#baum"]');
