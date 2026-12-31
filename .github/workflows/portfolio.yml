@@ -16,8 +16,10 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci --ignore-scripts
-      - name: Test article examples
+      - name: Test JavaScript examples
         run: npm run test:examples
+      - name: Check checkout prices and module boundaries
+        run: mvn -B -ntp -f scripts/examples/monolith/pom.xml test
       - name: Build with the GitHub Pages Jekyll action
         uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
         with:

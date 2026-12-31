@@ -21,7 +21,13 @@ npx playwright install --only-shell chromium
 npm test
 ```
 
-`npm run test:examples` prüft die ausführbaren Beispiele unter `scripts/examples/`. `npm run test:site` öffnet die lokale `index.html` in Chromium und prüft das Portfolio, den Skill Tree, Suche, Bibliotheken, Artikel und Versuchsberichte bei 375, 1280 und 2560 Pixeln Breite. Wer bereits Chrome installiert hat, kann statt des Chromium-Downloads die Umgebungsvariable `CHROME_PATH` auf die Programmdatei setzen.
+`npm run test:examples` prüft die JavaScript-Beispiele unter `scripts/examples/`. `npm run test:site` öffnet die lokale `index.html` in Chromium und prüft das Portfolio, den Skill Tree, Suche, Bibliotheken, Artikel und Versuchsberichte bei 375, 1280 und 2560 Pixeln Breite. Wer bereits Chrome installiert hat, kann statt des Chromium-Downloads die Umgebungsvariable `CHROME_PATH` auf die Programmdatei setzen.
+
+Das [Beispiel zum modularen Monolithen](scripts/examples/monolith) benötigt zusätzlich Java ab Version 17 und Maven 3.9. Der Workflow führt die Java-Tests separat aus.
+
+```sh
+mvn -f scripts/examples/monolith/pom.xml test
+```
 
 Für einen Test der veröffentlichten Seite genügt nach der Installation folgender Aufruf.
 
