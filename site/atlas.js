@@ -130,6 +130,12 @@ const balancingTerms = [
   "layer 4", "layer 7", "health checks", "readiness", "liveness",
 ];
 
+const cachingTerms = [
+  "cache-aside", "cache aside", "cache hit", "cache miss", "cache stampede", "cache invalidation",
+  "invalidierung", "cache-control", "ttl", "time to live", "eviction", "lru", "redis", "memcache",
+  "request coalescing", "singleflight", "zwischenspeicher", "http caching",
+];
+
 function show() {
   $("list").hidden = !mode;
   $("map").hidden = !!mode;
@@ -168,6 +174,7 @@ function show() {
             (t === "Architekturentscheidungen und Trade-offs" && decisionTerms.some(name => name.startsWith(term))) ||
             (t === "Horizontale und vertikale Skalierung" && scalingTerms.some(name => name.startsWith(term))) ||
             (t === "Load Balancing" && balancingTerms.some(name => name.startsWith(term))) ||
+            (t === "Caching" && cachingTerms.some(name => name.startsWith(term))) ||
             (t === "SOLID, DRY, KISS, YAGNI" && principleTerms.some(name => name.startsWith(term))))
           out += line(t, shortArticles.has(articles[route(i, j, k)]) ? "Kurzbeitrag" : "Thema",
             route(i, j, k), d.name + " / " + g.name);

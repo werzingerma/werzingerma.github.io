@@ -92,7 +92,7 @@ async function checkSketchPair(page, width) {
       assert.equal(await page.locator('.project a[href^="#/"]').count(), 0);
       assert.equal(await page.locator('.project a[href^="https://github.com/werzingerma/"]').count(), 3);
       // Allow only pinned examples in this repository, not portfolio projects.
-      const project = /readmeo|wiki[- ]search|pocket[- ]arcade|github\.com\/werzingerma\/(?!werzingerma\.github\.io\/(?:commit\/[a-f0-9]{40}|tree\/[a-f0-9]{40}\/scripts\/examples\/(?:monolith|microservices|events|hexagonal|ddd|decisions|blood|scaling|balancing)|blob\/[a-f0-9]{40}\/scripts\/examples\/decisions\/template\.md)")/i;
+      const project = /readmeo|wiki[- ]search|pocket[- ]arcade|github\.com\/werzingerma\/(?!werzingerma\.github\.io\/(?:commit\/[a-f0-9]{40}|tree\/[a-f0-9]{40}\/scripts\/examples\/(?:monolith|microservices|events|hexagonal|ddd|decisions|blood|scaling|balancing|caching)|blob\/[a-f0-9]{40}\/scripts\/examples\/decisions\/template\.md)")/i;
       for (const html of await page.evaluate(() => Object.values(articles).map((render) => render()))) {
         assert.doesNotMatch(html, project);
       }
@@ -210,6 +210,10 @@ async function checkSketchPair(page, width) {
       for (const term of ["Round Robin", "Least Connections", "NGINX", "Lastverteilung", "Health Check"]) {
         await page.fill("#q", term);
         assert.equal(await page.locator('#list .line[href="#/software-architecture/3/2"]').count(), 1);
+      }
+      for (const term of ["Cache-Aside", "TTL", "Cache Stampede", "Invalidierung", "singleflight"]) {
+        await page.fill("#q", term);
+        assert.equal(await page.locator('#list .line[href="#/software-architecture/3/3"]').count(), 1);
       }
       await page.fill("#q", "Separation of Concerns");
       await click("#list .line");
@@ -431,7 +435,16 @@ async function checkSketchPair(page, width) {
         assert.equal((await cells.allTextContents()).join(""), targets);
       }
       await checkArticleSources(page, 7);
+      await click('.endlinks a[href="#/software-architecture/3/3"]');
+      await page.reload({waitUntil:"load",timeout:30000});
+      assert.equal(await page.textContent(".text h1"), "Caching");
+      assert.equal(await page.textContent(".sceneText h2"), "System Design");
+      await checkSketchPair(page, width);
+      assert.equal(await page.locator('.text a[href$="/scripts/examples/caching"]').count(), 1);
+      assert.deepEqual(await page.locator(".guide-table tbody tr:last-child td").allTextContents(), ["9,99 €","12,99 €"]);
+      await checkArticleSources(page, 7);
       await click(".text .crumb a");
+      assert.equal(await page.locator('.sprigs a[href="#/software-architecture/3/3"]:not(.planned)').count(), 1);
       assert.equal(await page.locator('.sprigs a[href="#/software-architecture/3/2"]:not(.planned)').count(), 1);
       assert.equal(await page.locator('.sprigs a[href="#/software-architecture/3/1"]:not(.planned)').count(), 1);
       assert.equal(await page.locator('.sprigs a[href="#/software-architecture/2/6"]:not(.planned)').count(), 1);
