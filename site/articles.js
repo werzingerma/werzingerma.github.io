@@ -16,6 +16,7 @@ const articles = {
   "#/software-architecture/3/1": scaling,
   "#/software-architecture/3/2": loadBalancing,
   "#/software-architecture/3/3": caching,
+  "#/software-architecture/3/4": messaging,
   "#/security-engineering/1/1": protection,
   "#/site-reliability/1/1": linuxBasics,
   "#/performance/1/1": lookupCost,

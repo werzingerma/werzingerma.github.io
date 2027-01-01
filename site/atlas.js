@@ -136,6 +136,13 @@ const cachingTerms = [
   "request coalescing", "singleflight", "zwischenspeicher", "http caching",
 ];
 
+const messagingTerms = [
+  "warteschlange", "work queue", "message broker", "nachrichtenwarteschlange",
+  "kafka", "apache kafka", "nats jetstream", "jetstream", "rabbitmq", "consumer group",
+  "offset", "partition", "retention", "replay", "acknowledgment", "acknowledgement",
+  "at least once", "at-least-once", "redelivery", "erneute zustellung",
+];
+
 function show() {
   $("list").hidden = !mode;
   $("map").hidden = !!mode;
@@ -175,6 +182,7 @@ function show() {
             (t === "Horizontale und vertikale Skalierung" && scalingTerms.some(name => name.startsWith(term))) ||
             (t === "Load Balancing" && balancingTerms.some(name => name.startsWith(term))) ||
             (t === "Caching" && cachingTerms.some(name => name.startsWith(term))) ||
+            (t === "Message Queues und Event Streaming" && messagingTerms.some(name => name.startsWith(term))) ||
             (t === "SOLID, DRY, KISS, YAGNI" && principleTerms.some(name => name.startsWith(term))))
           out += line(t, shortArticles.has(articles[route(i, j, k)]) ? "Kurzbeitrag" : "Thema",
             route(i, j, k), d.name + " / " + g.name);
