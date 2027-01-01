@@ -107,6 +107,12 @@ const dddTerms = [
   "value object", "wertobjekt", "entity", "entität", "teillieferung", "versandfreigabe",
 ];
 
+const decisionTerms = [
+  "adr", "adrs", "madr", "architecture decision record", "architectural decision record",
+  "atam", "architecture tradeoff analysis method", "tradeoff", "trade off", "arc42",
+  "qualitätsszenario", "qualitätsziel", "entscheidungsprotokoll", "zielkonflikt", "outbox",
+];
+
 function show() {
   $("list").hidden = !mode;
   $("map").hidden = !!mode;
@@ -141,6 +147,7 @@ function show() {
             (t === "Event-driven Architecture" && eventTerms.some(name => name.startsWith(term))) ||
             (t === "Hexagonal Architecture" && hexagonalTerms.some(name => name.startsWith(term))) ||
             (t === "Domain-Driven Design (DDD)" && dddTerms.some(name => name.startsWith(term))) ||
+            (t === "Architekturentscheidungen und Trade-offs" && decisionTerms.some(name => name.startsWith(term))) ||
             (t === "SOLID, DRY, KISS, YAGNI" && principleTerms.some(name => name.startsWith(term))))
           out += line(t, shortArticles.has(articles[route(i, j, k)]) ? "Kurzbeitrag" : "Thema",
             route(i, j, k), d.name + " / " + g.name);
