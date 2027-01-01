@@ -124,6 +124,12 @@ const scalingTerms = [
   "sticky sessions", "zustandslos", "verbindungspool", "warenkorb",
 ];
 
+const balancingTerms = [
+  "lastverteilung", "load balancer", "loadbalancer", "loadbalancing", "reverse proxy",
+  "nginx", "haproxy", "round robin", "weighted round robin", "least connections", "least_conn",
+  "layer 4", "layer 7", "health checks", "readiness", "liveness",
+];
+
 function show() {
   $("list").hidden = !mode;
   $("map").hidden = !!mode;
@@ -161,6 +167,7 @@ function show() {
             (t === "Domain-Driven Design (DDD)" && dddTerms.some(name => name.startsWith(term))) ||
             (t === "Architekturentscheidungen und Trade-offs" && decisionTerms.some(name => name.startsWith(term))) ||
             (t === "Horizontale und vertikale Skalierung" && scalingTerms.some(name => name.startsWith(term))) ||
+            (t === "Load Balancing" && balancingTerms.some(name => name.startsWith(term))) ||
             (t === "SOLID, DRY, KISS, YAGNI" && principleTerms.some(name => name.startsWith(term))))
           out += line(t, shortArticles.has(articles[route(i, j, k)]) ? "Kurzbeitrag" : "Thema",
             route(i, j, k), d.name + " / " + g.name);
