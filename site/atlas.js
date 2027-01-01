@@ -113,6 +113,11 @@ const decisionTerms = [
   "qualitätsszenario", "qualitätsziel", "entscheidungsprotokoll", "zielkonflikt", "outbox",
 ];
 
+const bloodTerms = [
+  "blood-lang", "programmiersprache blood", "ki-programmiersprache", "ki-agenten",
+  "coding agents", "coding-agenten", "typed effects", "typisierte effekte", "effektsystem",
+];
+
 function show() {
   $("list").hidden = !mode;
   $("map").hidden = !!mode;
@@ -138,6 +143,7 @@ function show() {
       g.topics.forEach((t, k) => {
         if (t.toLowerCase().includes(term) ||
             (t === "Hybrid Search" && ("rrf".startsWith(term) || "reciprocal rank fusion".includes(term))) ||
+            (t === "Blood für Coding-Agenten" && bloodTerms.some(name => name.startsWith(term))) ||
             (t === "Coupling und Cohesion" && "kopplung und kohäsion".includes(term)) ||
             (t === "Design Patterns und Anti-Patterns" && patternTerms.some(name => name.startsWith(term))) ||
             (t === "Dependency Injection" && injectionTerms.some(name => name.startsWith(term))) ||

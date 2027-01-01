@@ -18,6 +18,7 @@ const articles = {
   "#/performance/1/1": lookupCost,
   "#/ai-engineering/1/1": machineLearning,
   "#/ai-engineering/3/5": hybrid,
+  "#/ai-engineering/4/10": bloodLanguage,
   "#/testing/1/1": unitTests,
   "#/requirements/1/1": requirements,
   "#/debugging/1/1": readingCode,
@@ -28,8 +29,8 @@ function reference(index, id) {
   return link(item.name, item.url, item.tag);
 }
 
-function cite(id, label) {
-  const source = data[0].books.find((item) => item.id === id);
+function cite(id, label, index = 0) {
+  const source = data[index].books.find((item) => item.id === id);
   return `<a href="${source.url}" target="_blank" rel="noopener">${label}</a>`;
 }
 

@@ -92,7 +92,7 @@ async function checkSketchPair(page, width) {
       assert.equal(await page.locator('.project a[href^="#/"]').count(), 0);
       assert.equal(await page.locator('.project a[href^="https://github.com/werzingerma/"]').count(), 3);
       // Allow only pinned examples in this repository, not portfolio projects.
-      const project = /readmeo|wiki[- ]search|pocket[- ]arcade|github\.com\/werzingerma\/(?!werzingerma\.github\.io\/(?:commit\/[a-f0-9]{40}|tree\/[a-f0-9]{40}\/scripts\/examples\/(?:monolith|microservices|events|hexagonal|ddd|decisions)|blob\/[a-f0-9]{40}\/scripts\/examples\/decisions\/template\.md)")/i;
+      const project = /readmeo|wiki[- ]search|pocket[- ]arcade|github\.com\/werzingerma\/(?!werzingerma\.github\.io\/(?:commit\/[a-f0-9]{40}|tree\/[a-f0-9]{40}\/scripts\/examples\/(?:monolith|microservices|events|hexagonal|ddd|decisions|blood)|blob\/[a-f0-9]{40}\/scripts\/examples\/decisions\/template\.md)")/i;
       for (const html of await page.evaluate(() => Object.values(articles).map((render) => render()))) {
         assert.doesNotMatch(html, project);
       }
@@ -100,6 +100,15 @@ async function checkSketchPair(page, width) {
       assert.equal(await page.textContent(".text h1"), "Hybrid Search");
       await page.reload({ waitUntil: "load", timeout: 30000 });
       assert.equal(await page.textContent(".text h1"), "Hybrid Search");
+      await click('.endlinks a[href="#/ai-engineering/4/10"]');
+      await page.reload({ waitUntil: "load", timeout: 30000 });
+      assert.equal(await page.textContent(".text h1"), "Blood für Coding-Agenten");
+      assert.equal(await page.textContent(".sceneText h2"), "AI Agents");
+      assert.equal(await page.locator('.text a[href$="/scripts/examples/blood"]').count(), 1);
+      assert.deepEqual(await page.locator(".guide-table tbody tr:nth-child(2) > *").allTextContents(), ["10","abgelaufen","gültig"]);
+      await checkArticleSources(page, 5);
+      await click(".text .crumb a");
+      assert.equal(await page.locator('.sprigs a[href="#/ai-engineering/4/10"]:not(.planned)').count(), 1);
       await checkPublishedPages(page);
       await click(".top .portfolioLink");
       await click(".secondary");
@@ -134,6 +143,10 @@ async function checkSketchPair(page, width) {
       }
       await page.fill("#q", "RRF");
       assert.equal(await page.locator('#list .line[href="#/ai-engineering/3/5"]').count(), 1);
+      for (const term of ["Blood", "Blood-lang", "Coding Agents", "Typisierte Effekte"]) {
+        await page.fill("#q", term);
+        assert.equal(await page.locator('#list .line[href="#/ai-engineering/4/10"]').count(), 1);
+      }
       await page.fill("#q", "KWIC");
       const report = page.locator('#list .line[href="#/software-architecture/1/1/kwic"]');
       assert.equal(await report.count(), 1);
