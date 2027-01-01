@@ -1,0 +1,22 @@
+namespace expiry
+
+fn fresh(now: u64, until: u64) -> bool {
+    now < until
+}
+
+pub fn fresh_now(until: u64) -> bool
+    needs { std.sys.Clock } {
+    fresh(std.sys.Clock.now(), until)
+}
+
+test "before expiry" {
+    assert fresh(9, 10)
+}
+
+test "at expiry" {
+    assert !fresh(10, 10)
+}
+
+test "after expiry" {
+    assert !fresh(11, 10)
+}
