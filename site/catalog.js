@@ -696,7 +696,7 @@ const data = [
         id: "eda-upsert",
         name: "UPSERT – SQLite",
         url: "https://www.sqlite.org/lang_upsert.html",
-        tag: "Einfügen bei eindeutigem Schlüssel und ON CONFLICT DO NOTHING",
+        tag: "Bei Schlüsselkonflikten mit DO NOTHING überspringen oder mit DO UPDATE aktualisieren",
         kind: "docs",
       },
       {

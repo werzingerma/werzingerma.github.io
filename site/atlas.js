@@ -118,6 +118,12 @@ const bloodTerms = [
   "coding agents", "coding-agenten", "typed effects", "typisierte effekte", "effektsystem",
 ];
 
+const scalingTerms = [
+  "horizontale skalierung", "horizontal scaling", "vertical scaling", "autoscaling", "auto-scaling",
+  "scale-up", "scale-out", "scale-in", "scale-down", "scale up", "scale out", "scale in", "scale down",
+  "sticky sessions", "zustandslos", "verbindungspool", "warenkorb",
+];
+
 function show() {
   $("list").hidden = !mode;
   $("map").hidden = !!mode;
@@ -154,6 +160,7 @@ function show() {
             (t === "Hexagonal Architecture" && hexagonalTerms.some(name => name.startsWith(term))) ||
             (t === "Domain-Driven Design (DDD)" && dddTerms.some(name => name.startsWith(term))) ||
             (t === "Architekturentscheidungen und Trade-offs" && decisionTerms.some(name => name.startsWith(term))) ||
+            (t === "Horizontale und vertikale Skalierung" && scalingTerms.some(name => name.startsWith(term))) ||
             (t === "SOLID, DRY, KISS, YAGNI" && principleTerms.some(name => name.startsWith(term))))
           out += line(t, shortArticles.has(articles[route(i, j, k)]) ? "Kurzbeitrag" : "Thema",
             route(i, j, k), d.name + " / " + g.name);
