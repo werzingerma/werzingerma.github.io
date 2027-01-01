@@ -143,6 +143,12 @@ const messagingTerms = [
   "at least once", "at-least-once", "redelivery", "erneute zustellung",
 ];
 
+const distributedTerms = [
+  "distributed systems", "partial failure", "teilausfall", "teilausfälle", "timeout",
+  "lamport", "happened-before", "happens-before", "kausalität", "kausale reihenfolge",
+  "tombstones", "stornovermerk", "stornierung", "nebenläufigkeit", "idempotenz",
+];
+
 function show() {
   $("list").hidden = !mode;
   $("map").hidden = !!mode;
@@ -183,6 +189,7 @@ function show() {
             (t === "Load Balancing" && balancingTerms.some(name => name.startsWith(term))) ||
             (t === "Caching" && cachingTerms.some(name => name.startsWith(term))) ||
             (t === "Message Queues und Event Streaming" && messagingTerms.some(name => name.startsWith(term))) ||
+            (t === "Verteilte Systeme" && distributedTerms.some(name => name.startsWith(term))) ||
             (t === "SOLID, DRY, KISS, YAGNI" && principleTerms.some(name => name.startsWith(term))))
           out += line(t, shortArticles.has(articles[route(i, j, k)]) ? "Kurzbeitrag" : "Thema",
             route(i, j, k), d.name + " / " + g.name);
