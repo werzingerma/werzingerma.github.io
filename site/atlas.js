@@ -101,6 +101,12 @@ const hexagonalTerms = [
   "cockburn", "vertragstest", "contract test", "fake", "sqlite", "hexagonal architecture",
 ];
 
+const dddTerms = [
+  "domain driven design", "domänenmodell", "bounded context", "context map",
+  "ubiquitous language", "aggregate root", "aggregat", "invariante", "subdomäne",
+  "value object", "wertobjekt", "entity", "entität", "teillieferung", "versandfreigabe",
+];
+
 function show() {
   $("list").hidden = !mode;
   $("map").hidden = !!mode;
@@ -134,6 +140,7 @@ function show() {
             (t === "Microservices" && microserviceTerms.some(name => name.startsWith(term))) ||
             (t === "Event-driven Architecture" && eventTerms.some(name => name.startsWith(term))) ||
             (t === "Hexagonal Architecture" && hexagonalTerms.some(name => name.startsWith(term))) ||
+            (t === "Domain-Driven Design (DDD)" && dddTerms.some(name => name.startsWith(term))) ||
             (t === "SOLID, DRY, KISS, YAGNI" && principleTerms.some(name => name.startsWith(term))))
           out += line(t, shortArticles.has(articles[route(i, j, k)]) ? "Kurzbeitrag" : "Thema",
             route(i, j, k), d.name + " / " + g.name);

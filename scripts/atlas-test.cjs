@@ -92,7 +92,7 @@ async function checkSketchPair(page, width) {
       assert.equal(await page.locator('.project a[href^="#/"]').count(), 0);
       assert.equal(await page.locator('.project a[href^="https://github.com/werzingerma/"]').count(), 3);
       // Allow only pinned examples in this repository, not portfolio projects.
-      const project = /readmeo|wiki[- ]search|pocket[- ]arcade|github\.com\/werzingerma\/(?!werzingerma\.github\.io\/(?:commit\/[a-f0-9]{40}|tree\/[a-f0-9]{40}\/scripts\/examples\/(?:monolith|microservices|events|hexagonal))")/i;
+      const project = /readmeo|wiki[- ]search|pocket[- ]arcade|github\.com\/werzingerma\/(?!werzingerma\.github\.io\/(?:commit\/[a-f0-9]{40}|tree\/[a-f0-9]{40}\/scripts\/examples\/(?:monolith|microservices|events|hexagonal|ddd))")/i;
       for (const html of await page.evaluate(() => Object.values(articles).map((render) => render()))) {
         assert.doesNotMatch(html, project);
       }
@@ -181,6 +181,10 @@ async function checkSketchPair(page, width) {
       for (const term of ["Ports and Adapters", "Stornierung", "Cockburn", "Vertragstest"]) {
         await page.fill("#q", term);
         assert.equal(await page.locator('#list .line[href="#/software-architecture/2/4"]').count(), 1);
+      }
+      for (const term of ["DDD", "Bounded Context", "Ubiquitous Language", "Aggregat", "Teillieferung"]) {
+        await page.fill("#q", term);
+        assert.equal(await page.locator('#list .line[href="#/software-architecture/2/5"]').count(), 1);
       }
       await page.fill("#q", "Separation of Concerns");
       await click("#list .line");
@@ -365,7 +369,17 @@ async function checkSketchPair(page, width) {
       assert.equal(await page.locator('.text a[href$="/scripts/examples/hexagonal"]').count(), 1);
       assert.deepEqual(await page.locator(".guide-table tbody tr:last-child td").allTextContents(), ["409","3"]);
       await checkArticleSources(page, 6);
+      await click('.endlinks a[href="#/software-architecture/2/5"]');
+      await page.reload({waitUntil:"load",timeout:30000});
+      assert.equal(await page.textContent(".text h1"), "Domain-Driven Design (DDD)");
+      assert.equal(await page.textContent(".sceneText h2"), "System Architecture");
+      await checkSketchPair(page, width);
+      await page.locator('img[src$="/ddd-contexts.svg"]').evaluate(img => img.decode());
+      assert.equal(await page.locator('.text a[href$="/scripts/examples/ddd"]').count(), 1);
+      assert.deepEqual(await page.locator(".guide-table tbody td").allTextContents(), ["4","6","4","2","0","2"]);
+      await checkArticleSources(page, 6);
       await click(".text .crumb a");
+      assert.equal(await page.locator('.sprigs a[href="#/software-architecture/2/5"]:not(.planned)').count(), 1);
       assert.equal(await page.locator('.sprigs a[href="#/software-architecture/2/4"]:not(.planned)').count(), 1);
       assert.equal(await page.locator('.sprigs a[href="#/software-architecture/2/3"]:not(.planned)').count(), 1);
       assert.equal(await page.locator('.sprigs a[href="#/software-architecture/2/2"]:not(.planned)').count(), 1);
