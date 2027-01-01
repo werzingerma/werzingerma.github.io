@@ -92,7 +92,7 @@ async function checkSketchPair(page, width) {
       assert.equal(await page.locator('.project a[href^="#/"]').count(), 0);
       assert.equal(await page.locator('.project a[href^="https://github.com/werzingerma/"]').count(), 3);
       // Allow only pinned examples in this repository, not portfolio projects.
-      const project = /readmeo|wiki[- ]search|pocket[- ]arcade|github\.com\/werzingerma\/(?!werzingerma\.github\.io\/(?:commit\/[a-f0-9]{40}|tree\/[a-f0-9]{40}\/scripts\/examples\/(?:monolith|microservices|events|hexagonal|ddd|decisions|blood|scaling|balancing|caching|messaging|distributed)|blob\/[a-f0-9]{40}\/scripts\/examples\/decisions\/template\.md)")/i;
+      const project = /readmeo|wiki[- ]search|pocket[- ]arcade|github\.com\/werzingerma\/(?!werzingerma\.github\.io\/(?:commit\/[a-f0-9]{40}|tree\/[a-f0-9]{40}\/scripts\/examples\/(?:monolith|microservices|events|hexagonal|ddd|decisions|blood|scaling|balancing|caching|messaging|distributed|resilience)|blob\/[a-f0-9]{40}\/scripts\/examples\/decisions\/template\.md)")/i;
       for (const html of await page.evaluate(() => Object.values(articles).map((render) => render()))) {
         assert.doesNotMatch(html, project);
       }
@@ -222,6 +222,10 @@ async function checkSketchPair(page, width) {
       for (const term of ["Distributed Systems", "Teilausfall", "Lamport", "Happened-before", "Tombstone"]) {
         await page.fill("#q", term);
         assert.equal(await page.locator('#list .line[href="#/software-architecture/3/5"]').count(), 1);
+      }
+      for (const term of ["Failover", "N+1", "SPOF", "Load Shedding", "Graceful Degradation"]) {
+        await page.fill("#q", term);
+        assert.equal(await page.locator('#list .line[href="#/software-architecture/3/6"]').count(), 1);
       }
       await page.fill("#q", "Separation of Concerns");
       await click("#list .line");
@@ -467,7 +471,16 @@ async function checkSketchPair(page, width) {
       assert.equal(await page.locator('.text a[href$="/scripts/examples/distributed"]').count(), 1);
       assert.deepEqual(await page.locator(".guide-table tbody td").allTextContents(), ["offen","storniert","kein Eintrag","storniert"]);
       await checkArticleSources(page, 6);
+      await click('.endlinks a[href="#/software-architecture/3/6"]');
+      await page.reload({waitUntil:"load",timeout:30000});
+      assert.equal(await page.textContent(".text h1"), "Fehlertoleranz und Redundanz");
+      assert.equal(await page.textContent(".sceneText h2"), "System Design");
+      await checkSketchPair(page, width);
+      assert.equal(await page.locator('.text a[href$="/scripts/examples/resilience"]').count(), 1);
+      assert.deepEqual(await page.locator(".guide-table tbody td").allTextContents(), ["4","6","0","4","4","2","6","6","0"]);
+      await checkArticleSources(page, 7);
       await click(".text .crumb a");
+      assert.equal(await page.locator('.sprigs a[href="#/software-architecture/3/6"]:not(.planned)').count(), 1);
       assert.equal(await page.locator('.sprigs a[href="#/software-architecture/3/5"]:not(.planned)').count(), 1);
       assert.equal(await page.locator('.sprigs a[href="#/software-architecture/3/4"]:not(.planned)').count(), 1);
       assert.equal(await page.locator('.sprigs a[href="#/software-architecture/3/3"]:not(.planned)').count(), 1);

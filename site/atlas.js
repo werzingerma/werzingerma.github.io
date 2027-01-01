@@ -149,6 +149,12 @@ const distributedTerms = [
   "tombstones", "stornovermerk", "stornierung", "nebenläufigkeit", "idempotenz",
 ];
 
+const resilienceTerms = [
+  "fault tolerance", "redundancy", "failover", "n+1", "kapazitätsreserve", "fehlerdomäne",
+  "active-active", "active-passive", "aktiv-aktiv", "aktiv-passiv", "single point of failure",
+  "spof", "graceful degradation", "load shedding", "kaskadenausfall", "überlast",
+];
+
 function show() {
   $("list").hidden = !mode;
   $("map").hidden = !!mode;
@@ -190,6 +196,7 @@ function show() {
             (t === "Caching" && cachingTerms.some(name => name.startsWith(term))) ||
             (t === "Message Queues und Event Streaming" && messagingTerms.some(name => name.startsWith(term))) ||
             (t === "Verteilte Systeme" && distributedTerms.some(name => name.startsWith(term))) ||
+            (t === "Fehlertoleranz und Redundanz" && resilienceTerms.some(name => name.startsWith(term))) ||
             (t === "SOLID, DRY, KISS, YAGNI" && principleTerms.some(name => name.startsWith(term))))
           out += line(t, shortArticles.has(articles[route(i, j, k)]) ? "Kurzbeitrag" : "Thema",
             route(i, j, k), d.name + " / " + g.name);

@@ -18,6 +18,7 @@ const articles = {
   "#/software-architecture/3/3": caching,
   "#/software-architecture/3/4": messaging,
   "#/software-architecture/3/5": distributedSystems,
+  "#/software-architecture/3/6": resilience,
   "#/security-engineering/1/1": protection,
   "#/site-reliability/1/1": linuxBasics,
   "#/performance/1/1": lookupCost,
